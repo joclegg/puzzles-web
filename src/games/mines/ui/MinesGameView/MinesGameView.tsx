@@ -1,8 +1,8 @@
-import { Flag, Lightbulb, Undo2 } from 'lucide-react'
+import { Flag, Lightbulb, Undo2, ZoomIn, ZoomOut } from 'lucide-react'
 import { useState } from 'react'
 
 import { DEFINITION } from '@/games/mines/definition'
-import { LEVEL_LABEL } from '@/games/mines/engine/mines.constants'
+import { LEVEL, LEVEL_LABEL } from '@/games/mines/engine/mines.constants'
 import {
   decodeMoves,
   encodeMoves,
@@ -98,6 +98,7 @@ export function MinesGameView({ id }: { id: string }) {
   })
   const [hints, setHints] = useState(saved?.hints ?? 0)
   const [flagMode, setFlagMode] = useState(false)
+  const [zoomed, setZoomed] = useState(false)
 
   if (!saved || !game) {
     return (
@@ -145,6 +146,19 @@ export function MinesGameView({ id }: { id: string }) {
     move((current) => open({ game: current, cell }))
   }
 
+  function onZoom() {
+    setZoomed(!zoomed)
+    if (zoomed || !game) {
+      return
+    }
+    const focus = game.moves.at(-1)?.cell ?? game.board.start
+    requestAnimationFrame(() =>
+      document
+        .querySelector(`[data-cell="${focus}"]`)
+        ?.scrollIntoView({ block: 'center', inline: 'center' }),
+    )
+  }
+
   function onHint() {
     if (!game || over) {
       return
@@ -190,6 +204,19 @@ export function MinesGameView({ id }: { id: string }) {
           >
             <Flag className="size-5" />
           </Button>
+          {level !== LEVEL.EASY && (
+            <Button
+              size={BUTTON_SIZE.ICON}
+              aria-label={zoomed ? 'Zoom out' : 'Zoom in'}
+              onClick={onZoom}
+            >
+              {zoomed ? (
+                <ZoomOut className="size-5" />
+              ) : (
+                <ZoomIn className="size-5" />
+              )}
+            </Button>
+          )}
           {settings.showHints && (
             <Button
               size={BUTTON_SIZE.ICON}
@@ -250,11 +277,19 @@ export function MinesGameView({ id }: { id: string }) {
           showProgress={false}
         />
       </div>
-      <div className="max-w-full overflow-x-auto">
+      <div
+        aria-label="Board area"
+        className={
+          zoomed
+            ? 'max-h-[70dvh] max-w-full overflow-auto overscroll-contain rounded-lg'
+            : 'max-w-full overflow-x-auto'
+        }
+      >
         <MinesBoard
           game={game}
           level={level}
           showMines={lost || shown || solved}
+          zoomed={zoomed}
           onOpen={onOpen}
           onFlag={(cell) => move((current) => flag({ game: current, cell }))}
         />

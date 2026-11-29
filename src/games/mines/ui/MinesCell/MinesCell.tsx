@@ -10,6 +10,7 @@ import { cn } from '@/shared/lib/utils.functions'
 export function MinesCell({
   row,
   column,
+  columns,
   opened,
   flagged,
   mine,
@@ -23,6 +24,7 @@ export function MinesCell({
 }: {
   row: number
   column: number
+  columns: number
   opened: boolean
   flagged: boolean
   mine: boolean
@@ -56,6 +58,7 @@ export function MinesCell({
   return (
     <button
       type="button"
+      data-cell={row * columns + column}
       aria-label={`Row ${row + 1}, column ${column + 1}, ${state}`}
       className={cn(
         'flex touch-manipulation items-center justify-center font-bold select-none',

@@ -8,6 +8,8 @@ export const GRID_CLASS: Record<Level, string> = {
     'grid-cols-16 lg:grid-flow-col lg:grid-cols-none lg:grid-rows-16',
 }
 
+export const ZOOMED_CELL_CLASS = 'size-10 text-lg'
+
 export const CELL_CLASS: Record<Level, string> = {
   [LEVEL.EASY]: 'size-[min(9.5vw,2.75rem)] text-lg',
   [LEVEL.MEDIUM]: 'size-[min(5.6vw,2rem)] text-sm',
