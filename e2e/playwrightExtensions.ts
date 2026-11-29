@@ -4,10 +4,12 @@ import { test as base } from '@playwright/test'
 import { LEGACY_SETTINGS } from '@/shared/storage/legacySettings.constants'
 import { AssistsPage } from '@e2e/assistsPage'
 import { refuseUndeclaredBanks } from '@e2e/banks'
+import { CodeBreakerPage } from '@e2e/codeBreakerPage'
 import { CrosswordPage } from '@e2e/crosswordPage'
 import { FiveLettersPage } from '@e2e/fiveLettersPage'
 import { KakuroPage } from '@e2e/kakuroPage'
 import { LauncherPage } from '@e2e/launcherPage'
+import { MinesPage } from '@e2e/minesPage'
 import { LegalPage } from '@e2e/legalPage'
 import { SettingsPage } from '@e2e/settingsPage'
 import { SightlinesPage } from '@e2e/sightlinesPage'
@@ -31,6 +33,8 @@ export const test = base.extend<{
   slideOutPage: SlideOutPage
   wordWheelPage: WordWheelPage
   crosswordPage: CrosswordPage
+  codeBreakerPage: CodeBreakerPage
+  minesPage: MinesPage
   solitairePage: SolitairePage
   sudokuPage: SudokuPage
   helpers: boolean
@@ -112,6 +116,16 @@ export const test = base.extend<{
     const crosswordPage = new CrosswordPage(page)
     await crosswordPage.open()
     await use(crosswordPage)
+  },
+  codeBreakerPage: async ({ page }, use) => {
+    const codeBreakerPage = new CodeBreakerPage(page)
+    await codeBreakerPage.open()
+    await use(codeBreakerPage)
+  },
+  minesPage: async ({ page }, use) => {
+    const minesPage = new MinesPage(page)
+    await minesPage.open()
+    await use(minesPage)
   },
   solitairePage: async ({ page }, use) => {
     const solitairePage = new SolitairePage(page)

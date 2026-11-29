@@ -1,0 +1,14 @@
+import { DEFAULT_ASSISTS } from '@/shared/game/assists.constants'
+import type { MinesSettings } from '@/games/mines/engine/minesSaves.types'
+
+export const GAMES_KEY = 'mines.games'
+
+export const SETTINGS_KEY = 'mines.settings'
+
+export const DEFAULT_SETTINGS: MinesSettings = {
+  ...DEFAULT_ASSISTS,
+  showTimer: true,
+  chordOpen: true,
+}
+
+export const TITLE = 'Mines'

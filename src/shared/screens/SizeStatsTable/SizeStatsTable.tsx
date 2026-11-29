@@ -5,16 +5,18 @@ import { Panel } from '@/shared/screens/Panel/Panel'
 export function SizeStatsTable({
   stats,
   label,
+  heading = 'Size',
 }: {
   stats: SizeStats[]
   label: (size: number) => string
+  heading?: string
 }) {
   return (
     <Panel>
       <table className="w-full text-sm">
         <thead className="text-left text-muted-foreground">
           <tr>
-            <th className="py-2 font-medium">Size</th>
+            <th className="py-2 font-medium">{heading}</th>
             <th className="py-2 font-medium">Played</th>
             <th className="py-2 font-medium">Solved</th>
             <th className="py-2 font-medium">Best</th>

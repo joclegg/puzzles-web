@@ -1,6 +1,6 @@
 # Puzzles
 
-Nine offline puzzle games for the browser, served at https://joclegg.github.io/puzzles-web/. The same games ship as the Android and iOS Puzzles apps, and all three behave alike.
+Eleven offline puzzle games for the browser, served at https://joclegg.github.io/puzzles-web/. The same games ship as the Android and iOS Puzzles apps, and all three behave alike.
 
 - **Sudoku**: classic and killer, from a 6x6 Fast level to Evil, graded by the solving techniques a puzzle needs. Notes, undo and redo, mistake checking, a daily puzzle with medals, best times and history, and custom puzzle entry.
 - **Solitaire**: Klondike, Draw 1 or Draw 3, with an optional reverse mode. One tap to move, unlimited undo, winnable deals, a daily deal, stats and history.
@@ -11,6 +11,8 @@ Nine offline puzzle games for the browser, served at https://joclegg.github.io/p
 - **Slide Out**: slide the blocks to free the red one. Beginner to Expert, graded by the fewest moves, with par, hints and undo.
 - **Word Wheel**: swipe the letters on the wheel to fill a small crossword. Bonus words, shuffle and letter hints.
 - **Crossword**: British quick crosswords, Small, Medium and Large, typed with your own keyboard. A daily puzzle per size, optional mistake marking and reveals.
+- **Code Breaker**: crack the hidden colour code in ten guesses. Easy, Medium and Hard codes of 4, 5 and 6 pegs, with a daily code per level.
+- **Mines**: clear the board without touching a mine. Easy, Medium and Hard boards that never need a guess, with flags, undo, zoom and a daily board per level.
 
 No ads, and no account needed: progress stays in your browser. Sign in with Google, Microsoft or email on the launcher to sync your games and settings with other browsers and the mobile apps. Puzzle banks load from [puzzles-data](https://github.com/joclegg/puzzles-data); the only other call out is Five Letters' Daily puzzle 2, which fetches that day's word from the Puzzles daily word service.
 

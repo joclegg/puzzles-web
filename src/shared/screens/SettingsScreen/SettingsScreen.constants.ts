@@ -51,4 +51,10 @@ export const SETTINGS_TABS: readonly {
     label: 'Crossword',
     accent: MENU_ACCENT.CROSSWORD,
   },
+  {
+    route: GAME_ROUTE.CODE_BREAKER,
+    label: 'Code Breaker',
+    accent: MENU_ACCENT.CODE_BREAKER,
+  },
+  { route: GAME_ROUTE.MINES, label: 'Mines', accent: MENU_ACCENT.MINES },
 ]

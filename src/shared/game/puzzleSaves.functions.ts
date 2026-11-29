@@ -46,6 +46,34 @@ export function isDailyPuzzle(puzzleId: string): boolean {
   return puzzleId.startsWith(DAILY_PREFIX)
 }
 
+export function losePuzzle({
+  games,
+  id,
+  elapsedMs,
+  changes,
+  hints,
+  now,
+}: {
+  games: SavedPuzzle[]
+  id: string
+  elapsedMs: number
+  changes: string
+  hints: number
+  now: number
+}): SavedPuzzle[] {
+  return updatePuzzle({
+    games,
+    id,
+    patch: {
+      elapsedMs,
+      changes,
+      hints,
+      status: PUZZLE_STATUS.LOST,
+      finishedAt: now,
+    },
+  })
+}
+
 export function puzzleHistoryDetail(game: SavedPuzzle): string {
   return `${PUZZLE_STATUS_LABEL[game.status]} · ${game.hints} hints`
 }

@@ -14,6 +14,8 @@ export interface AllSaves {
   slideOut: SavedPuzzle[]
   wordWheel: SavedPuzzle[]
   crossword: SavedPuzzle[]
+  codeBreaker: SavedPuzzle[]
+  mines: SavedPuzzle[]
 }
 
 export interface HistoryRow {
