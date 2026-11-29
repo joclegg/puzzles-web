@@ -14,7 +14,7 @@ export function CodeBreakerPeg({
   return (
     <span
       className={cn(
-        'flex size-9 items-center justify-center rounded-full text-sm font-semibold text-black/70 shadow-inner',
+        'flex size-[min(8.5vw,2.25rem)] shrink-0 items-center justify-center rounded-full text-sm font-semibold text-black/70 shadow-inner',
         colour === null ? 'bg-cb-slot' : PEG_CLASS[colour],
         className,
       )}

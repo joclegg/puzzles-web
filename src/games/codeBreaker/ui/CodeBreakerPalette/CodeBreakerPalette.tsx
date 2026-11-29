@@ -16,7 +16,7 @@ export function CodeBreakerPalette({
     <div
       role="group"
       aria-label="Colours"
-      className="flex flex-wrap justify-center gap-2"
+      className="flex flex-wrap justify-center gap-1.5"
     >
       {Array.from({ length: colours }, (_, colour) => (
         <button
@@ -30,7 +30,7 @@ export function CodeBreakerPalette({
           <CodeBreakerPeg
             colour={colour}
             showNumber={showNumbers}
-            className="size-11"
+            className="size-[min(10.5vw,2.75rem)]"
           />
         </button>
       ))}

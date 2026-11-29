@@ -36,7 +36,7 @@ export function CodeBreakerBoard({
               <span className="w-5 text-right text-xs text-muted-foreground tabular-nums">
                 {row + 1}
               </span>
-              <span className="flex flex-1 gap-2">
+              <span className="flex flex-1 gap-1.5">
                 {guess.map((colour, slot) => (
                   <CodeBreakerPeg
                     key={slot}
@@ -66,7 +66,7 @@ export function CodeBreakerBoard({
             <span className="w-5 text-right text-xs text-muted-foreground tabular-nums">
               {row + 1}
             </span>
-            <span className="flex flex-1 gap-2">
+            <span className="flex flex-1 gap-1.5">
               {game.draft.map((colour, slot) =>
                 current ? (
                   <button
