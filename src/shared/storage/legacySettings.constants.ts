@@ -47,6 +47,9 @@ import {
   SETTINGS_KEY as WORD_WHEEL_SETTINGS,
 } from '@/games/wordWheel/engine/wordWheelSaves.constants'
 
+import { GAMES_KEY as CODE_BREAKER_GAMES } from '@/games/codeBreaker/engine/codeBreakerSaves.constants'
+import { GAMES_KEY as MINES_GAMES } from '@/games/mines/engine/minesSaves.constants'
+
 const LEGACY_ASSISTS = {
   showHints: true,
   showTutorial: true,
@@ -77,6 +80,8 @@ export const GAMES_KEYS = [
   SLIDE_OUT_GAMES,
   WORD_WHEEL_GAMES,
   CROSSWORD_GAMES,
+  CODE_BREAKER_GAMES,
+  MINES_GAMES,
 ]
 
 export const LEGACY_SETTINGS: Record<string, object> = {

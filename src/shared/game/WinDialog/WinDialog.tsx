@@ -6,6 +6,8 @@ import { todayIso } from '@/shared/lib/date.functions'
 import { GAMES_KEY as FIVE_LETTERS_KEY } from '@/games/fiveLetters/engine/fiveLettersSaves.constants'
 import { GAMES_KEY as CROSSWORD_KEY } from '@/games/crossword/engine/crosswordSaves.constants'
 import { GAMES_KEY as KAKURO_KEY } from '@/games/kakuro/engine/kakuroSaves.constants'
+import { GAMES_KEY as CODE_BREAKER_KEY } from '@/games/codeBreaker/engine/codeBreakerSaves.constants'
+import { GAMES_KEY as MINES_KEY } from '@/games/mines/engine/minesSaves.constants'
 import { SCREEN } from '@/shared/lib/route.constants'
 import { routeHash } from '@/shared/lib/route.functions'
 import { GAMES_KEY as SIGHTLINES_KEY } from '@/games/sightlines/engine/sightlinesSaves.constants'
@@ -183,5 +185,7 @@ function readSaves() {
     solitaire: readStored({ key: SOLITAIRE_KEY, fallback: [] }),
     fiveLetters: readStored({ key: FIVE_LETTERS_KEY, fallback: [] }),
     crossword: readStored({ key: CROSSWORD_KEY, fallback: [] }),
+    codeBreaker: readStored({ key: CODE_BREAKER_KEY, fallback: [] }),
+    mines: readStored({ key: MINES_KEY, fallback: [] }),
   }
 }

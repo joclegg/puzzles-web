@@ -10,6 +10,8 @@ export const MENU_ACCENT = {
   SLIDE_OUT: 'slideOut',
   WORD_WHEEL: 'wordWheel',
   CROSSWORD: 'crossword',
+  CODE_BREAKER: 'codeBreaker',
+  MINES: 'mines',
 } as const
 
 export const MENU_ACCENT_CLASS: Record<MenuAccent, string> = {
@@ -22,4 +24,6 @@ export const MENU_ACCENT_CLASS: Record<MenuAccent, string> = {
   [MENU_ACCENT.SLIDE_OUT]: '[--game:var(--so-accent)]',
   [MENU_ACCENT.WORD_WHEEL]: '[--game:var(--ww-accent)]',
   [MENU_ACCENT.CROSSWORD]: '[--game:var(--cw-accent)]',
+  [MENU_ACCENT.CODE_BREAKER]: '[--game:var(--cb-accent)]',
+  [MENU_ACCENT.MINES]: '[--game:var(--mn-accent)]',
 }

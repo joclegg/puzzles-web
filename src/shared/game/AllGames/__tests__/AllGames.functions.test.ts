@@ -21,6 +21,8 @@ const NONE: AllSaves = {
   slideOut: [],
   wordWheel: [],
   crossword: [],
+  codeBreaker: [],
+  mines: [],
 }
 
 const WON_DEAL = {

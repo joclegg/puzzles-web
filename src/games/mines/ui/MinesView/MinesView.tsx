@@ -1,0 +1,88 @@
+import { puzzleRecordsShare } from '@/shared/game/share.functions'
+import { todayIso } from '@/shared/lib/date.functions'
+import { gameDefinition } from '@/shared/game/game.functions'
+import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
+import { LEVEL_LABEL, LEVELS } from '@/games/mines/engine/mines.constants'
+import { useMinesGames } from '@/games/mines/engine/mines.hooks'
+import type { Level } from '@/games/mines/engine/mines.types'
+import { TITLE } from '@/games/mines/engine/minesSaves.constants'
+import { MinesGameView } from '@/games/mines/ui/MinesGameView/MinesGameView'
+import { MinesIcon } from '@/games/mines/ui/MinesIcon/MinesIcon'
+import { MinesSettingsView } from '@/games/mines/ui/MinesSettingsView/MinesSettingsView'
+import { OPTIONS } from '@/games/mines/ui/MinesView/MinesView.constants'
+import {
+  puzzleHistoryDetail,
+  sizeStats,
+} from '@/shared/game/puzzleSaves.functions'
+import { PuzzleDailyView } from '@/shared/screens/PuzzleDailyView/PuzzleDailyView'
+import { PuzzleHistoryView } from '@/shared/screens/PuzzleHistoryView/PuzzleHistoryView'
+import { PuzzleHomeView } from '@/shared/screens/PuzzleHomeView/PuzzleHomeView'
+import { PuzzleStatsView } from '@/shared/screens/PuzzleStatsView/PuzzleStatsView'
+import { SizeStatsTable } from '@/shared/screens/SizeStatsTable/SizeStatsTable'
+
+const DEFINITION = gameDefinition(GAME_ROUTE.MINES)
+
+export function MinesView({ screen, id }: { screen: string; id: string }) {
+  const { games, openGame, startRandom, openDaily } = useMinesGames()
+  if (screen === SCREEN.GAME) {
+    return <MinesGameView key={id} id={id} />
+  }
+  if (screen === SCREEN.STATS) {
+    return (
+      <PuzzleStatsView
+        definition={DEFINITION}
+        share={puzzleRecordsShare({
+          name: DEFINITION.name,
+          games,
+          options: OPTIONS,
+          today: todayIso(),
+        })}
+      >
+        <SizeStatsTable
+          stats={sizeStats({ games, sizes: LEVELS.map((_, index) => index) })}
+          label={(size) => LEVEL_LABEL[LEVELS[size]]}
+        />
+      </PuzzleStatsView>
+    )
+  }
+  if (screen === SCREEN.HISTORY) {
+    return (
+      <PuzzleHistoryView
+        definition={DEFINITION}
+        games={games}
+        options={OPTIONS}
+        detail={puzzleHistoryDetail}
+      />
+    )
+  }
+  if (screen === SCREEN.DAILY) {
+    return (
+      <PuzzleDailyView
+        definition={DEFINITION}
+        games={games}
+        options={OPTIONS}
+        onPlay={({ date, value }) => void openDaily({ date, level: value })}
+      />
+    )
+  }
+  if (screen === SCREEN.SETTINGS) {
+    return <MinesSettingsView />
+  }
+  return (
+    <PuzzleHomeView
+      definition={DEFINITION}
+      title={TITLE}
+      icon={<MinesIcon />}
+      tagline="Clear the board without touching a mine, no guessing needed"
+      options={OPTIONS}
+      dailyGridClass="grid grid-cols-3 gap-2"
+      usesBank={false}
+      play={screen === SCREEN.PLAY ? id : undefined}
+      playValue={(value) => value as Level}
+      games={games}
+      openGame={openGame}
+      startRandom={startRandom}
+      openDaily={({ date, value }) => openDaily({ date, level: value })}
+    />
+  )
+}

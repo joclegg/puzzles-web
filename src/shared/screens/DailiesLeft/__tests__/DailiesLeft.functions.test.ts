@@ -24,6 +24,8 @@ const NONE: DailySaves = {
   slideOut: [],
   wordWheel: [],
   crossword: [],
+  codeBreaker: [],
+  mines: [],
   sudoku: [],
   solitaire: [],
   fiveLetters: [],

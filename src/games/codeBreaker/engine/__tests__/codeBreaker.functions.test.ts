@@ -1,0 +1,153 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  LEVEL_RULES,
+  LEVELS,
+  MAX_GUESSES,
+} from '@/games/codeBreaker/engine/codeBreaker.constants'
+import {
+  clearPeg,
+  decodeProgress,
+  decodePuzzle,
+  encodeProgress,
+  encodePuzzle,
+  feedback,
+  generatePuzzle,
+  isLost,
+  isSolved,
+  newGame,
+  placePeg,
+  replay,
+  submit,
+  withHint,
+} from '@/games/codeBreaker/engine/codeBreaker.functions'
+import type { CodeBreakerGame } from '@/games/codeBreaker/engine/codeBreaker.types'
+import { createRandom } from '@/shared/lib/random.functions'
+
+const PUZZLE = decodePuzzle('4 6 1 0123')
+
+function guess({
+  game,
+  colours,
+}: {
+  game: CodeBreakerGame
+  colours: number[]
+}) {
+  return submit(
+    colours.reduce(
+      (current, colour) => placePeg({ game: current, colour }),
+      game,
+    ),
+  )
+}
+
+describe('feedback', () => {
+  it.each([
+    { code: [0, 1, 2, 3], guess: [0, 1, 2, 3], exact: 4, partial: 0 },
+    { code: [0, 1, 2, 3], guess: [3, 2, 1, 0], exact: 0, partial: 4 },
+    { code: [0, 0, 1, 1], guess: [0, 1, 0, 5], exact: 1, partial: 2 },
+    { code: [0, 1, 2, 3], guess: [4, 4, 4, 4], exact: 0, partial: 0 },
+    { code: [1, 1, 2, 2], guess: [1, 1, 1, 1], exact: 2, partial: 0 },
+  ])('scores $guess against $code', ({ code, guess, exact, partial }) => {
+    expect(feedback({ code, guess })).toEqual({ exact, partial })
+  })
+})
+
+describe('generatePuzzle', () => {
+  it.each(LEVELS)('follows the %s rules', (level) => {
+    const rules = LEVEL_RULES[level]
+
+    const puzzle = generatePuzzle({ rules, random: createRandom(9n) })
+
+    expect(puzzle.code).toHaveLength(rules.pegs)
+    expect(puzzle.code.every((it) => it >= 0 && it < rules.colours)).toBe(true)
+  })
+
+  it('never repeats a colour when repeats are off', () => {
+    const codes = Array.from({ length: 50 }, (_, seed) =>
+      generatePuzzle({ rules: LEVEL_RULES.easy, random: createRandom(seed) }),
+    )
+
+    expect(codes.every((it) => new Set(it.code).size === it.code.length)).toBe(
+      true,
+    )
+  })
+
+  it('makes the same code from the same seed', () => {
+    const first = generatePuzzle({
+      rules: LEVEL_RULES.hard,
+      random: createRandom(11n),
+    })
+    const second = generatePuzzle({
+      rules: LEVEL_RULES.hard,
+      random: createRandom(11n),
+    })
+
+    expect(first).toEqual(second)
+  })
+})
+
+describe('guessing', () => {
+  it('fills pegs left to right and clears one', () => {
+    const game = [4, 5].reduce(
+      (current, colour) => placePeg({ game: current, colour }),
+      newGame(PUZZLE),
+    )
+
+    const cleared = clearPeg({ game, slot: 0 })
+
+    expect(game.draft).toEqual([4, 5, null, null])
+    expect(cleared.draft).toEqual([null, 5, null, null])
+  })
+
+  it('does not submit a part filled guess', () => {
+    const game = placePeg({ game: newGame(PUZZLE), colour: 1 })
+
+    expect(submit(game).guesses).toEqual([])
+  })
+
+  it('solves when the guess matches the code', () => {
+    const game = guess({ game: newGame(PUZZLE), colours: [0, 1, 2, 3] })
+
+    expect(isSolved(game)).toBe(true)
+    expect(isLost(game)).toBe(false)
+  })
+
+  it('loses after the last guess misses', () => {
+    const game = Array.from({ length: MAX_GUESSES }).reduce<CodeBreakerGame>(
+      (current) => guess({ game: current, colours: [5, 5, 5, 5] }),
+      newGame(PUZZLE),
+    )
+
+    expect(isLost(game)).toBe(true)
+    expect(guess({ game, colours: [0, 1, 2, 3] }).guesses).toHaveLength(
+      MAX_GUESSES,
+    )
+  })
+})
+
+describe('withHint', () => {
+  it('reveals the first peg not yet right and keeps it', () => {
+    const game = withHint(placePeg({ game: newGame(PUZZLE), colour: 0 }))
+
+    expect(game.revealed).toEqual([1])
+    expect(game.draft).toEqual([0, 1, null, null])
+    expect(clearPeg({ game, slot: 1 }).draft[1]).toBe(1)
+  })
+})
+
+describe('progress', () => {
+  it('round trips the puzzle and the progress', () => {
+    const game = withHint(
+      guess({ game: newGame(PUZZLE), colours: [5, 4, 3, 2] }),
+    )
+
+    const restored = replay({
+      puzzle: PUZZLE,
+      ...decodeProgress(encodeProgress(game)),
+    })
+
+    expect(decodePuzzle(encodePuzzle(PUZZLE))).toEqual(PUZZLE)
+    expect(restored).toEqual(game)
+  })
+})

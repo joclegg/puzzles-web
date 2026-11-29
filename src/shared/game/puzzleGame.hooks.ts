@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { useGameTimer } from '@/shared/game/gameTimer.hooks'
 import {
+  losePuzzle,
   revealPuzzle,
   solvePuzzle,
   trimPuzzleSteps,
@@ -19,12 +20,14 @@ export function usePuzzleGame<G>({
   id,
   load,
   isSolved,
+  isLost,
   entriesOf,
 }: {
   saves: ReturnType<typeof usePuzzleGames>
   id: string
   load: (saved: SavedPuzzle) => G
   isSolved: (game: G) => boolean
+  isLost?: (game: G) => boolean
   entriesOf?: (game: G) => string
 }) {
   const saved = saves.games.find((game) => game.id === id)
@@ -32,9 +35,10 @@ export function usePuzzleGame<G>({
   const [revealing, setRevealing] = useState(false)
   const [result, setResult] = useState<{ newBest: boolean } | null>(null)
   const solved = game !== null && isSolved(game)
+  const lost = game !== null && (isLost?.(game) ?? false)
   const { elapsedMs, clock } = useGameTimer({
     initialMs: saved?.elapsedMs ?? 0,
-    running: game !== null && !solved,
+    running: game !== null && !solved && !lost,
   })
 
   function save({
@@ -62,6 +66,15 @@ export function usePuzzleGame<G>({
           hints: hints ?? 0,
           mistakes,
         }),
+      })
+      return
+    }
+    if (isLost?.(next) ?? false) {
+      saves.lose({
+        id: saved.id,
+        elapsedMs: elapsedMs(),
+        changes,
+        hints: hints ?? 0,
       })
       return
     }
@@ -99,6 +112,7 @@ export function usePuzzleGame<G>({
     result,
     setResult,
     solved,
+    lost,
     elapsedMs,
     clock,
     save,
@@ -186,6 +200,30 @@ export function usePuzzleGames({
     return finished.newBest
   }
 
+  function lose({
+    id,
+    elapsedMs,
+    changes,
+    hints,
+  }: {
+    id: string
+    elapsedMs: number
+    changes: string
+    hints: number
+  }) {
+    setGames((all) =>
+      losePuzzle({
+        games: all,
+        id,
+        elapsedMs,
+        changes,
+        hints,
+        now: Date.now(),
+      }),
+    )
+    trimLater()
+  }
+
   function reveal({
     id,
     elapsedMs,
@@ -208,6 +246,7 @@ export function usePuzzleGames({
     openExisting,
     saveProgress,
     finish,
+    lose,
     reveal,
   }
 }

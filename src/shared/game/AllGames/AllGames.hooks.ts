@@ -12,6 +12,8 @@ import { GAMES_KEY as SUDOKU_KEY } from '@/games/sudoku/engine/sudokuSaves.const
 import type { SavedSudoku } from '@/games/sudoku/engine/sudokuSaves.types'
 import { GAMES_KEY as TWO_TONE_KEY } from '@/games/twoTone/engine/twoToneSaves.constants'
 import { GAMES_KEY as WORD_WHEEL_KEY } from '@/games/wordWheel/engine/wordWheelSaves.constants'
+import { GAMES_KEY as CODE_BREAKER_KEY } from '@/games/codeBreaker/engine/codeBreakerSaves.constants'
+import { GAMES_KEY as MINES_KEY } from '@/games/mines/engine/minesSaves.constants'
 import type { AllSaves } from '@/shared/game/AllGames/AllGames.types'
 
 export function useAllSaves(): AllSaves {
@@ -51,6 +53,14 @@ export function useAllSaves(): AllSaves {
     key: CROSSWORD_KEY,
     fallback: [],
   })
+  const [codeBreaker] = useStoredState<SavedPuzzle[]>({
+    key: CODE_BREAKER_KEY,
+    fallback: [],
+  })
+  const [mines] = useStoredState<SavedPuzzle[]>({
+    key: MINES_KEY,
+    fallback: [],
+  })
   return {
     sudoku,
     solitaire,
@@ -61,5 +71,7 @@ export function useAllSaves(): AllSaves {
     slideOut,
     wordWheel,
     crossword,
+    codeBreaker,
+    mines,
   }
 }

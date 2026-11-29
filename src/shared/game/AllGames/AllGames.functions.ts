@@ -1,5 +1,9 @@
 import { SIZES as CROSSWORD_SIZES } from '@/games/crossword/engine/crossword.constants'
 import { crosswordTitle } from '@/games/crossword/engine/crosswordSaves.functions'
+import { LEVELS as CODE_BREAKER_LEVELS } from '@/games/codeBreaker/engine/codeBreaker.constants'
+import { LEVELS as MINES_LEVELS } from '@/games/mines/engine/mines.constants'
+import { codeBreakerTitle } from '@/games/codeBreaker/engine/codeBreakerSaves.functions'
+import { minesTitle } from '@/games/mines/engine/minesSaves.functions'
 import { MEDAL } from '@/shared/game/dailyMedal.constants'
 import { dailyDays } from '@/shared/game/dailyMedal.functions'
 import type { DailyResult, Medal } from '@/shared/game/dailyMedal.types'
@@ -96,6 +100,16 @@ export function historyRows(saves: AllSaves): HistoryRow[] {
       games: saves.crossword,
       title: crosswordTitle,
     }),
+    ...puzzleRows({
+      route: GAME_ROUTE.CODE_BREAKER,
+      games: saves.codeBreaker,
+      title: codeBreakerTitle,
+    }),
+    ...puzzleRows({
+      route: GAME_ROUTE.MINES,
+      games: saves.mines,
+      title: minesTitle,
+    }),
   ].sort((a, b) => b.startedAt - a.startedAt)
 }
 
@@ -159,6 +173,14 @@ export function todayMedals({
     [GAME_ROUTE.CROSSWORD]: medal({
       results: dailyPuzzleResults(saves.crossword),
       total: CROSSWORD_SIZES.length,
+    }),
+    [GAME_ROUTE.CODE_BREAKER]: medal({
+      results: dailyPuzzleResults(saves.codeBreaker),
+      total: CODE_BREAKER_LEVELS.length,
+    }),
+    [GAME_ROUTE.MINES]: medal({
+      results: dailyPuzzleResults(saves.mines),
+      total: MINES_LEVELS.length,
     }),
   }
 }

@@ -22,6 +22,8 @@ import { FiveLettersIcon } from '@/games/fiveLetters/ui/FiveLettersIcon/FiveLett
 import { KakuroIcon } from '@/games/kakuro/ui/KakuroIcon/KakuroIcon'
 import { SlideOutIcon } from '@/games/slideOut/ui/SlideOutIcon/SlideOutIcon'
 import { CrosswordIcon } from '@/games/crossword/ui/CrosswordIcon/CrosswordIcon'
+import { CodeBreakerIcon } from '@/games/codeBreaker/ui/CodeBreakerIcon/CodeBreakerIcon'
+import { MinesIcon } from '@/games/mines/ui/MinesIcon/MinesIcon'
 import { WordWheelIcon } from '@/games/wordWheel/ui/WordWheelIcon/WordWheelIcon'
 import { SolitaireIcon } from '@/games/solitaire/ui/SolitaireIcon/SolitaireIcon'
 import { SudokuIcon } from '@/games/sudoku/ui/SudokuIcon/SudokuIcon'
@@ -169,6 +171,22 @@ export function LauncherView({
         accent={MENU_ACCENT.CROSSWORD}
         medal={medals[GAME_ROUTE.CROSSWORD]}
         icon={<CrosswordIcon />}
+      />
+      <GameCard
+        title="Code Breaker"
+        detail="Crack the hidden colour code in ten guesses"
+        href={routeHash([GAME_ROUTE.CODE_BREAKER])}
+        accent={MENU_ACCENT.CODE_BREAKER}
+        medal={medals[GAME_ROUTE.CODE_BREAKER]}
+        icon={<CodeBreakerIcon />}
+      />
+      <GameCard
+        title="Mines"
+        detail="Clear the board, no guessing needed"
+        href={routeHash([GAME_ROUTE.MINES])}
+        accent={MENU_ACCENT.MINES}
+        medal={medals[GAME_ROUTE.MINES]}
+        icon={<MinesIcon />}
       />
       <StoreBadges />
       <AppPromptDialog />

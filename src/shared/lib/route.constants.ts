@@ -8,6 +8,8 @@ export const GAME_ROUTE = {
   SLIDE_OUT: 'slide-out',
   WORD_WHEEL: 'word-wheel',
   CROSSWORD: 'crossword',
+  CODE_BREAKER: 'code-breaker',
+  MINES: 'mines',
 } as const
 
 export const SCREEN = {

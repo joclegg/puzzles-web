@@ -1,0 +1,38 @@
+import { AssistSettings } from '@/shared/screens/AssistSettings/AssistSettings'
+import { GAME_ROUTE } from '@/shared/lib/route.constants'
+import { useStoredState } from '@/shared/storage/storage.hooks'
+import {
+  DEFAULT_SETTINGS,
+  SETTINGS_KEY,
+} from '@/games/mines/engine/minesSaves.constants'
+import type { MinesSettings } from '@/games/mines/engine/minesSaves.types'
+import { SettingsScreen } from '@/shared/screens/SettingsScreen/SettingsScreen'
+import { SettingRow } from '@/shared/screens/SettingRow/SettingRow'
+
+export function MinesSettingsView() {
+  const [settings, setSettings] = useStoredState<MinesSettings>({
+    key: SETTINGS_KEY,
+    fallback: DEFAULT_SETTINGS,
+  })
+
+  function set(patch: Partial<MinesSettings>) {
+    setSettings((current) => ({ ...current, ...patch }))
+  }
+
+  return (
+    <SettingsScreen game={GAME_ROUTE.MINES}>
+      <SettingRow
+        label="Open around a number"
+        detail="Tap a number whose mines are all flagged to open the cells around it."
+        checked={settings.chordOpen}
+        onChange={(chordOpen) => set({ chordOpen })}
+      />
+      <SettingRow
+        label="Show the timer"
+        checked={settings.showTimer}
+        onChange={(showTimer) => set({ showTimer })}
+      />
+      <AssistSettings assists={settings} onChange={set} />
+    </SettingsScreen>
+  )
+}
