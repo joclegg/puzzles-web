@@ -16,8 +16,8 @@ export const LEVEL_LABEL: Record<Level, string> = {
 
 export const LEVEL_RULES: Record<Level, Rules> = {
   [LEVEL.EASY]: { pegs: 4, colours: 6, repeats: false },
-  [LEVEL.MEDIUM]: { pegs: 4, colours: 6, repeats: true },
-  [LEVEL.HARD]: { pegs: 5, colours: 8, repeats: true },
+  [LEVEL.MEDIUM]: { pegs: 5, colours: 7, repeats: true },
+  [LEVEL.HARD]: { pegs: 6, colours: 8, repeats: true },
 }
 
 export const MAX_GUESSES = 10
