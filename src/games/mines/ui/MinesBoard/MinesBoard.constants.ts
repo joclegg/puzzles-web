@@ -12,6 +12,6 @@ export const ZOOMED_CELL_CLASS = 'size-10 text-lg'
 
 export const CELL_CLASS: Record<Level, string> = {
   [LEVEL.EASY]: 'size-[min(9.5vw,2.75rem)] text-lg',
-  [LEVEL.MEDIUM]: 'size-[min(5.6vw,2rem)] text-sm',
-  [LEVEL.HARD]: 'size-[min(5.6vw,2rem)] text-sm lg:size-7',
+  [LEVEL.MEDIUM]: 'size-[min(5.2vw,2rem)] text-sm',
+  [LEVEL.HARD]: 'size-[min(5.2vw,2rem)] text-sm lg:size-7',
 }
