@@ -174,7 +174,7 @@ export function MinesGameView({ id }: { id: string }) {
   }
 
   function onRestart() {
-    if (!game || solved || shown) {
+    if (!game || over) {
       return
     }
     const next = newGame(game.board)
@@ -242,7 +242,7 @@ export function MinesGameView({ id }: { id: string }) {
           )}
           <MoreMenu
             items={[
-              ...(solved || shown
+              ...(over
                 ? []
                 : [{ label: 'Restart this board', onClick: onRestart }]),
               { label: 'New board', onClick: () => saves.startRandom(level) },
