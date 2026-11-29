@@ -24,9 +24,11 @@ export const SIGN_IN_STEP = {
 } as const
 
 export const SYNCED_GAMES = [
+  'codeBreaker',
   'crossword',
   'fiveLetters',
   'kakuro',
+  'mines',
   'sightlines',
   'slideOut',
   'solitaire',

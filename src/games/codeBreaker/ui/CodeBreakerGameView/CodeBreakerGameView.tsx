@@ -193,7 +193,9 @@ export function CodeBreakerGameView({ id }: { id: string }) {
           )}
           <MoreMenu
             items={[
-              { label: 'Restart this code', onClick: onRestart },
+              ...(over
+                ? []
+                : [{ label: 'Restart this code', onClick: onRestart }]),
               { label: 'New code', onClick: () => saves.startRandom(level) },
               ...(settings.allowReveal && !over
                 ? [

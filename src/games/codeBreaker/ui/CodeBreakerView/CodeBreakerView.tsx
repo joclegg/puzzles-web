@@ -50,6 +50,7 @@ export function CodeBreakerView({
         <SizeStatsTable
           stats={sizeStats({ games, sizes: LEVELS.map((_, index) => index) })}
           label={(size) => LEVEL_LABEL[LEVELS[size]]}
+          heading="Level"
         />
       </PuzzleStatsView>
     )

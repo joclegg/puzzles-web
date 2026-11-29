@@ -41,6 +41,7 @@ export function MinesView({ screen, id }: { screen: string; id: string }) {
         <SizeStatsTable
           stats={sizeStats({ games, sizes: LEVELS.map((_, index) => index) })}
           label={(size) => LEVEL_LABEL[LEVELS[size]]}
+          heading="Level"
         />
       </PuzzleStatsView>
     )
