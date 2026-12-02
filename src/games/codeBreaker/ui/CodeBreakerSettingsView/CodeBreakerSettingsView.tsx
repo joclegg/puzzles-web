@@ -28,6 +28,12 @@ export function CodeBreakerSettingsView() {
         onChange={(showColourNumbers) => set({ showColourNumbers })}
       />
       <SettingRow
+        label="Colour first"
+        detail="Choose a colour, then tap the slot where it goes."
+        checked={settings.colourFirst ?? false}
+        onChange={(colourFirst) => set({ colourFirst })}
+      />
+      <SettingRow
         label="Show the timer"
         checked={settings.showTimer}
         onChange={(showTimer) => set({ showTimer })}

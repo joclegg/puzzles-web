@@ -5,11 +5,13 @@ export function CodeBreakerPalette({
   colours,
   showNumbers,
   disabled,
+  selectedColour,
   onColour,
 }: {
   colours: number
   showNumbers: boolean
   disabled: boolean
+  selectedColour?: number
   onColour: (colour: number) => void
 }) {
   return (
@@ -23,9 +25,10 @@ export function CodeBreakerPalette({
           key={colour}
           type="button"
           aria-label={COLOUR_NAMES[colour]}
+          aria-pressed={colour === selectedColour}
           disabled={disabled}
           onClick={() => onColour(colour)}
-          className="rounded-full disabled:opacity-50"
+          className="rounded-full disabled:opacity-50 aria-pressed:ring-2 aria-pressed:ring-game"
         >
           <CodeBreakerPeg
             colour={colour}

@@ -19,6 +19,52 @@ test('scores a guess with right and misplaced pegs', async ({
   await expect(codeBreakerPage.guessesLeft).toHaveText('9 guesses left')
 })
 
+test('fills the third slot before the first two', async ({
+  codeBreakerPage,
+}) => {
+  await codeBreakerPage.openDaily('Easy')
+  await codeBreakerPage.peg(3).click()
+  await expect(codeBreakerPage.peg(3)).toHaveAttribute('aria-pressed', 'true')
+
+  await codeBreakerPage.page
+    .getByRole('group', { name: 'Colours' })
+    .getByRole('button', { name: 'Yellow' })
+    .click()
+
+  await expect(codeBreakerPage.peg(1)).toContainText('Empty')
+  await expect(codeBreakerPage.peg(2)).toContainText('Empty')
+  await expect(codeBreakerPage.peg(3)).toContainText('Yellow')
+  await codeBreakerPage.guess(['Green', 'Orange', 'Red'])
+  await expect(codeBreakerPage.dialog).toContainText('Cracked it!')
+})
+
+test('chooses a colour before placing it in the third slot', async ({
+  codeBreakerPage,
+}) => {
+  const { page } = codeBreakerPage
+  await codeBreakerPage.openDaily('Easy')
+  await codeBreakerPage.openFromMenu('Settings')
+  await page.getByRole('switch', { name: /Colour first/ }).click()
+  await page.goBack()
+  await expect(codeBreakerPage.board).toBeVisible()
+
+  const yellow = page
+    .getByRole('group', { name: 'Colours' })
+    .getByRole('button', { name: 'Yellow' })
+  await yellow.click()
+  await expect(yellow).toHaveAttribute('aria-pressed', 'true')
+  await expect(codeBreakerPage.peg(1)).toContainText('Empty')
+  await yellow.click()
+  await expect(yellow).toHaveAttribute('aria-pressed', 'false')
+  await yellow.click()
+
+  await codeBreakerPage.peg(3).click()
+  await expect(codeBreakerPage.peg(1)).toContainText('Empty')
+  await expect(codeBreakerPage.peg(2)).toContainText('Empty')
+  await expect(codeBreakerPage.peg(3)).toContainText('Yellow')
+  await expect(yellow).toHaveAttribute('aria-pressed', 'false')
+})
+
 test('takes a peg back out of the guess', async ({ codeBreakerPage }) => {
   await codeBreakerPage.openDaily('Easy')
   await codeBreakerPage.page
