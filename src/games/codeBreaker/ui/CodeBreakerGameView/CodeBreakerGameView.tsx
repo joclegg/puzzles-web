@@ -55,7 +55,7 @@ import { ScreenHeader } from '@/shared/ui/ScreenHeader/ScreenHeader'
 const TUTORIAL = [
   {
     target: '[aria-label="Colours"]',
-    text: 'Tap colours to fill your guess from the left. Tap a peg in your guess to take it out.',
+    text: 'Tap an empty slot to choose where the next colour goes. Tap a filled peg to remove it.',
   },
   {
     target: '[aria-label="Board"]',
@@ -98,6 +98,8 @@ export function CodeBreakerGameView({ id }: { id: string }) {
     isSolved,
     isLost,
   })
+  const [selectedSlot, setSelectedSlot] = useState<number>()
+  const [pendingColour, setPendingColour] = useState<number>()
   const [hints, setHints] = useState(saved?.hints ?? 0)
 
   if (!saved || !game) {
@@ -113,6 +115,7 @@ export function CodeBreakerGameView({ id }: { id: string }) {
   const level = levelOf(saved)
   const shown = saved.status === PUZZLE_STATUS.REVEALED
   const over = solved || lost || shown
+  const selectedColour = settings.colourFirst ? pendingColour : undefined
 
   function persist({
     next,
@@ -139,6 +142,8 @@ export function CodeBreakerGameView({ id }: { id: string }) {
     if (next === game) {
       return
     }
+    setSelectedSlot(undefined)
+    setPendingColour(undefined)
     setGame(next)
     setHints(hints + 1)
     persist({ next, hintCount: hints + 1 })
@@ -149,6 +154,8 @@ export function CodeBreakerGameView({ id }: { id: string }) {
       return
     }
     const next = newGame(game.puzzle)
+    setSelectedSlot(undefined)
+    setPendingColour(undefined)
     setGame(next)
     setHints(0)
     persist({ next, hintCount: 0 })
@@ -229,7 +236,20 @@ export function CodeBreakerGameView({ id }: { id: string }) {
         game={game}
         over={over}
         showNumbers={settings.showColourNumbers}
-        onSlot={(slot) => update(clearPeg({ game, slot }))}
+        selectedSlot={selectedSlot}
+        onSlot={(slot) => {
+          if (game.draft[slot] === null) {
+            if (selectedColour === undefined) {
+              setSelectedSlot(slot)
+            } else {
+              update(placePeg({ game, colour: selectedColour, slot }))
+              setPendingColour(undefined)
+            }
+          } else {
+            setSelectedSlot(undefined)
+            update(clearPeg({ game, slot }))
+          }
+        }}
       />
       {!over && (
         <>
@@ -237,11 +257,22 @@ export function CodeBreakerGameView({ id }: { id: string }) {
             colours={game.puzzle.colours}
             showNumbers={settings.showColourNumbers}
             disabled={!game.draft.includes(null)}
-            onColour={(colour) => update(placePeg({ game, colour }))}
+            selectedColour={selectedColour}
+            onColour={(colour) => {
+              if (settings.colourFirst && selectedSlot === undefined) {
+                setPendingColour(colour === selectedColour ? undefined : colour)
+                return
+              }
+              update(placePeg({ game, colour, slot: selectedSlot }))
+              setSelectedSlot(undefined)
+            }}
           />
           <Button
             disabled={game.draft.includes(null)}
-            onClick={() => update(submit(game))}
+            onClick={() => {
+              setPendingColour(undefined)
+              update(submit(game))
+            }}
           >
             Check
           </Button>

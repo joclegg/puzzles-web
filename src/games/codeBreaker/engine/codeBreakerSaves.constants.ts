@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS: CodeBreakerSettings = {
   ...DEFAULT_ASSISTS,
   showTimer: true,
   showColourNumbers: false,
+  colourFirst: false,
 }
 
 export const TITLE = 'Code Breaker'

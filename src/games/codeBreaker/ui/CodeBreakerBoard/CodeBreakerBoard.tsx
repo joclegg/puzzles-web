@@ -9,11 +9,13 @@ export function CodeBreakerBoard({
   game,
   over,
   showNumbers,
+  selectedSlot,
   onSlot,
 }: {
   game: CodeBreakerGame
   over: boolean
   showNumbers: boolean
+  selectedSlot: number | undefined
   onSlot: (slot: number) => void
 }) {
   const rows = Array.from({ length: MAX_GUESSES }, (_, index) => index)
@@ -73,6 +75,8 @@ export function CodeBreakerBoard({
                     key={slot}
                     type="button"
                     aria-label={`Peg ${slot + 1}`}
+                    aria-pressed={slot === selectedSlot}
+                    disabled={game.revealed.includes(slot)}
                     onClick={() => onSlot(slot)}
                     className="rounded-full"
                   >
@@ -81,6 +85,7 @@ export function CodeBreakerBoard({
                       showNumber={showNumbers}
                       className={cn(
                         game.revealed.includes(slot) && 'ring-2 ring-cb-hint',
+                        slot === selectedSlot && 'ring-2 ring-game',
                       )}
                     />
                   </button>

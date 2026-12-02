@@ -88,6 +88,14 @@ describe('generatePuzzle', () => {
 })
 
 describe('guessing', () => {
+  it('places a colour in the chosen empty slot', () => {
+    const game = placePeg({ game: newGame(PUZZLE), colour: 2, slot: 2 })
+
+    expect(game.draft).toEqual([null, null, 2, null])
+    expect(placePeg({ game, colour: 3, slot: 2 })).toBe(game)
+    expect(placePeg({ game, colour: 3 }).draft).toEqual([3, null, 2, null])
+  })
+
   it('fills pegs left to right and clears one', () => {
     const game = [4, 5].reduce(
       (current, colour) => placePeg({ game: current, colour }),

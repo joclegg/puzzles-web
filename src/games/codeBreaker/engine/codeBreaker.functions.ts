@@ -120,12 +120,13 @@ export function newGame(puzzle: Puzzle): CodeBreakerGame {
 export function placePeg({
   game,
   colour,
+  slot = game.draft.indexOf(null),
 }: {
   game: CodeBreakerGame
   colour: number
+  slot?: number
 }): CodeBreakerGame {
-  const slot = game.draft.indexOf(null)
-  if (isOver(game) || slot < 0) {
+  if (isOver(game) || game.draft[slot] !== null) {
     return game
   }
   return { ...game, draft: game.draft.with(slot, colour) }
