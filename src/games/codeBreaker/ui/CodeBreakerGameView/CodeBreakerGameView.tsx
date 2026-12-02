@@ -143,7 +143,6 @@ export function CodeBreakerGameView({ id }: { id: string }) {
       return
     }
     setSelectedSlot(undefined)
-    setPendingColour(undefined)
     setGame(next)
     setHints(hints + 1)
     persist({ next, hintCount: hints + 1 })
@@ -243,7 +242,6 @@ export function CodeBreakerGameView({ id }: { id: string }) {
               setSelectedSlot(slot)
             } else {
               update(placePeg({ game, colour: selectedColour, slot }))
-              setPendingColour(undefined)
             }
           } else {
             setSelectedSlot(undefined)
@@ -256,7 +254,7 @@ export function CodeBreakerGameView({ id }: { id: string }) {
           <CodeBreakerPalette
             colours={game.puzzle.colours}
             showNumbers={settings.showColourNumbers}
-            disabled={!game.draft.includes(null)}
+            disabled={!settings.colourFirst && !game.draft.includes(null)}
             selectedColour={selectedColour}
             onColour={(colour) => {
               if (settings.colourFirst && selectedSlot === undefined) {
@@ -269,10 +267,7 @@ export function CodeBreakerGameView({ id }: { id: string }) {
           />
           <Button
             disabled={game.draft.includes(null)}
-            onClick={() => {
-              setPendingColour(undefined)
-              update(submit(game))
-            }}
+            onClick={() => update(submit(game))}
           >
             Check
           </Button>
