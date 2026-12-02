@@ -38,13 +38,13 @@ test('fills the third slot before the first two', async ({
   await expect(codeBreakerPage.dialog).toContainText('Cracked it!')
 })
 
-test('chooses a colour before placing it in the third slot', async ({
+test('keeps a colour selected for multiple slots', async ({
   codeBreakerPage,
 }) => {
   const { page } = codeBreakerPage
   await codeBreakerPage.openDaily('Easy')
   await codeBreakerPage.openFromMenu('Settings')
-  await page.getByRole('switch', { name: /Colour first/ }).click()
+  await page.getByRole('radio', { name: 'Colour first' }).click()
   await page.goBack()
   await expect(codeBreakerPage.board).toBeVisible()
 
@@ -62,7 +62,10 @@ test('chooses a colour before placing it in the third slot', async ({
   await expect(codeBreakerPage.peg(1)).toContainText('Empty')
   await expect(codeBreakerPage.peg(2)).toContainText('Empty')
   await expect(codeBreakerPage.peg(3)).toContainText('Yellow')
-  await expect(yellow).toHaveAttribute('aria-pressed', 'false')
+  await expect(yellow).toHaveAttribute('aria-pressed', 'true')
+  await codeBreakerPage.peg(4).click()
+  await expect(codeBreakerPage.peg(4)).toContainText('Yellow')
+  await expect(yellow).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('takes a peg back out of the guess', async ({ codeBreakerPage }) => {

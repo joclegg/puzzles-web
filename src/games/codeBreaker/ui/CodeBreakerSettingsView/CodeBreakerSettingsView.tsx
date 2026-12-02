@@ -7,6 +7,7 @@ import {
 } from '@/games/codeBreaker/engine/codeBreakerSaves.constants'
 import type { CodeBreakerSettings } from '@/games/codeBreaker/engine/codeBreakerSaves.types'
 import { SettingsScreen } from '@/shared/screens/SettingsScreen/SettingsScreen'
+import { OptionGroup } from '@/shared/ui/OptionGroup/OptionGroup'
 import { SettingRow } from '@/shared/screens/SettingRow/SettingRow'
 
 export function CodeBreakerSettingsView() {
@@ -27,12 +28,19 @@ export function CodeBreakerSettingsView() {
         checked={settings.showColourNumbers}
         onChange={(showColourNumbers) => set({ showColourNumbers })}
       />
-      <SettingRow
-        label="Colour first"
-        detail="Choose a colour, then tap the slot where it goes."
-        checked={settings.colourFirst ?? false}
-        onChange={(colourFirst) => set({ colourFirst })}
+      <h2 className="pt-2 font-semibold text-game">Entering colours</h2>
+      <OptionGroup
+        label="Entering colours"
+        options={['fromLeft', 'colourFirst']}
+        value={settings.colourFirst ? 'colourFirst' : 'fromLeft'}
+        labels={{ fromLeft: 'Fill from left', colourFirst: 'Colour first' }}
+        onChange={(mode) => set({ colourFirst: mode === 'colourFirst' })}
       />
+      <p className="text-sm text-muted-foreground">
+        {settings.colourFirst
+          ? 'Choose a colour, then tap each empty slot where it goes.'
+          : 'Choose a colour to fill the next empty slot, or tap an empty slot first.'}
+      </p>
       <SettingRow
         label="Show the timer"
         checked={settings.showTimer}
