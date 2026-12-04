@@ -147,9 +147,11 @@ export function replay({
 export function shareText({
   game,
   title,
+  duration,
 }: {
   game: CodeBreakerGame
   title: string
+  duration: string
 }): string {
   const score = isSolved(game) ? game.guesses.length : 'X'
   const code = game.puzzle.code
@@ -161,7 +163,7 @@ export function shareText({
       '⬛'.repeat(code.length - exact - partial)
     )
   })
-  return [`${title} ${score}/${MAX_GUESSES}`, ...grid].join('\n')
+  return [`${title} ${score}/${MAX_GUESSES} · ${duration}`, ...grid].join('\n')
 }
 
 export function submit(game: CodeBreakerGame): CodeBreakerGame {

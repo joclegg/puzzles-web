@@ -1,4 +1,4 @@
-import { formatDayMonth } from '@/shared/lib/format.functions'
+import { formatDayMonth, formatDuration } from '@/shared/lib/format.functions'
 import { PUZZLE_STATUS } from '@/shared/game/puzzleSaves.constants'
 import type { SavedPuzzle } from '@/shared/game/puzzleSaves.types'
 import { dailyDays } from '@/shared/game/dailyMedal.functions'
@@ -47,6 +47,7 @@ export function codeBreakerDailiesShare({
         ...decodeProgress(saved.changes),
       }),
       title,
+      duration: formatDuration(saved.elapsedMs),
     })
   }).join('\n')
   return dailiesShareText({

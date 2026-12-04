@@ -168,8 +168,8 @@ describe('shareText', () => {
       guesses: [[0, 2, 4, 5], PUZZLE.code],
       revealed: [],
     })
-    expect(shareText({ game, title: 'Easy' })).toBe(
-      'Easy 2/10\n🟩🟨⬛⬛\n🟩🟩🟩🟩',
+    expect(shareText({ game, title: 'Easy', duration: '0:42' })).toBe(
+      'Easy 2/10 · 0:42\n🟩🟨⬛⬛\n🟩🟩🟩🟩',
     )
   })
 
@@ -179,8 +179,8 @@ describe('shareText', () => {
       guesses: Array.from({ length: MAX_GUESSES }, () => [4, 4, 4, 4]),
       revealed: [],
     })
-    expect(shareText({ game, title: 'Easy' })).toBe(
-      'Easy X/10' + '\n⬛⬛⬛⬛'.repeat(MAX_GUESSES),
+    expect(shareText({ game, title: 'Easy', duration: '0:42' })).toBe(
+      'Easy X/10 · 0:42' + '\n⬛⬛⬛⬛'.repeat(MAX_GUESSES),
     )
   })
 })
