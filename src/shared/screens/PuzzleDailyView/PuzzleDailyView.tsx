@@ -11,12 +11,14 @@ export function PuzzleDailyView<T extends number | string>({
   options,
   onPlay,
   moves = false,
+  share,
 }: {
   definition: GameDefinition
   games: SavedPuzzle[]
   options: PuzzleOptions<T>
   onPlay: (choice: { date: string; value: T }) => void
   moves?: boolean
+  share?: string
 }) {
   const results = dailyPuzzleResults(games)
   const solved = new Set(results.map((result) => result.id))
@@ -26,14 +28,17 @@ export function PuzzleDailyView<T extends number | string>({
       route={definition.id}
       results={results}
       total={options.values.length}
-      share={puzzleDailiesShare({
-        name: definition.name,
-        games,
-        options,
-        date: todayIso(),
-        moves,
-        dayOf: (ms) => todayIso(new Date(ms)),
-      })}
+      share={
+        share ??
+        puzzleDailiesShare({
+          name: definition.name,
+          games,
+          options,
+          date: todayIso(),
+          moves,
+          dayOf: (ms) => todayIso(new Date(ms)),
+        })
+      }
       choices={(date) =>
         options.values.map((value) => ({
           label: options.label(value),

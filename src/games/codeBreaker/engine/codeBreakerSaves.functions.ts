@@ -1,10 +1,66 @@
-import { formatDayMonth } from '@/shared/lib/format.functions'
-import { dailyDate } from '@/shared/game/puzzleSaves.functions'
+import { formatDayMonth, formatDuration } from '@/shared/lib/format.functions'
+import { PUZZLE_STATUS } from '@/shared/game/puzzleSaves.constants'
+import type { SavedPuzzle } from '@/shared/game/puzzleSaves.types'
+import { dailyDays } from '@/shared/game/dailyMedal.functions'
+import { dailyLine, dailiesShareText } from '@/shared/game/share.functions'
+import { todayIso } from '@/shared/lib/date.functions'
+import {
+  decodeProgress,
+  decodePuzzle,
+  replay,
+  shareText,
+} from '@/games/codeBreaker/engine/codeBreaker.functions'
+import {
+  dailyDate,
+  dailyPuzzleResults,
+} from '@/shared/game/puzzleSaves.functions'
 import {
   LEVEL_LABEL,
   LEVELS,
 } from '@/games/codeBreaker/engine/codeBreaker.constants'
 import type { Level } from '@/games/codeBreaker/engine/codeBreaker.types'
+
+export function codeBreakerDailiesShare({
+  name,
+  games,
+  date,
+}: {
+  name: string
+  games: SavedPuzzle[]
+  date: string
+}): string {
+  const finished = games.filter(
+    (game) =>
+      dailyDate(game.puzzleId) === date &&
+      (game.status === PUZZLE_STATUS.SOLVED ||
+        game.status === PUZZLE_STATUS.LOST),
+  )
+  const body = LEVELS.map((level) => {
+    const title = LEVEL_LABEL[level]
+    const saved = finished.find((game) => levelOf(game) === level)
+    if (!saved) {
+      return dailyLine({ label: title, ms: null })
+    }
+    return shareText({
+      game: replay({
+        puzzle: decodePuzzle(saved.puzzle),
+        ...decodeProgress(saved.changes),
+      }),
+      title,
+      duration: formatDuration(saved.elapsedMs),
+    })
+  }).join('\n')
+  return dailiesShareText({
+    name,
+    date,
+    body,
+    days: dailyDays({
+      results: dailyPuzzleResults(games),
+      total: LEVELS.length,
+      dayOf: (ms) => todayIso(new Date(ms)),
+    }),
+  })
+}
 
 export function codeBreakerTitle(game: { puzzleId: string; size: number }) {
   const label = LEVEL_LABEL[levelOf(game)]

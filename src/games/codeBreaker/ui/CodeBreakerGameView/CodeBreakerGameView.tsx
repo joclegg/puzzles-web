@@ -26,7 +26,10 @@ import {
   SETTINGS_KEY,
   TITLE,
 } from '@/games/codeBreaker/engine/codeBreakerSaves.constants'
-import { levelOf } from '@/games/codeBreaker/engine/codeBreakerSaves.functions'
+import {
+  codeBreakerDailiesShare,
+  levelOf,
+} from '@/games/codeBreaker/engine/codeBreakerSaves.functions'
 import type { CodeBreakerSettings } from '@/games/codeBreaker/engine/codeBreakerSaves.types'
 import { CodeBreakerAnswer } from '@/games/codeBreaker/ui/CodeBreakerAnswer/CodeBreakerAnswer'
 import { CodeBreakerBoard } from '@/games/codeBreaker/ui/CodeBreakerBoard/CodeBreakerBoard'
@@ -39,8 +42,7 @@ import { RevealDialog } from '@/shared/game/RevealDialog/RevealDialog'
 import { WinDialog } from '@/shared/game/WinDialog/WinDialog'
 import { usePuzzleGame } from '@/shared/game/puzzleGame.hooks'
 import { PUZZLE_STATUS } from '@/shared/game/puzzleSaves.constants'
-import { puzzleWinShare } from '@/shared/game/share.functions'
-import { todayIso } from '@/shared/lib/date.functions'
+import { dailyDate } from '@/shared/game/puzzleSaves.functions'
 import { formatDuration } from '@/shared/lib/format.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { navigate } from '@/shared/lib/route.hooks'
@@ -112,6 +114,7 @@ export function CodeBreakerGameView({ id }: { id: string }) {
     )
   }
 
+  const date = dailyDate(saved.puzzleId)
   const level = levelOf(saved)
   const shown = saved.status === PUZZLE_STATUS.REVEALED
   const over = solved || lost || shown
@@ -295,13 +298,15 @@ export function CodeBreakerGameView({ id }: { id: string }) {
         title="Cracked it!"
         accent={MENU_ACCENT.CODE_BREAKER}
         route={GAME_ROUTE.CODE_BREAKER}
-        share={puzzleWinShare({
-          name: DEFINITION.name,
-          games: saves.games,
-          options: OPTIONS,
-          puzzleId: saved.puzzleId,
-          dayOf: (ms) => todayIso(new Date(ms)),
-        })}
+        share={
+          date === null
+            ? undefined
+            : codeBreakerDailiesShare({
+                name: DEFINITION.name,
+                games: saves.games,
+                date,
+              })
+        }
         newLabel={LEVEL_LABEL[level]}
         onNew={() => saves.startRandom(level)}
         newBest={result?.newBest ?? false}
