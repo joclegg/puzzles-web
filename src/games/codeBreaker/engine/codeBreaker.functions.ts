@@ -144,6 +144,26 @@ export function replay({
   return withDraft({ ...newGame(puzzle), guesses, revealed })
 }
 
+export function shareText({
+  game,
+  title,
+}: {
+  game: CodeBreakerGame
+  title: string
+}): string {
+  const score = isSolved(game) ? game.guesses.length : 'X'
+  const code = game.puzzle.code
+  const grid = game.guesses.map((guess) => {
+    const { exact, partial } = feedback({ code, guess })
+    return (
+      '🟩'.repeat(exact) +
+      '🟨'.repeat(partial) +
+      '⬛'.repeat(code.length - exact - partial)
+    )
+  })
+  return [`${title} ${score}/${MAX_GUESSES}`, ...grid].join('\n')
+}
+
 export function submit(game: CodeBreakerGame): CodeBreakerGame {
   if (isOver(game) || game.draft.includes(null)) {
     return game

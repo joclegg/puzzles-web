@@ -18,6 +18,7 @@ import {
   newGame,
   placePeg,
   replay,
+  shareText,
   submit,
   withHint,
 } from '@/games/codeBreaker/engine/codeBreaker.functions'
@@ -157,5 +158,29 @@ describe('progress', () => {
 
     expect(decodePuzzle(encodePuzzle(PUZZLE))).toEqual(PUZZLE)
     expect(restored).toEqual(game)
+  })
+})
+
+describe('shareText', () => {
+  it('shares the number of guesses and only the feedback for each guess', () => {
+    const game = replay({
+      puzzle: PUZZLE,
+      guesses: [[0, 2, 4, 5], PUZZLE.code],
+      revealed: [],
+    })
+    expect(shareText({ game, title: 'Easy' })).toBe(
+      'Easy 2/10\n🟩🟨⬛⬛\n🟩🟩🟩🟩',
+    )
+  })
+
+  it('marks a lost game with X and includes all ten guesses', () => {
+    const game = replay({
+      puzzle: PUZZLE,
+      guesses: Array.from({ length: MAX_GUESSES }, () => [4, 4, 4, 4]),
+      revealed: [],
+    })
+    expect(shareText({ game, title: 'Easy' })).toBe(
+      'Easy X/10' + '\n⬛⬛⬛⬛'.repeat(MAX_GUESSES),
+    )
   })
 })

@@ -1,3 +1,4 @@
+import { codeBreakerDailiesShare } from '@/games/codeBreaker/engine/codeBreakerSaves.functions'
 import { puzzleRecordsShare } from '@/shared/game/share.functions'
 import { todayIso } from '@/shared/lib/date.functions'
 import { gameDefinition } from '@/shared/game/game.functions'
@@ -71,6 +72,11 @@ export function CodeBreakerView({
         definition={DEFINITION}
         games={games}
         options={OPTIONS}
+        share={codeBreakerDailiesShare({
+          name: DEFINITION.name,
+          games,
+          date: todayIso(),
+        })}
         onPlay={({ date, value }) => void openDaily({ date, level: value })}
       />
     )
