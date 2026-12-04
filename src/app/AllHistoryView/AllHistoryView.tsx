@@ -1,3 +1,4 @@
+import { useGameText } from '@/shared/game/alternativeNames.hooks'
 import { formatDateTime, formatDuration } from '@/shared/lib/format.functions'
 import { historyRows } from '@/shared/game/AllGames/AllGames.functions'
 import { useAllSaves } from '@/shared/game/AllGames/AllGames.hooks'
@@ -7,6 +8,7 @@ import { MENU_ACCENT } from '@/shared/screens/MenuScreen/MenuScreen.constants'
 import { ScreenHeader } from '@/shared/ui/ScreenHeader/ScreenHeader'
 
 export function AllHistoryView() {
+  const gameText = useGameText()
   const rows = historyRows(useAllSaves())
 
   return (
@@ -20,9 +22,9 @@ export function AllHistoryView() {
             <li key={row.id} className="flex items-center gap-2 py-3">
               <span className="flex-1">
                 <span className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                  {row.game}
+                  {gameText(row.game)}
                 </span>
-                <span className="block font-medium">{row.title}</span>
+                <span className="block font-medium">{gameText(row.title)}</span>
                 <span className="block text-sm text-muted-foreground">
                   {row.detail}
                 </span>

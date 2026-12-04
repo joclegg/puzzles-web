@@ -1,3 +1,7 @@
+import {
+  setAlternativeNames,
+  useAlternativeNames,
+} from '@/shared/game/alternativeNames.hooks'
 import { routeHash } from '@/shared/lib/route.functions'
 import { LAUNCHER_ROUTE } from '@/shared/lib/route.constants'
 import type { Account } from '@/shared/sync/sync.types'
@@ -6,9 +10,19 @@ import { SettingsScreen } from '@/shared/screens/SettingsScreen/SettingsScreen'
 import { ThemePicker } from '@/shared/ui/ThemePicker/ThemePicker'
 
 export function GeneralSettingsView({ account }: { account: Account }) {
+  const alternativeNames = useAlternativeNames()
   return (
     <SettingsScreen game={LAUNCHER_ROUTE.SETTINGS}>
       <ThemePicker />
+      <label className="flex items-center gap-2 py-2">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={alternativeNames}
+          onChange={(event) => setAlternativeNames(event.currentTarget.checked)}
+        />
+        Alternative names
+      </label>
       <p className="text-sm text-muted-foreground">Applies to every game.</p>
       {account.email !== null && (
         <DeleteAccount onDeleteAccount={account.onDeleteAccount} />

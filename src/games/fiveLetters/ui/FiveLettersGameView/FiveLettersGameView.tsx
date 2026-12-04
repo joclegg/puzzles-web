@@ -1,3 +1,4 @@
+import { useGameText } from '@/shared/game/alternativeNames.hooks'
 import { GameNotFound } from '@/shared/game/GameNotFound/GameNotFound'
 import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import { HowToPlay } from '@/shared/game/HowToPlay/HowToPlay'
@@ -75,6 +76,7 @@ const TUTORIAL = [
 ]
 
 export function FiveLettersGameView({ id }: { id: string }) {
+  const gameText = useGameText()
   const { games, setGames, startPractice } = useFiveLettersGames()
   const words = useWords()
   const saved = games.find((game) => game.id === id)
@@ -132,7 +134,7 @@ export function FiveLettersGameView({ id }: { id: string }) {
       ? `${TITLE} #${dayNumber(saved.wordId.slice('daily_'.length))}`
       : `${TITLE} practice`
   const over = isOver(game)
-  const share = shareText({ game, title })
+  const share = shareText({ game, title: gameText(title) })
 
   function change(edit: (current: FiveLettersGame) => FiveLettersGame) {
     setGame((current) => (current ? edit(current) : current))

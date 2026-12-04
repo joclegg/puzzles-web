@@ -1,3 +1,4 @@
+import { useGameText } from '@/shared/game/alternativeNames.hooks'
 import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 
@@ -14,6 +15,7 @@ export function ScreenHeader({
   back: readonly (string | number)[]
   children?: ReactNode
 }) {
+  const gameText = useGameText()
   const parts = (Array.isArray(subtitle) ? subtitle : [subtitle]).filter(
     (part) =>
       part !== null && part !== undefined && part !== false && part !== '',
@@ -22,7 +24,7 @@ export function ScreenHeader({
     <header className="flex items-center gap-2 py-2">
       <BackButton to={back} />
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-xl font-semibold">{title}</h1>
+        <h1 className="truncate text-xl font-semibold">{gameText(title)}</h1>
         {parts.length > 0 && (
           <p className="text-xs text-muted-foreground">
             {parts.map((part, index) => (
