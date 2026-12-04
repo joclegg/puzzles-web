@@ -1,3 +1,4 @@
+import { useGameText } from '@/shared/game/alternativeNames.hooks'
 import { ChevronRight, Medal as MedalIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -24,6 +25,7 @@ export function GameCard({
   accent: MenuAccent
   medal: Medal
 }) {
+  const gameText = useGameText()
   return (
     <a
       href={href}
@@ -40,7 +42,7 @@ export function GameCard({
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-lg font-semibold">{title}</span>
+        <span className="block text-lg font-semibold">{gameText(title)}</span>
         <span className="block text-sm text-muted-foreground">{detail}</span>
       </span>
       {medal !== MEDAL.NONE && (

@@ -1,3 +1,4 @@
+import { useGameText } from '@/shared/game/alternativeNames.hooks'
 import type { ReactNode } from 'react'
 
 import { LAUNCHER_ROUTE, SCREEN } from '@/shared/lib/route.constants'
@@ -14,6 +15,7 @@ export function SettingsScreen({
   game: string
   children: ReactNode
 }) {
+  const gameText = useGameText()
   const current =
     SETTINGS_TABS.find((tab) => tab.route === game) ?? SETTINGS_TABS[0]
   const general = current.route === LAUNCHER_ROUTE.SETTINGS
@@ -46,7 +48,7 @@ export function SettingsScreen({
                 : 'text-muted-foreground ring-border hover:text-game hover:ring-game/50',
             )}
           >
-            {tab.label}
+            {gameText(tab.label)}
           </a>
         ))}
       </nav>
