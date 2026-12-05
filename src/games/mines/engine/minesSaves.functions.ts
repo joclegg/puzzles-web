@@ -51,7 +51,7 @@ export function minesDailiesShare({
       if (!isLost(game)) return undefined
       const opened = game.opened.filter(Boolean).length
       const safe = game.board.mines.filter((mine) => !mine).length
-      return `${label} · Lost · ${opened}/${safe} safe squares opened`
+      return `${label} ${opened}/${safe}`
     },
   })
 }

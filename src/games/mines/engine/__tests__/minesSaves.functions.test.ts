@@ -27,7 +27,7 @@ it('shares the squares opened in a lost daily without counting flags or mines', 
   }
 
   expect(minesDailiesShare({ ...share, games: [loss] })).toContain(
-    'Easy · Lost · 9/10 safe squares opened\nMedium ⬛\nHard ⬛',
+    'Easy 9/10\nMedium ⬛\nHard ⬛',
   )
 
   const win = {

@@ -42,9 +42,8 @@ test('shares how many squares were opened in a lost daily', async ({
   await share.click()
 
   await expect(share).toHaveText('Copied')
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    `Easy · Lost · ${opened}/71 safe squares opened`,
-  )
+  const text = await page.evaluate(() => navigator.clipboard.readText())
+  expect(text.split('\n')).toContain(`Easy ${opened}/71`)
 })
 
 test('flags a cell with a right click', async ({ minesPage }) => {
