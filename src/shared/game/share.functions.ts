@@ -115,6 +115,7 @@ export function puzzleDailiesShare<T extends number | string>({
   date,
   moves = false,
   dayOf,
+  failedLine,
 }: {
   name: string
   games: SavedPuzzle[]
@@ -122,6 +123,7 @@ export function puzzleDailiesShare<T extends number | string>({
   date: string
   moves?: boolean
   dayOf: (ms: number) => string
+  failedLine?: (puzzleId: string, label: string) => string | undefined
 }): string {
   const solved = games.filter((game) => game.status === PUZZLE_STATUS.SOLVED)
   const body = options.values
@@ -129,15 +131,20 @@ export function puzzleDailiesShare<T extends number | string>({
       const times = solved
         .filter((game) => options.of(game) === value)
         .map((game) => game.elapsedMs)
-      const daily = solved.find(
-        (game) => game.puzzleId === options.dailyId({ date, value }),
+      const puzzleId = options.dailyId({ date, value })
+      const label = options.label(value)
+      const daily = solved.find((game) => game.puzzleId === puzzleId)
+      const failed =
+        daily === undefined ? failedLine?.(puzzleId, label) : undefined
+      return (
+        failed ??
+        dailyLine({
+          label,
+          ms: daily?.elapsedMs ?? null,
+          best: daily !== undefined && daily.elapsedMs <= Math.min(...times),
+          moves: moves && daily ? (daily.moveCount ?? 0) : undefined,
+        })
       )
-      return dailyLine({
-        label: options.label(value),
-        ms: daily?.elapsedMs ?? null,
-        best: daily !== undefined && daily.elapsedMs <= Math.min(...times),
-        moves: moves && daily ? (daily.moveCount ?? 0) : undefined,
-      })
     })
     .join('\n')
   return dailiesShareText({

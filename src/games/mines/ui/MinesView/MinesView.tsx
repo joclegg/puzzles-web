@@ -5,6 +5,7 @@ import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { LEVEL_LABEL, LEVELS } from '@/games/mines/engine/mines.constants'
 import { useMinesGames } from '@/games/mines/engine/mines.hooks'
 import type { Level } from '@/games/mines/engine/mines.types'
+import { minesDailiesShare } from '@/games/mines/engine/minesSaves.functions'
 import { TITLE } from '@/games/mines/engine/minesSaves.constants'
 import { MinesGameView } from '@/games/mines/ui/MinesGameView/MinesGameView'
 import { MinesIcon } from '@/games/mines/ui/MinesIcon/MinesIcon'
@@ -62,6 +63,12 @@ export function MinesView({ screen, id }: { screen: string; id: string }) {
         definition={DEFINITION}
         games={games}
         options={OPTIONS}
+        share={minesDailiesShare({
+          name: DEFINITION.name,
+          games,
+          options: OPTIONS,
+          date: todayIso(),
+        })}
         onPlay={({ date, value }) => void openDaily({ date, level: value })}
       />
     )
