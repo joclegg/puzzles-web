@@ -43,7 +43,7 @@ test('shares how many squares were opened in a lost daily', async ({
 
   await expect(share).toHaveText('Copied')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    `Easy · Lost · Squares opened: ${opened}`,
+    `Easy · Lost · ${opened}/71 safe squares opened`,
   )
 })
 

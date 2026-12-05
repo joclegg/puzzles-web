@@ -48,9 +48,10 @@ export function minesDailiesShare({
         board: decodeBoard(loss.puzzle),
         moves: decodeMoves(loss.changes),
       })
-      return isLost(game)
-        ? `${label} · Lost · Squares opened: ${game.opened.filter(Boolean).length}`
-        : undefined
+      if (!isLost(game)) return undefined
+      const opened = game.opened.filter(Boolean).length
+      const safe = game.board.mines.filter((mine) => !mine).length
+      return `${label} · Lost · ${opened}/${safe} safe squares opened`
     },
   })
 }
