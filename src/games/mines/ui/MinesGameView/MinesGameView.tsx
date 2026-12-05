@@ -26,7 +26,10 @@ import {
   SETTINGS_KEY,
   TITLE,
 } from '@/games/mines/engine/minesSaves.constants'
-import { levelOf } from '@/games/mines/engine/minesSaves.functions'
+import {
+  levelOf,
+  minesDailiesShare,
+} from '@/games/mines/engine/minesSaves.functions'
 import type { MinesSettings } from '@/games/mines/engine/minesSaves.types'
 import { MinesBoard } from '@/games/mines/ui/MinesBoard/MinesBoard'
 import { OPTIONS } from '@/games/mines/ui/MinesView/MinesView.constants'
@@ -37,8 +40,7 @@ import { RevealDialog } from '@/shared/game/RevealDialog/RevealDialog'
 import { WinDialog } from '@/shared/game/WinDialog/WinDialog'
 import { usePuzzleGame } from '@/shared/game/puzzleGame.hooks'
 import { PUZZLE_STATUS } from '@/shared/game/puzzleSaves.constants'
-import { puzzleWinShare } from '@/shared/game/share.functions'
-import { todayIso } from '@/shared/lib/date.functions'
+import { dailyDate } from '@/shared/game/puzzleSaves.functions'
 import { formatDuration } from '@/shared/lib/format.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { navigate } from '@/shared/lib/route.hooks'
@@ -183,6 +185,8 @@ export function MinesGameView({ id }: { id: string }) {
     persist({ next, hintCount: 0 })
   }
 
+  const shareDate = dailyDate(saved.puzzleId)
+
   return (
     <main className="mx-auto flex min-h-dvh max-w-5xl flex-col items-center gap-3 px-4 pb-6">
       <div className="w-full max-w-3xl">
@@ -323,13 +327,16 @@ export function MinesGameView({ id }: { id: string }) {
         title="Cleared!"
         accent={MENU_ACCENT.MINES}
         route={GAME_ROUTE.MINES}
-        share={puzzleWinShare({
-          name: DEFINITION.name,
-          games: saves.games,
-          options: OPTIONS,
-          puzzleId: saved.puzzleId,
-          dayOf: (ms) => todayIso(new Date(ms)),
-        })}
+        share={
+          result && shareDate
+            ? minesDailiesShare({
+                name: DEFINITION.name,
+                games: saves.games,
+                options: OPTIONS,
+                date: shareDate,
+              })
+            : undefined
+        }
         newLabel={LEVEL_LABEL[level]}
         onNew={() => saves.startRandom(level)}
         newBest={result?.newBest ?? false}

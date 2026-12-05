@@ -24,6 +24,29 @@ test('loses on a mine and hides Restart', async ({ minesPage }) => {
   await minesPage.expectMenuItemHidden('Restart this board')
 })
 
+test('shares how many squares were opened in a lost daily', async ({
+  minesPage,
+}) => {
+  const { page } = minesPage
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await minesPage.openDaily('Easy')
+  const opened = await minesPage.board
+    .getByRole('button', { name: /, (open|[1-8])$/ })
+    .count()
+  expect(opened).toBeGreaterThan(0)
+
+  await minesPage.openCell({ row: 1, column: 6 })
+  await minesPage.gameOver.getByRole('button', { name: 'Home' }).click()
+  await page.getByRole('button', { name: 'Daily calendar' }).click()
+  const share = page.getByRole('button', { name: "Share today's dailies" })
+  await share.click()
+
+  await expect(share).toHaveText('Copied')
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    `Easy · Lost · Squares opened: ${opened}`,
+  )
+})
+
 test('flags a cell with a right click', async ({ minesPage }) => {
   await minesPage.openDaily('Easy')
 
