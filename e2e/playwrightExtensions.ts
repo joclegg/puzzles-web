@@ -3,6 +3,7 @@ import { test as base } from '@playwright/test'
 
 import { LEGACY_SETTINGS } from '@/shared/storage/legacySettings.constants'
 import { AssistsPage } from '@e2e/assistsPage'
+import { ChessPage } from '@e2e/chessPage'
 import { refuseUndeclaredBanks } from '@e2e/banks'
 import { CodeBreakerPage } from '@e2e/codeBreakerPage'
 import { CrosswordPage } from '@e2e/crosswordPage'
@@ -35,6 +36,7 @@ export const test = base.extend<{
   crosswordPage: CrosswordPage
   codeBreakerPage: CodeBreakerPage
   minesPage: MinesPage
+  chessPage: ChessPage
   solitairePage: SolitairePage
   sudokuPage: SudokuPage
   helpers: boolean
@@ -126,6 +128,11 @@ export const test = base.extend<{
     const minesPage = new MinesPage(page)
     await minesPage.open()
     await use(minesPage)
+  },
+  chessPage: async ({ page }, use) => {
+    const chessPage = new ChessPage(page)
+    await chessPage.open()
+    await use(chessPage)
   },
   solitairePage: async ({ page }, use) => {
     const solitairePage = new SolitairePage(page)

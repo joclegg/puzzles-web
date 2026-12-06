@@ -13,6 +13,7 @@ export function alternativeNames(random: Random): Record<string, string> {
   })
 
   return {
+    Chess: 'Horse Squares',
     Mines: random.nextBoolean() ? 'Shortsightedlines' : 'Oopsquares',
     'Code Breaker': 'Colour Words',
     'Slide Out': 'Rectangles',

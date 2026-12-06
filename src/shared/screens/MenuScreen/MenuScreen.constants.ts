@@ -12,6 +12,7 @@ export const MENU_ACCENT = {
   CROSSWORD: 'crossword',
   CODE_BREAKER: 'codeBreaker',
   MINES: 'mines',
+  CHESS: 'chess',
 } as const
 
 export const MENU_ACCENT_CLASS: Record<MenuAccent, string> = {
@@ -26,4 +27,5 @@ export const MENU_ACCENT_CLASS: Record<MenuAccent, string> = {
   [MENU_ACCENT.CROSSWORD]: '[--game:var(--cw-accent)]',
   [MENU_ACCENT.CODE_BREAKER]: '[--game:var(--cb-accent)]',
   [MENU_ACCENT.MINES]: '[--game:var(--mn-accent)]',
+  [MENU_ACCENT.CHESS]: '[--game:var(--ch-accent)]',
 }

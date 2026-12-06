@@ -49,6 +49,7 @@ import {
 
 import { GAMES_KEY as CODE_BREAKER_GAMES } from '@/games/codeBreaker/engine/codeBreakerSaves.constants'
 import { GAMES_KEY as MINES_GAMES } from '@/games/mines/engine/minesSaves.constants'
+import { GAMES_KEY as CHESS_GAMES } from '@/games/chess/engine/chessSaves.constants'
 
 const LEGACY_ASSISTS = {
   showHints: true,
@@ -82,6 +83,7 @@ export const GAMES_KEYS = [
   CROSSWORD_GAMES,
   CODE_BREAKER_GAMES,
   MINES_GAMES,
+  CHESS_GAMES,
 ]
 
 export const LEGACY_SETTINGS: Record<string, object> = {

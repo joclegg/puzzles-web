@@ -4,6 +4,8 @@ import { LEVELS as CODE_BREAKER_LEVELS } from '@/games/codeBreaker/engine/codeBr
 import { LEVELS as MINES_LEVELS } from '@/games/mines/engine/mines.constants'
 import { codeBreakerTitle } from '@/games/codeBreaker/engine/codeBreakerSaves.functions'
 import { minesTitle } from '@/games/mines/engine/minesSaves.functions'
+import { LEVELS as CHESS_LEVELS } from '@/games/chess/engine/chess.constants'
+import { chessTitle } from '@/games/chess/engine/chessSaves.functions'
 import { MEDAL } from '@/shared/game/dailyMedal.constants'
 import { dailyDays } from '@/shared/game/dailyMedal.functions'
 import type { DailyResult, Medal } from '@/shared/game/dailyMedal.types'
@@ -110,6 +112,11 @@ export function historyRows(saves: AllSaves): HistoryRow[] {
       games: saves.mines,
       title: minesTitle,
     }),
+    ...puzzleRows({
+      route: GAME_ROUTE.CHESS,
+      games: saves.chess,
+      title: chessTitle,
+    }),
   ].sort((a, b) => b.startedAt - a.startedAt)
 }
 
@@ -181,6 +188,10 @@ export function todayMedals({
     [GAME_ROUTE.MINES]: medal({
       results: dailyPuzzleResults(saves.mines),
       total: MINES_LEVELS.length,
+    }),
+    [GAME_ROUTE.CHESS]: medal({
+      results: dailyPuzzleResults(saves.chess),
+      total: CHESS_LEVELS.length,
     }),
   }
 }

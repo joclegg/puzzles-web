@@ -10,7 +10,7 @@ describe('alternativeNames', () => {
   it('assigns one distinct name to each game and uses every name in each shared pool', () => {
     const names = alternativeNames(createRandom(42))
 
-    expect(new Set(Object.values(names)).size).toBe(11)
+    expect(new Set(Object.values(names)).size).toBe(12)
     expect([names['Two Tone'], names.Sightlines].sort()).toEqual([
       'Blocks',
       'Squares',
@@ -23,6 +23,7 @@ describe('alternativeNames', () => {
       [names['Five Letters'], names['Word Wheel'], names.Crossword].sort(),
     ).toEqual(['Words 1', 'Words 2', 'Words 3'])
     expect(['Shortsightedlines', 'Oopsquares']).toContain(names.Mines)
+    expect(names.Chess).toBe('Horse Squares')
     expect(names['Code Breaker']).toBe('Colour Words')
     expect(names['Slide Out']).toBe('Rectangles')
     expect(names.Solitaire).toBe('Card Stacks')
