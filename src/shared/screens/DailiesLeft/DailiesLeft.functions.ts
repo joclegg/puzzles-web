@@ -1,5 +1,6 @@
 import { LEVELS as CODE_BREAKER_LEVELS } from '@/games/codeBreaker/engine/codeBreaker.constants'
 import { LEVELS as MINES_LEVELS } from '@/games/mines/engine/mines.constants'
+import { LEVELS as CHESS_LEVELS } from '@/games/chess/engine/chess.constants'
 import { GAME_STATUS } from '@/games/fiveLetters/engine/fiveLettersSaves.constants'
 import { dailyId } from '@/games/fiveLetters/engine/fiveLettersSaves.functions'
 import { SIZES as CROSSWORD_SIZES } from '@/games/crossword/engine/crossword.constants'
@@ -163,6 +164,15 @@ export function dailiesLeft({
       today,
     }).map((level) => ({
       route: GAME_ROUTE.MINES,
+      play: level,
+      label: capitalise(level),
+    })),
+    ...unsolvedLevels({
+      games: saves.chess,
+      levels: CHESS_LEVELS,
+      today,
+    }).map((level) => ({
+      route: GAME_ROUTE.CHESS,
       play: level,
       label: capitalise(level),
     })),

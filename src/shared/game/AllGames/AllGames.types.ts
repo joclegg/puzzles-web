@@ -16,6 +16,7 @@ export interface AllSaves {
   crossword: SavedPuzzle[]
   codeBreaker: SavedPuzzle[]
   mines: SavedPuzzle[]
+  chess: SavedPuzzle[]
 }
 
 export interface HistoryRow {

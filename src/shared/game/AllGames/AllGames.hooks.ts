@@ -14,6 +14,7 @@ import { GAMES_KEY as TWO_TONE_KEY } from '@/games/twoTone/engine/twoToneSaves.c
 import { GAMES_KEY as WORD_WHEEL_KEY } from '@/games/wordWheel/engine/wordWheelSaves.constants'
 import { GAMES_KEY as CODE_BREAKER_KEY } from '@/games/codeBreaker/engine/codeBreakerSaves.constants'
 import { GAMES_KEY as MINES_KEY } from '@/games/mines/engine/minesSaves.constants'
+import { GAMES_KEY as CHESS_KEY } from '@/games/chess/engine/chessSaves.constants'
 import type { AllSaves } from '@/shared/game/AllGames/AllGames.types'
 
 export function useAllSaves(): AllSaves {
@@ -61,6 +62,10 @@ export function useAllSaves(): AllSaves {
     key: MINES_KEY,
     fallback: [],
   })
+  const [chess] = useStoredState<SavedPuzzle[]>({
+    key: CHESS_KEY,
+    fallback: [],
+  })
   return {
     sudoku,
     solitaire,
@@ -73,5 +78,6 @@ export function useAllSaves(): AllSaves {
     crossword,
     codeBreaker,
     mines,
+    chess,
   }
 }

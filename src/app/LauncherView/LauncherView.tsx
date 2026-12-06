@@ -24,6 +24,7 @@ import { SlideOutIcon } from '@/games/slideOut/ui/SlideOutIcon/SlideOutIcon'
 import { CrosswordIcon } from '@/games/crossword/ui/CrosswordIcon/CrosswordIcon'
 import { CodeBreakerIcon } from '@/games/codeBreaker/ui/CodeBreakerIcon/CodeBreakerIcon'
 import { MinesIcon } from '@/games/mines/ui/MinesIcon/MinesIcon'
+import { ChessIcon } from '@/games/chess/ui/ChessIcon/ChessIcon'
 import { WordWheelIcon } from '@/games/wordWheel/ui/WordWheelIcon/WordWheelIcon'
 import { SolitaireIcon } from '@/games/solitaire/ui/SolitaireIcon/SolitaireIcon'
 import { SudokuIcon } from '@/games/sudoku/ui/SudokuIcon/SudokuIcon'
@@ -187,6 +188,14 @@ export function LauncherView({
         accent={MENU_ACCENT.MINES}
         medal={medals[GAME_ROUTE.MINES]}
         icon={<MinesIcon />}
+      />
+      <GameCard
+        title="Chess"
+        detail="Find the winning moves"
+        href={routeHash([GAME_ROUTE.CHESS])}
+        accent={MENU_ACCENT.CHESS}
+        medal={medals[GAME_ROUTE.CHESS]}
+        icon={<ChessIcon />}
       />
       <StoreBadges />
       <AppPromptDialog />

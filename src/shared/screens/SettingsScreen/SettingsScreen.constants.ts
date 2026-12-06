@@ -57,4 +57,5 @@ export const SETTINGS_TABS: readonly {
     accent: MENU_ACCENT.CODE_BREAKER,
   },
   { route: GAME_ROUTE.MINES, label: 'Mines', accent: MENU_ACCENT.MINES },
+  { route: GAME_ROUTE.CHESS, label: 'Chess', accent: MENU_ACCENT.CHESS },
 ]

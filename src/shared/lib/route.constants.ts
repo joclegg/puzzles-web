@@ -10,6 +10,7 @@ export const GAME_ROUTE = {
   CROSSWORD: 'crossword',
   CODE_BREAKER: 'code-breaker',
   MINES: 'mines',
+  CHESS: 'chess',
 } as const
 
 export const SCREEN = {

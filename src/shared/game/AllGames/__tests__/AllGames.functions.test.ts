@@ -23,6 +23,7 @@ const NONE: AllSaves = {
   crossword: [],
   codeBreaker: [],
   mines: [],
+  chess: [],
 }
 
 const WON_DEAL = {

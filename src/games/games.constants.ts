@@ -9,6 +9,7 @@ import { DEFINITION as WORD_WHEEL } from '@/games/wordWheel/definition'
 import { DEFINITION as CROSSWORD } from '@/games/crossword/definition'
 import { DEFINITION as CODE_BREAKER } from '@/games/codeBreaker/definition'
 import { DEFINITION as MINES } from '@/games/mines/definition'
+import { DEFINITION as CHESS } from '@/games/chess/definition'
 import type { GameDefinition } from '@/shared/game/game.types'
 
 export const GAMES: readonly GameDefinition[] = [
@@ -23,4 +24,5 @@ export const GAMES: readonly GameDefinition[] = [
   CROSSWORD,
   CODE_BREAKER,
   MINES,
+  CHESS,
 ]
