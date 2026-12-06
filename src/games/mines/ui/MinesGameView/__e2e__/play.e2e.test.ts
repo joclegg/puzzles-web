@@ -64,3 +64,17 @@ test('zooms a Hard board in and out', async ({ minesPage }) => {
     minesPage.page.getByRole('button', { name: 'Zoom out' }),
   ).toBeVisible()
 })
+
+test(
+  'pinches a Hard board in and out without making a move',
+  { tag: '@mobile' },
+  async ({ minesPage }) => {
+    await minesPage.openDaily('Hard')
+
+    await minesPage.pinch({ from: 35, to: 80 })
+    await minesPage.expectZoom('Zoom out')
+
+    await minesPage.pinch({ from: 80, to: 35 })
+    await minesPage.expectZoom('Zoom in')
+  },
+)
