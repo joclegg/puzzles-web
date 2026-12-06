@@ -32,6 +32,7 @@ import {
 } from '@/games/mines/engine/minesSaves.functions'
 import type { MinesSettings } from '@/games/mines/engine/minesSaves.types'
 import { MinesBoard } from '@/games/mines/ui/MinesBoard/MinesBoard'
+import { useBoardPinch } from '@/games/mines/ui/MinesGameView/MinesGameView.hooks'
 import { OPTIONS } from '@/games/mines/ui/MinesView/MinesView.constants'
 import { GameNotFound } from '@/shared/game/GameNotFound/GameNotFound'
 import { GameStatusBar } from '@/shared/game/GameStatusBar/GameStatusBar'
@@ -44,6 +45,7 @@ import { dailyDate } from '@/shared/game/puzzleSaves.functions'
 import { formatDuration } from '@/shared/lib/format.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { navigate } from '@/shared/lib/route.hooks'
+import { cn } from '@/shared/lib/utils.functions'
 import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import { MENU_ACCENT } from '@/shared/screens/MenuScreen/MenuScreen.constants'
 import { useStoredState } from '@/shared/storage/storage.hooks'
@@ -101,6 +103,12 @@ export function MinesGameView({ id }: { id: string }) {
   const [hints, setHints] = useState(saved?.hints ?? 0)
   const [flagMode, setFlagMode] = useState(false)
   const [zoomed, setZoomed] = useState(false)
+
+  const canZoom = !!saved && levelOf(saved) !== LEVEL.EASY
+  const { boardArea, resetPinch, suppressCellAction } = useBoardPinch({
+    enabled: canZoom,
+    onZoom: setZoomed,
+  })
 
   if (!saved || !game) {
     return (
@@ -208,7 +216,7 @@ export function MinesGameView({ id }: { id: string }) {
           >
             <Flag className="size-5" />
           </Button>
-          {level !== LEVEL.EASY && (
+          {canZoom && (
             <Button
               size={BUTTON_SIZE.ICON}
               aria-label={zoomed ? 'Zoom out' : 'Zoom in'}
@@ -283,11 +291,23 @@ export function MinesGameView({ id }: { id: string }) {
       </div>
       <div
         aria-label="Board area"
-        className={
+        ref={boardArea}
+        className={cn(
           zoomed
             ? 'max-h-[70dvh] max-w-full overflow-auto overscroll-contain rounded-lg'
-            : 'max-w-full overflow-x-auto'
-        }
+            : 'max-w-full overflow-x-auto',
+          canZoom && 'touch-pan-x touch-pan-y',
+        )}
+        onPointerDownCapture={(event) => {
+          if (event.isPrimary) {
+            resetPinch()
+          }
+        }}
+        onClickCapture={(event) => {
+          if (event.detail !== 0 && suppressCellAction()) {
+            event.stopPropagation()
+          }
+        }}
       >
         <MinesBoard
           game={game}
@@ -295,7 +315,11 @@ export function MinesGameView({ id }: { id: string }) {
           showMines={lost || shown || solved}
           zoomed={zoomed}
           onOpen={onOpen}
-          onFlag={(cell) => move((current) => flag({ game: current, cell }))}
+          onFlag={(cell) => {
+            if (!suppressCellAction()) {
+              move((current) => flag({ game: current, cell }))
+            }
+          }}
         />
       </div>
       {game.hint !== null && (

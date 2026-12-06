@@ -77,6 +77,47 @@ export class MinesPage {
     )
   }
 
+  async pinch({ from, to }: { from: number; to: number }) {
+    const area = await this.page.getByLabel('Board area').boundingBox()
+    if (!area) {
+      throw new Error('Mines board area is missing')
+    }
+
+    const x = Math.round(area.x + area.width / 2)
+    const y = Math.round(area.y + 50)
+    const session = await this.page.context().newCDPSession(this.page)
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: x - from, y, id: 0 }],
+    })
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [
+        { x: x - from, y, id: 0 },
+        { x: x + from, y, id: 1 },
+      ],
+    })
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [
+        { x: x - to, y, id: 0 },
+        { x: x + to, y, id: 1 },
+      ],
+    })
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    })
+    await session.detach()
+  }
+
+  async expectZoom(name: 'Zoom in' | 'Zoom out') {
+    await expect(this.page.getByRole('button', { name })).toBeVisible()
+    await expect(
+      this.page.getByRole('button', { name: 'Undo the last move' }),
+    ).toBeDisabled()
+  }
+
   async toggleZoom(name: 'Zoom in' | 'Zoom out') {
     await this.page.getByRole('button', { name }).click()
   }
