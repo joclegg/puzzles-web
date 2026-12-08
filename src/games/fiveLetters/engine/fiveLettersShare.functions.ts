@@ -25,22 +25,6 @@ import {
 } from '@/games/fiveLetters/engine/fiveLettersSaves.functions'
 import type { SavedGame } from '@/games/fiveLetters/engine/fiveLettersSaves.types'
 
-export function dailyShareText({
-  games,
-  saved,
-  title,
-}: {
-  games: SavedGame[]
-  saved: SavedGame
-  title: string
-}): string {
-  const [head, ...rest] = shareText({ game: gameOf(saved), title }).split('\n')
-  return [
-    `${head}${retriesText(retriesFor({ games, wordId: saved.wordId }))}`,
-    ...rest,
-  ].join('\n')
-}
-
 export function fiveLettersDailiesShare({
   name,
   games,
@@ -102,6 +86,22 @@ export function fiveLettersRecordsShare({
       longest: stats.maxStreak,
     }),
   })
+}
+
+function dailyShareText({
+  games,
+  saved,
+  title,
+}: {
+  games: SavedGame[]
+  saved: SavedGame
+  title: string
+}): string {
+  const [head, ...rest] = shareText({ game: gameOf(saved), title }).split('\n')
+  return [
+    `${head}${retriesText(retriesFor({ games, wordId: saved.wordId }))}`,
+    ...rest,
+  ].join('\n')
 }
 
 function finished({ games, slot }: { games: SavedGame[]; slot: string }) {

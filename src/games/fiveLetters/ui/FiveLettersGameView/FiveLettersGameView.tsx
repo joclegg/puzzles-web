@@ -45,7 +45,6 @@ import { navigate } from '@/shared/lib/route.hooks'
 import { useStoredState } from '@/shared/storage/storage.hooks'
 import { AppDialog } from '@/shared/ui/AppDialog/AppDialog'
 import { WinDialog } from '@/shared/game/WinDialog/WinDialog'
-import { dailyShareText } from '@/games/fiveLetters/engine/fiveLettersShare.functions'
 import { MENU_ACCENT } from '@/shared/screens/MenuScreen/MenuScreen.constants'
 import { Button } from '@/shared/ui/Button/Button'
 import {
@@ -135,9 +134,7 @@ export function FiveLettersGameView({ id }: { id: string }) {
       ? `${TITLE} #${dayNumber(saved.wordId.slice('daily_'.length))}`
       : `${TITLE} practice`
   const over = isOver(game)
-  const share = daily
-    ? dailyShareText({ games, saved, title: gameText(title) })
-    : shareText({ game, title: gameText(title) })
+  const share = shareText({ game, title: gameText(title) })
 
   function change(edit: (current: FiveLettersGame) => FiveLettersGame) {
     setGame((current) => (current ? edit(current) : current))
