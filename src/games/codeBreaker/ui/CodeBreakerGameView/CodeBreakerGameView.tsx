@@ -282,6 +282,11 @@ export function CodeBreakerGameView({ id }: { id: string }) {
           code={game.puzzle.code}
           showNumbers={settings.showColourNumbers}
         >
+          {lost && date !== null && (
+            <Button onClick={() => saves.retryDaily({ date, level })}>
+              Try again
+            </Button>
+          )}
           <Button onClick={() => saves.startRandom(level)}>New code</Button>
           <Button onClick={() => navigate([GAME_ROUTE.CODE_BREAKER])}>
             Home

@@ -336,6 +336,13 @@ export function MinesGameView({ id }: { id: string }) {
             Boom! That was a mine.
           </p>
           <div className="flex gap-2">
+            {shareDate !== null && (
+              <Button
+                onClick={() => saves.retryDaily({ date: shareDate, level })}
+              >
+                Try again
+              </Button>
+            )}
             <Button onClick={() => saves.startRandom(level)}>New board</Button>
             <Button onClick={() => navigate([GAME_ROUTE.MINES])}>Home</Button>
           </div>

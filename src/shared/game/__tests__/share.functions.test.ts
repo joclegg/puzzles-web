@@ -15,6 +15,7 @@ import {
   puzzleRecordsShare,
   puzzleWinShare,
   recordsShareText,
+  retriesText,
   streakSummary,
 } from '@/shared/game/share.functions'
 
@@ -67,6 +68,16 @@ describe('dailyLine', () => {
     expect(dailyLine({ label: 'Easy', ms: 61_000, best: true, moves: 9 })).toBe(
       'Easy 1:01 · 9 moves ⭐',
     )
+  })
+})
+
+describe('retriesText', () => {
+  it.each([
+    [0, ''],
+    [1, ' · 1 retry'],
+    [3, ' · 3 retries'],
+  ])('reads %i retries as %j', (retries, text) => {
+    expect(retriesText(retries)).toBe(text)
   })
 })
 

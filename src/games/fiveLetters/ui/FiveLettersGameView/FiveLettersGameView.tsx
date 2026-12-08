@@ -45,6 +45,7 @@ import { navigate } from '@/shared/lib/route.hooks'
 import { useStoredState } from '@/shared/storage/storage.hooks'
 import { AppDialog } from '@/shared/ui/AppDialog/AppDialog'
 import { WinDialog } from '@/shared/game/WinDialog/WinDialog'
+import { dailyShareText } from '@/games/fiveLetters/engine/fiveLettersShare.functions'
 import { MENU_ACCENT } from '@/shared/screens/MenuScreen/MenuScreen.constants'
 import { Button } from '@/shared/ui/Button/Button'
 import {
@@ -77,7 +78,7 @@ const TUTORIAL = [
 
 export function FiveLettersGameView({ id }: { id: string }) {
   const gameText = useGameText()
-  const { games, setGames, startPractice } = useFiveLettersGames()
+  const { games, setGames, startAndOpen, startPractice } = useFiveLettersGames()
   const words = useWords()
   const saved = games.find((game) => game.id === id)
   const [settings] = useStoredState<FiveLettersSettings>({
@@ -134,7 +135,9 @@ export function FiveLettersGameView({ id }: { id: string }) {
       ? `${TITLE} #${dayNumber(saved.wordId.slice('daily_'.length))}`
       : `${TITLE} practice`
   const over = isOver(game)
-  const share = shareText({ game, title: gameText(title) })
+  const share = daily
+    ? dailyShareText({ games, saved, title: gameText(title) })
+    : shareText({ game, title: gameText(title) })
 
   function change(edit: (current: FiveLettersGame) => FiveLettersGame) {
     setGame((current) => (current ? edit(current) : current))
@@ -310,13 +313,24 @@ export function FiveLettersGameView({ id }: { id: string }) {
         lost={isLost(game)}
         stats={[]}
         message={
-          daily
-            ? 'A new word comes tomorrow. Share your grid without giving the word away.'
-            : 'Play another practice word, or share your grid.'
+          daily && isLost(game)
+            ? 'Try the word again, or share your grid without giving the word away.'
+            : daily
+              ? 'A new word comes tomorrow. Share your grid without giving the word away.'
+              : 'Play another practice word, or share your grid.'
         }
         onClose={() => setResultClosed(true)}
         actions={
           <>
+            {daily && isLost(game) && (
+              <Button
+                onClick={() =>
+                  startAndOpen({ id: saved.wordId, answer: saved.answer })
+                }
+              >
+                Try again
+              </Button>
+            )}
             <Button variant={BUTTON_VARIANT.OUTLINE} onClick={onShare}>
               {copied ? 'Copied' : 'Share'}
             </Button>
