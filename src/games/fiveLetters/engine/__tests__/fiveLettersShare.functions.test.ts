@@ -39,6 +39,24 @@ describe('fiveLettersDailiesShare', () => {
 
     expect(text.split('\n')[1]).toBe('Puzzles daily ⬛')
   })
+
+  it('shares the win after a lost try and counts the retry', () => {
+    const text = fiveLettersDailiesShare({
+      name: 'Five Letters',
+      games: [
+        game({
+          wordId: 'daily_2026-11-20',
+          guesses: ['crane'],
+          status: GAME_STATUS.LOST,
+        }),
+        game({ wordId: 'daily_2026-11-20', guesses: ['crane', 'plate'] }),
+      ],
+      date: '2026-11-20',
+      dayOf: () => '2026-11-20',
+    })
+
+    expect(text.split('\n')[1]).toMatch(/^Five Letters #\d+ 2\/6 · 1 retry$/u)
+  })
 })
 
 describe('fiveLettersRecordsShare', () => {

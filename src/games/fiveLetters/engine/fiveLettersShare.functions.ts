@@ -4,6 +4,7 @@ import {
   dailiesShareText,
   guessChart,
   recordsShareText,
+  retriesText,
   streakSummary,
 } from '@/shared/game/share.functions'
 import { TITLE } from '@/games/fiveLetters/engine/fiveLettersWords.constants'
@@ -18,6 +19,7 @@ import {
   daily2Label,
   dailyId,
   dailyResults,
+  retriesFor,
   slotOf,
   statsOf,
 } from '@/games/fiveLetters/engine/fiveLettersSaves.functions'
@@ -38,13 +40,20 @@ export function fiveLettersDailiesShare({
   const daily2 = finished({ games, slot: daily2Id(date) })
   const parts = [
     daily
-      ? shareText({
-          game: gameOf(daily),
+      ? dailyShareText({
+          games,
+          saved: daily,
           title: `${TITLE} #${dayNumber(date)}`,
         })
       : 'Puzzles daily ⬛',
     ...(daily2
-      ? [shareText({ game: gameOf(daily2), title: daily2Label(daily2.wordId) })]
+      ? [
+          dailyShareText({
+            games,
+            saved: daily2,
+            title: daily2Label(daily2.wordId),
+          }),
+        ]
       : []),
   ]
   return dailiesShareText({
@@ -79,11 +88,27 @@ export function fiveLettersRecordsShare({
   })
 }
 
+function dailyShareText({
+  games,
+  saved,
+  title,
+}: {
+  games: SavedGame[]
+  saved: SavedGame
+  title: string
+}): string {
+  const [head, ...rest] = shareText({ game: gameOf(saved), title }).split('\n')
+  return [
+    `${head}${retriesText(retriesFor({ games, wordId: saved.wordId }))}`,
+    ...rest,
+  ].join('\n')
+}
+
 function finished({ games, slot }: { games: SavedGame[]; slot: string }) {
-  return games.findLast(
-    (game) =>
-      slotOf(game.wordId) === slot &&
-      (game.status === GAME_STATUS.WON || game.status === GAME_STATUS.LOST),
+  const mine = games.filter((game) => slotOf(game.wordId) === slot)
+  return (
+    mine.find((game) => game.status === GAME_STATUS.WON) ??
+    mine.findLast((game) => game.status === GAME_STATUS.LOST)
   )
 }
 

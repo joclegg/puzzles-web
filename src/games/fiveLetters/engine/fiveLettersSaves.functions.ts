@@ -78,6 +78,20 @@ export function isDaily2(wordId: string): boolean {
   )
 }
 
+export function retriesFor({
+  games,
+  wordId,
+}: {
+  games: SavedGame[]
+  wordId: string
+}): number {
+  const slot = slotOf(wordId)
+  const mine = games.filter((game) => slotOf(game.wordId) === slot)
+  const losses = mine.filter((game) => game.status === GAME_STATUS.LOST).length
+  const won = mine.some((game) => game.status === GAME_STATUS.WON)
+  return won ? losses : Math.max(0, losses - 1)
+}
+
 export function saveGuesses({
   games,
   id,

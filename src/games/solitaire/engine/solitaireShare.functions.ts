@@ -3,6 +3,7 @@ import {
   dailiesShareText,
   dailyStreaks,
   recordsShareText,
+  retriesText,
   streakSummary,
 } from '@/shared/game/share.functions'
 import { formatDuration } from '@/shared/lib/format.functions'
@@ -28,15 +29,15 @@ export function solitaireDailiesShare({
   date: string
   dayOf: (ms: number) => string
 }): string {
-  const won = games.find(
-    (game) =>
-      game.dealId === `${DAILY_PREFIX}${date}` &&
-      game.status === DEAL_STATUS.WON,
-  )
+  const mine = games.filter((game) => game.dealId === `${DAILY_PREFIX}${date}`)
+  const won = mine.find((game) => game.status === DEAL_STATUS.WON)
+  const losses = mine.filter((game) => game.status === DEAL_STATUS.LOST).length
   return dailiesShareText({
     name,
     date,
-    body: won ? `Won in ${formatDuration(won.elapsedMs)}` : 'Not won',
+    body: won
+      ? `Won in ${formatDuration(won.elapsedMs)}${retriesText(losses)}`
+      : 'Not won',
     days: dailyDays({ results: dailyResults(games), total: 1, dayOf }),
   })
 }

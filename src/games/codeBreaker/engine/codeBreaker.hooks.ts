@@ -52,8 +52,12 @@ export function useCodeBreakerGames() {
     if (saves.openExisting(id)) {
       return
     }
+    retryDaily({ date, level })
+  }
+
+  function retryDaily({ date, level }: { date: string; level: Level }) {
     start({
-      id,
+      id: `${DAILY_PREFIX}${date}_${level}`,
       level,
       seed:
         BigInt(epochDay(date)) * DAILY_SEED_SPREAD +
@@ -61,5 +65,5 @@ export function useCodeBreakerGames() {
     })
   }
 
-  return { ...saves, startRandom, openDaily }
+  return { ...saves, startRandom, openDaily, retryDaily }
 }

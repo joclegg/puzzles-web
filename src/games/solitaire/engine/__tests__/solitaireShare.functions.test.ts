@@ -36,6 +36,23 @@ describe('solitaireDailiesShare', () => {
   })
 })
 
+describe('solitaireDailiesShare after retries', () => {
+  it('counts each given-up attempt before the win', () => {
+    const text = solitaireDailiesShare({
+      name: 'Solitaire',
+      games: [
+        deal({ dealId: 'daily_2026-11-20', status: DEAL_STATUS.LOST, ms: 1 }),
+        deal({ dealId: 'daily_2026-11-20', status: DEAL_STATUS.LOST, ms: 1 }),
+        ...GAMES,
+      ],
+      date: '2026-11-20',
+      dayOf: () => '2026-11-20',
+    })
+
+    expect(text.split('\n')[1]).toBe('Won in 3:20 · 2 retries')
+  })
+})
+
 describe('solitaireRecordsShare', () => {
   it('gives the fastest win, fewest moves and win rate', () => {
     const text = solitaireRecordsShare({

@@ -38,17 +38,19 @@ export function dailyLine({
   ms,
   best = false,
   moves,
+  retries = 0,
 }: {
   label: string
   ms: number | null
   best?: boolean
   moves?: number
+  retries?: number
 }): string {
   if (ms === null) {
     return `${label} ⬛`
   }
   const count = moves === undefined ? '' : ` · ${moves} moves`
-  return `${label} ${formatDuration(ms)}${count}${best ? ' ⭐' : ''}`
+  return `${label} ${formatDuration(ms)}${count}${retriesText(retries)}${best ? ' ⭐' : ''}`
 }
 
 export function dailyStreaks({
@@ -134,17 +136,21 @@ export function puzzleDailiesShare<T extends number | string>({
       const puzzleId = options.dailyId({ date, value })
       const label = options.label(value)
       const daily = solved.find((game) => game.puzzleId === puzzleId)
+      const losses = games.filter(
+        (game) =>
+          game.puzzleId === puzzleId && game.status === PUZZLE_STATUS.LOST,
+      ).length
       const failed =
         daily === undefined ? failedLine?.(puzzleId, label) : undefined
-      return (
-        failed ??
-        dailyLine({
-          label,
-          ms: daily?.elapsedMs ?? null,
-          best: daily !== undefined && daily.elapsedMs <= Math.min(...times),
-          moves: moves && daily ? (daily.moveCount ?? 0) : undefined,
-        })
-      )
+      return failed === undefined
+        ? dailyLine({
+            label,
+            ms: daily?.elapsedMs ?? null,
+            best: daily !== undefined && daily.elapsedMs <= Math.min(...times),
+            moves: moves && daily ? (daily.moveCount ?? 0) : undefined,
+            retries: losses,
+          })
+        : `${failed}${retriesText(losses - 1)}`
     })
     .join('\n')
   return dailiesShareText({
@@ -230,6 +236,13 @@ export function recordsShareText({
   summary: string
 }): string {
   return `${name} records 🏆\n${lines.map((line) => `${line}\n`).join('')}\n${summary}\n${SHARE_LINK}`
+}
+
+export function retriesText(retries: number): string {
+  if (retries <= 0) {
+    return ''
+  }
+  return ` · ${retries} ${retries === 1 ? 'retry' : 'retries'}`
 }
 
 export function streakSummary({

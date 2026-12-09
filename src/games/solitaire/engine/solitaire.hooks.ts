@@ -22,6 +22,7 @@ import type {
 } from '@/games/solitaire/engine/solitaire.types'
 import {
   DAILY_PREFIX,
+  DEAL_STATUS,
   DEFAULT_SETTINGS,
   GAMES_KEY,
   SETTINGS_KEY,
@@ -101,7 +102,7 @@ export function useSolitaireGames() {
   function openDaily(date: string) {
     const dealId = `${DAILY_PREFIX}${date}`
     const existing = games.findLast((game) => game.dealId === dealId)
-    if (existing) {
+    if (existing && existing.status !== DEAL_STATUS.LOST) {
       openGame(existing)
       return Promise.resolve()
     }

@@ -77,7 +77,7 @@ const TUTORIAL = [
 
 export function FiveLettersGameView({ id }: { id: string }) {
   const gameText = useGameText()
-  const { games, setGames, startPractice } = useFiveLettersGames()
+  const { games, setGames, startAndOpen, startPractice } = useFiveLettersGames()
   const words = useWords()
   const saved = games.find((game) => game.id === id)
   const [settings] = useStoredState<FiveLettersSettings>({
@@ -310,13 +310,24 @@ export function FiveLettersGameView({ id }: { id: string }) {
         lost={isLost(game)}
         stats={[]}
         message={
-          daily
-            ? 'A new word comes tomorrow. Share your grid without giving the word away.'
-            : 'Play another practice word, or share your grid.'
+          daily && isLost(game)
+            ? 'Try the word again, or share your grid without giving the word away.'
+            : daily
+              ? 'A new word comes tomorrow. Share your grid without giving the word away.'
+              : 'Play another practice word, or share your grid.'
         }
         onClose={() => setResultClosed(true)}
         actions={
           <>
+            {daily && isLost(game) && (
+              <Button
+                onClick={() =>
+                  startAndOpen({ id: saved.wordId, answer: saved.answer })
+                }
+              >
+                Try again
+              </Button>
+            )}
             <Button variant={BUTTON_VARIANT.OUTLINE} onClick={onShare}>
               {copied ? 'Copied' : 'Share'}
             </Button>
