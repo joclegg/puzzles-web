@@ -143,7 +143,7 @@ export function FiveLettersGameView({ id }: { id: string }) {
       ? `${TITLE} #${dayNumber(saved.wordId.slice('daily_'.length))}`
       : `${TITLE} practice`
   const over = isOver(game)
-  const canRetry = daily && isLost(game) && !game.revealed
+  const canRetry = isLost(game) && !game.revealed
   const share = shareText({ game, title: gameText(title) })
 
   function change(edit: (current: FiveLettersGame) => FiveLettersGame) {
