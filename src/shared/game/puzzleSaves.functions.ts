@@ -74,8 +74,47 @@ export function losePuzzle({
   })
 }
 
+export function lossesBefore({
+  games,
+  game,
+}: {
+  games: SavedPuzzle[]
+  game: { id: string; puzzleId: string }
+}): number {
+  return games.filter(
+    (other) =>
+      other.puzzleId === game.puzzleId &&
+      other.id !== game.id &&
+      other.status === PUZZLE_STATUS.LOST,
+  ).length
+}
+
 export function puzzleHistoryDetail(game: SavedPuzzle): string {
   return `${PUZZLE_STATUS_LABEL[game.status]} · ${game.hints} hints`
+}
+
+export function retryPuzzle({
+  games,
+  from,
+  id,
+  changes,
+  now,
+}: {
+  games: SavedPuzzle[]
+  from: SavedPuzzle
+  id: string
+  changes: string
+  now: number
+}): { games: SavedPuzzle[]; game: SavedPuzzle } {
+  const game: SavedPuzzle = {
+    ...from,
+    id,
+    changes,
+    status: PUZZLE_STATUS.IN_PROGRESS,
+    startedAt: now,
+    finishedAt: null,
+  }
+  return { games: [...games, game], game }
 }
 
 export function revealPuzzle({

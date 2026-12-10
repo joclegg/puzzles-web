@@ -13,6 +13,7 @@ import {
   encodePuzzle,
   feedback,
   generatePuzzle,
+  guessLimit,
   isLost,
   isSolved,
   newGame,
@@ -132,6 +133,21 @@ describe('guessing', () => {
     expect(guess({ game, colours: [0, 1, 2, 3] }).guesses).toHaveLength(
       MAX_GUESSES,
     )
+  })
+})
+
+describe('extra guesses', () => {
+  it('gives one more row for each extra guess', () => {
+    const misses = Array.from({ length: MAX_GUESSES }, () => [5, 5, 5, 5])
+    const game = replay({
+      puzzle: PUZZLE,
+      guesses: misses,
+      revealed: [],
+      extraGuesses: 1,
+    })
+
+    expect([guessLimit(game), isLost(game)]).toEqual([MAX_GUESSES + 1, false])
+    expect(isSolved(guess({ game, colours: [0, 1, 2, 3] }))).toBe(true)
   })
 })
 

@@ -6,6 +6,7 @@ export class CodeBreakerPage {
   readonly checkButton: Locator
   readonly guessesLeft: Locator
   readonly answer: Locator
+  readonly outOfGuesses: Locator
   readonly dialog: Locator
 
   constructor(page: Page) {
@@ -14,6 +15,7 @@ export class CodeBreakerPage {
     this.checkButton = page.getByRole('button', { name: 'Check' })
     this.guessesLeft = page.getByLabel('Guesses left')
     this.answer = page.getByRole('region', { name: 'The code' })
+    this.outOfGuesses = page.getByRole('region', { name: 'Out of guesses' })
     this.dialog = page.getByRole('dialog')
   }
 

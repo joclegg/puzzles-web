@@ -10,7 +10,10 @@ import { Lightbulb, Share2 } from 'lucide-react'
 import { useEffect, useEffectEvent, useState } from 'react'
 
 import { cn } from '@/shared/lib/utils.functions'
-import { REJECTION_MESSAGE } from '@/games/fiveLetters/engine/fiveLetters.constants'
+import {
+  MAX_GUESSES,
+  REJECTION_MESSAGE,
+} from '@/games/fiveLetters/engine/fiveLetters.constants'
 import {
   dayNumber,
   deleteLetter,
@@ -36,6 +39,7 @@ import {
   isDaily,
   isDaily2,
   daily2Label,
+  lossesBefore,
   saveGuesses,
 } from '@/games/fiveLetters/engine/fiveLettersSaves.functions'
 import type { FiveLettersSettings } from '@/games/fiveLetters/engine/fiveLettersSaves.types'
@@ -77,7 +81,7 @@ const TUTORIAL = [
 
 export function FiveLettersGameView({ id }: { id: string }) {
   const gameText = useGameText()
-  const { games, setGames, startAndOpen, startPractice } = useFiveLettersGames()
+  const { games, setGames, retryAndOpen, startPractice } = useFiveLettersGames()
   const words = useWords()
   const saved = games.find((game) => game.id === id)
   const [settings] = useStoredState<FiveLettersSettings>({
@@ -90,7 +94,11 @@ export function FiveLettersGameView({ id }: { id: string }) {
           answer: saved.answer,
           guesses: saved.guesses,
           hardMode: saved.hardMode,
-          revealed: saved.status === GAME_STATUS.LOST,
+          extraGuesses: lossesBefore({ games, game: saved }),
+          revealed:
+            saved.status === GAME_STATUS.LOST &&
+            saved.guesses.length <
+              MAX_GUESSES + lossesBefore({ games, game: saved }),
         })
       : null,
   )
@@ -98,6 +106,7 @@ export function FiveLettersGameView({ id }: { id: string }) {
   const [revealing, setRevealing] = useState(false)
   const [resultClosed, setResultClosed] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [wordShown, setWordShown] = useState(false)
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) {
@@ -134,6 +143,7 @@ export function FiveLettersGameView({ id }: { id: string }) {
       ? `${TITLE} #${dayNumber(saved.wordId.slice('daily_'.length))}`
       : `${TITLE} practice`
   const over = isOver(game)
+  const canRetry = daily && isLost(game) && !game.revealed
   const share = shareText({ game, title: gameText(title) })
 
   function change(edit: (current: FiveLettersGame) => FiveLettersGame) {
@@ -300,7 +310,9 @@ export function FiveLettersGameView({ id }: { id: string }) {
         title={
           isWon(game)
             ? `Got it in ${game.guesses.length}!`
-            : `The word was ${game.answer}`
+            : canRetry && !wordShown
+              ? 'Out of guesses'
+              : `The word was ${game.answer}`
         }
         accent={MENU_ACCENT.FIVE_LETTERS}
         route={GAME_ROUTE.FIVE_LETTERS}
@@ -310,8 +322,8 @@ export function FiveLettersGameView({ id }: { id: string }) {
         lost={isLost(game)}
         stats={[]}
         message={
-          daily && isLost(game)
-            ? 'Try the word again, or share your grid without giving the word away.'
+          canRetry
+            ? 'Try again with one more guess, or share your grid without giving the word away.'
             : daily
               ? 'A new word comes tomorrow. Share your grid without giving the word away.'
               : 'Play another practice word, or share your grid.'
@@ -319,13 +331,15 @@ export function FiveLettersGameView({ id }: { id: string }) {
         onClose={() => setResultClosed(true)}
         actions={
           <>
-            {daily && isLost(game) && (
+            {canRetry && (
+              <Button onClick={() => retryAndOpen(saved)}>Try again</Button>
+            )}
+            {canRetry && !wordShown && (
               <Button
-                onClick={() =>
-                  startAndOpen({ id: saved.wordId, answer: saved.answer })
-                }
+                variant={BUTTON_VARIANT.OUTLINE}
+                onClick={() => setWordShown(true)}
               >
-                Try again
+                Show the word
               </Button>
             )}
             <Button variant={BUTTON_VARIANT.OUTLINE} onClick={onShare}>

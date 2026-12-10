@@ -3,7 +3,10 @@ import {
   MAX_GUESSES,
   WORD_LENGTH,
 } from '@/games/fiveLetters/engine/fiveLetters.constants'
-import { guessMarks } from '@/games/fiveLetters/engine/fiveLetters.functions'
+import {
+  guessLimit,
+  guessMarks,
+} from '@/games/fiveLetters/engine/fiveLetters.functions'
 import type { FiveLettersGame } from '@/games/fiveLetters/engine/fiveLetters.types'
 import {
   EMPTY_TILE_CLASS,
@@ -14,7 +17,9 @@ import {
 
 export function FiveLettersBoard({ game }: { game: FiveLettersGame }) {
   const marks = guessMarks(game)
-  const rows = Array.from({ length: MAX_GUESSES }, (_, row) =>
+  const first = guessLimit(game) - MAX_GUESSES
+  const rows = Array.from({ length: MAX_GUESSES }, (_, index) => first + index)
+  const words = rows.map((row) =>
     row < game.guesses.length
       ? game.guesses[row]
       : row === game.guesses.length
@@ -28,10 +33,10 @@ export function FiveLettersBoard({ game }: { game: FiveLettersGame }) {
       role="grid"
       aria-label="Guesses"
     >
-      {rows.map((word, row) => (
+      {rows.map((row, index) => (
         <div key={row} className="grid grid-cols-5 gap-1.5" role="row">
           {Array.from({ length: WORD_LENGTH }, (_, column) => {
-            const letter = word[column] ?? ''
+            const letter = words[index][column] ?? ''
             const mark = marks[row]?.[column]
             return (
               <div

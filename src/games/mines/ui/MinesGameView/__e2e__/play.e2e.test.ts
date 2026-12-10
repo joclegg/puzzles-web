@@ -46,18 +46,23 @@ test('shares how many squares were opened in a lost daily', async ({
   expect(text.split('\n')).toContain(`Easy ${opened}/71`)
 })
 
-test('retries a lost daily and counts the retry in the share', async ({
+test('keeps the board after Try again and counts the retry in the share', async ({
   minesPage,
 }) => {
   const { page } = minesPage
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await minesPage.openDaily('Easy')
+  await minesPage.openCell({ row: 9, column: 9 })
   await minesPage.openCell({ row: 1, column: 6 })
+  await minesPage.expectCell({ row: 2, column: 5, state: 'hidden' })
 
   await minesPage.gameOver.getByRole('button', { name: 'Try again' }).click()
 
   await expect(minesPage.gameOver).toBeHidden()
   await minesPage.expectCell({ row: 1, column: 6, state: 'hidden' })
+  await expect(minesPage.cell({ row: 9, column: 9 })).not.toHaveAccessibleName(
+    /hidden$/,
+  )
   await minesPage.openEveryCellBut(DAILY_EASY)
   await expect(minesPage.dialog).toContainText('Cleared!')
   const share = minesPage.dialog.getByRole('button', {

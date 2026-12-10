@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useGameTimer } from '@/shared/game/gameTimer.hooks'
 import {
   losePuzzle,
+  retryPuzzle,
   revealPuzzle,
   solvePuzzle,
   trimPuzzleSteps,
@@ -152,6 +153,24 @@ export function usePuzzleGames({
     openGame(created.game)
   }
 
+  function retryAndOpen({
+    from,
+    changes,
+  }: {
+    from: SavedPuzzle
+    changes: string
+  }) {
+    const created = retryPuzzle({
+      games,
+      from,
+      id: crypto.randomUUID(),
+      changes,
+      now: Date.now(),
+    })
+    setGames(() => created.games)
+    openGame(created.game)
+  }
+
   function openExisting(puzzleId: string): boolean {
     const existing = games.findLast((game) => game.puzzleId === puzzleId)
     if (existing) {
@@ -244,6 +263,7 @@ export function usePuzzleGames({
     openGame,
     startAndOpen,
     openExisting,
+    retryAndOpen,
     saveProgress,
     finish,
     lose,

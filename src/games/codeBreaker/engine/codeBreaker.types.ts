@@ -5,6 +5,7 @@ export interface CodeBreakerGame {
   guesses: number[][]
   draft: (number | null)[]
   revealed: number[]
+  extraGuesses: number
 }
 
 export interface Feedback {

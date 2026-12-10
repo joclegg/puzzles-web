@@ -10,6 +10,7 @@ export interface FiveLettersGame {
   hardMode: boolean
   rejection: Rejection | null
   revealed: boolean
+  extraGuesses: number
 }
 
 export type Mark = (typeof MARK)[keyof typeof MARK]

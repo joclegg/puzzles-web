@@ -78,6 +78,22 @@ export function isDaily2(wordId: string): boolean {
   )
 }
 
+export function lossesBefore({
+  games,
+  game,
+}: {
+  games: SavedGame[]
+  game: SavedGame
+}): number {
+  const slot = slotOf(game.wordId)
+  return games.filter(
+    (other) =>
+      other.id !== game.id &&
+      slotOf(other.wordId) === slot &&
+      other.status === GAME_STATUS.LOST,
+  ).length
+}
+
 export function retriesFor({
   games,
   wordId,
@@ -90,6 +106,27 @@ export function retriesFor({
   const losses = mine.filter((game) => game.status === GAME_STATUS.LOST).length
   const won = mine.some((game) => game.status === GAME_STATUS.WON)
   return won ? losses : Math.max(0, losses - 1)
+}
+
+export function retryGame({
+  games,
+  from,
+  id,
+  now,
+}: {
+  games: SavedGame[]
+  from: SavedGame
+  id: string
+  now: number
+}): { games: SavedGame[]; game: SavedGame } {
+  const game: SavedGame = {
+    ...from,
+    id,
+    status: GAME_STATUS.IN_PROGRESS,
+    startedAt: now,
+    finishedAt: null,
+  }
+  return { games: [...games, game], game }
 }
 
 export function saveGuesses({

@@ -70,3 +70,26 @@ test('counts a win in the stats', async ({ fiveLettersPage }) => {
   await fiveLettersPage.expectStat({ label: 'Played', value: '1' })
   await fiveLettersPage.expectStat({ label: 'Streak', value: '1' })
 })
+
+test('keeps the guesses and adds a seventh row after Try again', async ({
+  fiveLettersPage,
+}) => {
+  await fiveLettersPage.useBank({ path: 'words/answers.txt', lines: ANSWERS })
+  await fiveLettersPage.useBank({ path: 'words/guesses.txt', lines: GUESSES })
+  await fiveLettersPage.openDaily()
+  for (let guess = 0; guess < 6; guess++) {
+    await fiveLettersPage.typeWord('CRANE')
+  }
+
+  await expect(fiveLettersPage.dialog).toContainText('Out of guesses')
+  await expect(fiveLettersPage.dialog).not.toContainText('TEMPO')
+  await fiveLettersPage.dialog
+    .getByRole('button', { name: 'Try again' })
+    .click()
+
+  await expect(
+    fiveLettersPage.cell({ row: 4, column: 0 }),
+  ).toHaveAccessibleName('C absent')
+  await fiveLettersPage.typeWord('TEMPO')
+  await expect(fiveLettersPage.dialog).toContainText('Got it in 7!')
+})

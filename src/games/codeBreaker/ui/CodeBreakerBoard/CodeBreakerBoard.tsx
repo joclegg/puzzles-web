@@ -1,5 +1,7 @@
-import { MAX_GUESSES } from '@/games/codeBreaker/engine/codeBreaker.constants'
-import { feedback } from '@/games/codeBreaker/engine/codeBreaker.functions'
+import {
+  feedback,
+  guessLimit,
+} from '@/games/codeBreaker/engine/codeBreaker.functions'
 import type { CodeBreakerGame } from '@/games/codeBreaker/engine/codeBreaker.types'
 import { CodeBreakerPeg } from '@/games/codeBreaker/ui/CodeBreakerPeg/CodeBreakerPeg'
 import { CodeBreakerScore } from '@/games/codeBreaker/ui/CodeBreakerScore/CodeBreakerScore'
@@ -18,7 +20,7 @@ export function CodeBreakerBoard({
   selectedSlot: number | undefined
   onSlot: (slot: number) => void
 }) {
-  const rows = Array.from({ length: MAX_GUESSES }, (_, index) => index)
+  const rows = Array.from({ length: guessLimit(game) }, (_, index) => index)
   return (
     <ol
       aria-label="Board"
