@@ -44,7 +44,7 @@ export function MinesBoard({
           mine={mine}
           exploded={game.exploded === cell}
           number={numberAt({ game, cell })}
-          showMine={showMines}
+          showMine={showMines || game.exploded === cell}
           hinted={hinted.has(cell)}
           className={zoomed ? ZOOMED_CELL_CLASS : CELL_CLASS[level]}
           onOpen={() => onOpen(cell)}

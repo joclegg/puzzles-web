@@ -81,7 +81,7 @@ test('takes a peg back out of the guess', async ({ codeBreakerPage }) => {
   await expect(codeBreakerPage.checkButton).toBeDisabled()
 })
 
-test('shows the code after the last guess misses', async ({
+test('hides the daily code after the last guess misses until asked', async ({
   codeBreakerPage,
 }) => {
   await codeBreakerPage.openDaily('Easy')
@@ -90,8 +90,34 @@ test('shows the code after the last guess misses', async ({
     await codeBreakerPage.guess(['Purple', 'Purple', 'Purple', 'Purple'])
   }
 
+  await expect(codeBreakerPage.outOfGuesses).toBeVisible()
+  await expect(codeBreakerPage.answer).toBeHidden()
+  await codeBreakerPage.outOfGuesses
+    .getByRole('button', { name: 'Show the code' })
+    .click()
   await expect(codeBreakerPage.answer).toContainText('Out of guesses')
   await codeBreakerPage.expectMenuItemHidden('Restart this code')
+})
+
+test('keeps the guesses and adds one more after Try again', async ({
+  codeBreakerPage,
+}) => {
+  await codeBreakerPage.openDaily('Easy')
+  for (let guess = 0; guess < 10; guess++) {
+    await codeBreakerPage.guess(['Purple', 'Purple', 'Purple', 'Purple'])
+  }
+
+  await codeBreakerPage.outOfGuesses
+    .getByRole('button', { name: 'Try again' })
+    .click()
+
+  await expect(codeBreakerPage.outOfGuesses).toBeHidden()
+  await expect(codeBreakerPage.board.getByRole('listitem')).toHaveCount(11)
+  await expect(
+    codeBreakerPage.board.getByRole('listitem', { name: /^Guess 10:/ }),
+  ).toBeVisible()
+  await codeBreakerPage.guess(['Purple', 'Purple', 'Purple', 'Purple'])
+  await expect(codeBreakerPage.outOfGuesses).toBeVisible()
 })
 
 test('starts a Hard code with six pegs', async ({ codeBreakerPage }) => {

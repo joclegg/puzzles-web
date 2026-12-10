@@ -146,6 +146,13 @@ export function replay({
   )
 }
 
+export function retry(game: MinesGame): MinesGame {
+  if (!isLost(game)) {
+    return game
+  }
+  return replay({ board: game.board, moves: game.moves.slice(0, -1) })
+}
+
 export function undo(game: MinesGame): MinesGame {
   if (isOver(game) || game.moves.length === 0) {
     return { ...game, hint: null }

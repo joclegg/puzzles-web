@@ -96,8 +96,12 @@ export function generatePuzzle({
   return { ...rules, code }
 }
 
+export function guessLimit(game: CodeBreakerGame): number {
+  return MAX_GUESSES + game.extraGuesses
+}
+
 export function isLost(game: CodeBreakerGame): boolean {
-  return !isSolved(game) && game.guesses.length >= MAX_GUESSES
+  return !isSolved(game) && game.guesses.length >= guessLimit(game)
 }
 
 export function isSolved(game: CodeBreakerGame): boolean {
@@ -114,6 +118,7 @@ export function newGame(puzzle: Puzzle): CodeBreakerGame {
     guesses: [],
     draft: Array.from({ length: puzzle.pegs }, () => null),
     revealed: [],
+    extraGuesses: 0,
   }
 }
 
@@ -136,12 +141,14 @@ export function replay({
   puzzle,
   guesses,
   revealed,
+  extraGuesses = 0,
 }: {
   puzzle: Puzzle
   guesses: number[][]
   revealed: number[]
+  extraGuesses?: number
 }): CodeBreakerGame {
-  return withDraft({ ...newGame(puzzle), guesses, revealed })
+  return withDraft({ ...newGame(puzzle), guesses, revealed, extraGuesses })
 }
 
 export function shareText({

@@ -6,6 +6,8 @@ import {
   dailyDate,
   dailyPuzzleId,
   inProgressPuzzles,
+  lossesBefore,
+  retryPuzzle,
   puzzleHistoryDetail,
   sizeStats,
   solvePuzzle,
@@ -48,6 +50,39 @@ describe('startPuzzle', () => {
     expect(inProgressPuzzles(again.games).map((game) => game.puzzleId)).toEqual(
       ['random_3', 'random_2', 'daily_2026-10-25_6'],
     )
+  })
+})
+
+describe('retryPuzzle', () => {
+  it('continues a lost daily in a new save that keeps its time, and counts the loss', () => {
+    const daily = dailyPuzzleId({ date: '2026-10-25', size: 6 })
+    const started = start({ games: [], id: daily, size: 6, now: 1 })
+    const lost = {
+      ...started.game,
+      changes: 'o1,o2',
+      elapsedMs: 5_000,
+      status: PUZZLE_STATUS.LOST,
+    }
+
+    const retried = retryPuzzle({
+      games: [lost],
+      from: lost,
+      id: 'next',
+      changes: 'o1',
+      now: 9,
+    })
+
+    expect(retried.game).toMatchObject({
+      id: 'next',
+      puzzleId: daily,
+      changes: 'o1',
+      elapsedMs: 5_000,
+      status: PUZZLE_STATUS.IN_PROGRESS,
+      startedAt: 9,
+      finishedAt: null,
+    })
+    expect(lossesBefore({ games: retried.games, game: retried.game })).toBe(1)
+    expect(lossesBefore({ games: retried.games, game: lost })).toBe(0)
   })
 })
 

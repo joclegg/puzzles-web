@@ -19,6 +19,7 @@ import {
 } from '@/games/fiveLetters/engine/fiveLettersSaves.constants'
 import {
   daily2Id,
+  retryGame,
   startGame,
 } from '@/games/fiveLetters/engine/fiveLettersSaves.functions'
 import type {
@@ -71,6 +72,17 @@ export function useFiveLettersGames() {
     openGame(created.game)
   }
 
+  function retryAndOpen(from: SavedGame) {
+    const created = retryGame({
+      games: readStored<SavedGame[]>({ key: GAMES_KEY, fallback: [] }),
+      from,
+      id: crypto.randomUUID(),
+      now: Date.now(),
+    })
+    setGames(() => created.games)
+    openGame(created.game)
+  }
+
   async function startPractice() {
     const seed = newSeed()
     startAndOpen({
@@ -93,6 +105,7 @@ export function useFiveLettersGames() {
     setGames,
     openGame,
     startAndOpen,
+    retryAndOpen,
     startPractice,
     startDaily2,
   }

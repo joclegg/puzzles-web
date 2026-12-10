@@ -11,6 +11,7 @@ import {
   decodeProgress,
   decodePuzzle,
   encodeProgress,
+  guessLimit,
   isLost,
   isSolved,
   newGame,
@@ -42,7 +43,7 @@ import { RevealDialog } from '@/shared/game/RevealDialog/RevealDialog'
 import { WinDialog } from '@/shared/game/WinDialog/WinDialog'
 import { usePuzzleGame } from '@/shared/game/puzzleGame.hooks'
 import { PUZZLE_STATUS } from '@/shared/game/puzzleSaves.constants'
-import { dailyDate } from '@/shared/game/puzzleSaves.functions'
+import { dailyDate, lossesBefore } from '@/shared/game/puzzleSaves.functions'
 import { formatDuration } from '@/shared/lib/format.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { navigate } from '@/shared/lib/route.hooks'
@@ -50,7 +51,10 @@ import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHel
 import { MENU_ACCENT } from '@/shared/screens/MenuScreen/MenuScreen.constants'
 import { useStoredState } from '@/shared/storage/storage.hooks'
 import { Button } from '@/shared/ui/Button/Button'
-import { BUTTON_SIZE } from '@/shared/ui/Button/Button.constants'
+import {
+  BUTTON_SIZE,
+  BUTTON_VARIANT,
+} from '@/shared/ui/Button/Button.constants'
 import { MoreMenu } from '@/shared/ui/MoreMenu/MoreMenu'
 import { ScreenHeader } from '@/shared/ui/ScreenHeader/ScreenHeader'
 
@@ -96,11 +100,13 @@ export function CodeBreakerGameView({ id }: { id: string }) {
       replay({
         puzzle: decodePuzzle(saved.puzzle),
         ...decodeProgress(saved.changes),
+        extraGuesses: lossesBefore({ games: saves.games, game: saved }),
       }),
     isSolved,
     isLost,
   })
   const [selectedSlot, setSelectedSlot] = useState<number>()
+  const [codeShown, setCodeShown] = useState(false)
   const [pendingColour, setPendingColour] = useState<number>()
   const [hints, setHints] = useState(saved?.hints ?? 0)
 
@@ -155,7 +161,7 @@ export function CodeBreakerGameView({ id }: { id: string }) {
     if (!game || over) {
       return
     }
-    const next = newGame(game.puzzle)
+    const next = { ...newGame(game.puzzle), extraGuesses: game.extraGuesses }
     setSelectedSlot(undefined)
     setPendingColour(undefined)
     setGame(next)
@@ -163,7 +169,7 @@ export function CodeBreakerGameView({ id }: { id: string }) {
     persist({ next, hintCount: 0 })
   }
 
-  const left = MAX_GUESSES - game.guesses.length
+  const left = guessLimit(game) - game.guesses.length
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center gap-3 px-4 pb-6">
@@ -276,17 +282,37 @@ export function CodeBreakerGameView({ id }: { id: string }) {
           </Button>
         </>
       )}
-      {(lost || shown) && (
+      {lost && date !== null && !codeShown && (
+        <section
+          aria-label="Out of guesses"
+          className="flex flex-col items-center gap-3 rounded-xl p-4 ring-1 ring-border"
+        >
+          <p role="status" className="font-semibold">
+            Out of guesses
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button
+              onClick={() =>
+                saves.retryAndOpen({ from: saved, changes: saved.changes })
+              }
+            >
+              Try again
+            </Button>
+            <Button
+              variant={BUTTON_VARIANT.OUTLINE}
+              onClick={() => setCodeShown(true)}
+            >
+              Show the code
+            </Button>
+          </div>
+        </section>
+      )}
+      {((lost && (date === null || codeShown)) || shown) && (
         <CodeBreakerAnswer
           title={lost ? 'Out of guesses' : 'The code'}
           code={game.puzzle.code}
           showNumbers={settings.showColourNumbers}
         >
-          {lost && date !== null && (
-            <Button onClick={() => saves.retryDaily({ date, level })}>
-              Try again
-            </Button>
-          )}
           <Button onClick={() => saves.startRandom(level)}>New code</Button>
           <Button onClick={() => navigate([GAME_ROUTE.CODE_BREAKER])}>
             Home

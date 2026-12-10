@@ -77,6 +77,10 @@ export function deleteLetter(game: FiveLettersGame): FiveLettersGame {
   return { ...game, typing: game.typing.slice(0, -1), rejection: null }
 }
 
+export function guessLimit(game: FiveLettersGame): number {
+  return MAX_GUESSES + game.extraGuesses
+}
+
 export function guessMarks(game: FiveLettersGame): Mark[][] {
   return game.guesses.map((guess) => score({ guess, answer: game.answer }))
 }
@@ -91,7 +95,9 @@ export function hintLetter(
 }
 
 export function isLost(game: FiveLettersGame): boolean {
-  return !isWon(game) && (game.revealed || game.guesses.length === MAX_GUESSES)
+  return (
+    !isWon(game) && (game.revealed || game.guesses.length >= guessLimit(game))
+  )
 }
 
 export function isOver(game: FiveLettersGame): boolean {
@@ -122,13 +128,23 @@ export function newGame({
   guesses = [],
   hardMode = false,
   revealed = false,
+  extraGuesses = 0,
 }: {
   answer: string
   guesses?: string[]
   hardMode?: boolean
   revealed?: boolean
+  extraGuesses?: number
 }): FiveLettersGame {
-  return { answer, guesses, typing: '', hardMode, rejection: null, revealed }
+  return {
+    answer,
+    guesses,
+    typing: '',
+    hardMode,
+    rejection: null,
+    revealed,
+    extraGuesses,
+  }
 }
 
 export function randomWord({ words, seed }: { words: Words; seed: bigint }) {

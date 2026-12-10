@@ -11,6 +11,7 @@ import {
   dailyWord,
   dayNumber,
   hintLetter,
+  guessLimit,
   isLost,
   isOver,
   isWon,
@@ -129,6 +130,19 @@ describe('submit', () => {
     )
 
     expect(isLost(after)).toBe(true)
+  })
+})
+
+describe('extra guesses', () => {
+  it('lets a seventh guess win after one retry', () => {
+    const game = newGame({
+      answer: 'CRANE',
+      guesses: Array.from({ length: 6 }, () => 'ADIEU'),
+      extraGuesses: 1,
+    })
+
+    expect([guessLimit(game), isLost(game)]).toEqual([7, false])
+    expect(isWon(enter({ game, word: 'crane' }))).toBe(true)
   })
 })
 

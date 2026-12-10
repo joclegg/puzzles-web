@@ -11,6 +11,7 @@ import {
   newGame,
   open,
   replay,
+  retry,
   undo,
   withHint,
 } from '@/games/mines/engine/mines.functions'
@@ -92,6 +93,21 @@ describe('undo', () => {
     const game = flag({ game: newGame(BOARD), cell: 3 })
 
     expect(undo(game).flagged[3]).toBe(false)
+  })
+})
+
+describe('retry', () => {
+  it('takes back the move that hit a mine and keeps the rest', () => {
+    const lost = open({
+      game: flag({ game: newGame(BOARD), cell: 7 }),
+      cell: 3,
+    })
+
+    const again = retry(lost)
+
+    expect([isLost(lost), isLost(again)]).toEqual([true, false])
+    expect(again.flagged[7]).toBe(true)
+    expect(again.moves).toEqual(lost.moves.slice(0, -1))
   })
 })
 

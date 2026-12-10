@@ -15,6 +15,7 @@ import {
   open,
   progressPercent,
   replay,
+  retry,
   undo,
   withHint,
 } from '@/games/mines/engine/mines.functions'
@@ -50,7 +51,10 @@ import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHel
 import { MENU_ACCENT } from '@/shared/screens/MenuScreen/MenuScreen.constants'
 import { useStoredState } from '@/shared/storage/storage.hooks'
 import { Button } from '@/shared/ui/Button/Button'
-import { BUTTON_SIZE } from '@/shared/ui/Button/Button.constants'
+import {
+  BUTTON_SIZE,
+  BUTTON_VARIANT,
+} from '@/shared/ui/Button/Button.constants'
 import { MoreMenu } from '@/shared/ui/MoreMenu/MoreMenu'
 import { ScreenHeader } from '@/shared/ui/ScreenHeader/ScreenHeader'
 
@@ -103,6 +107,7 @@ export function MinesGameView({ id }: { id: string }) {
   const [hints, setHints] = useState(saved?.hints ?? 0)
   const [flagMode, setFlagMode] = useState(false)
   const [zoomed, setZoomed] = useState(false)
+  const [mineShown, setMineShown] = useState(false)
 
   const canZoom = !!saved && levelOf(saved) !== LEVEL.EASY
   const { boardArea, resetPinch, suppressCellAction } = useBoardPinch({
@@ -312,7 +317,9 @@ export function MinesGameView({ id }: { id: string }) {
         <MinesBoard
           game={game}
           level={level}
-          showMines={lost || shown || solved}
+          showMines={
+            (lost && (shareDate === null || mineShown)) || shown || solved
+          }
           zoomed={zoomed}
           onOpen={onOpen}
           onFlag={(cell) => {
@@ -338,9 +345,22 @@ export function MinesGameView({ id }: { id: string }) {
           <div className="flex gap-2">
             {shareDate !== null && (
               <Button
-                onClick={() => saves.retryDaily({ date: shareDate, level })}
+                onClick={() =>
+                  saves.retryAndOpen({
+                    from: saved,
+                    changes: encodeMoves(retry(game).moves),
+                  })
+                }
               >
                 Try again
+              </Button>
+            )}
+            {shareDate !== null && !mineShown && (
+              <Button
+                variant={BUTTON_VARIANT.OUTLINE}
+                onClick={() => setMineShown(true)}
+              >
+                Show mines
               </Button>
             )}
             <Button onClick={() => saves.startRandom(level)}>New board</Button>
