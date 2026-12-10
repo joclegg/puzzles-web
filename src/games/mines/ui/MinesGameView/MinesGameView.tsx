@@ -317,9 +317,7 @@ export function MinesGameView({ id }: { id: string }) {
         <MinesBoard
           game={game}
           level={level}
-          showMines={
-            (lost && (shareDate === null || mineShown)) || shown || solved
-          }
+          showMines={(lost && mineShown) || shown || solved}
           zoomed={zoomed}
           onOpen={onOpen}
           onFlag={(cell) => {
@@ -343,19 +341,17 @@ export function MinesGameView({ id }: { id: string }) {
             Boom! That was a mine.
           </p>
           <div className="flex gap-2">
-            {shareDate !== null && (
-              <Button
-                onClick={() =>
-                  saves.retryAndOpen({
-                    from: saved,
-                    changes: encodeMoves(retry(game).moves),
-                  })
-                }
-              >
-                Try again
-              </Button>
-            )}
-            {shareDate !== null && !mineShown && (
+            <Button
+              onClick={() =>
+                saves.retryAndOpen({
+                  from: saved,
+                  changes: encodeMoves(retry(game).moves),
+                })
+              }
+            >
+              Try again
+            </Button>
+            {!mineShown && (
               <Button
                 variant={BUTTON_VARIANT.OUTLINE}
                 onClick={() => setMineShown(true)}

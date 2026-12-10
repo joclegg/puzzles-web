@@ -11,6 +11,7 @@ import {
   finishGame,
   inProgress,
   isDaily2,
+  lossesBefore,
   slotOf,
   startGame,
   statsOf,
@@ -89,6 +90,21 @@ describe('finishGame', () => {
     })
 
     expect(after[0]).toMatchObject({ status: GAME_STATUS.WON, finishedAt: 5 })
+  })
+})
+
+describe('lossesBefore', () => {
+  it('counts only the lost tries of the same practice word', () => {
+    const games = [
+      finished({ id: '1', won: false, guesses: 6 }),
+      {
+        ...finished({ id: '2', won: false, guesses: 6 }),
+        wordId: 'practice_1',
+      },
+      finished({ id: '3', won: false, guesses: 6 }),
+    ]
+
+    expect(lossesBefore({ games, game: { ...games[0], id: '4' } })).toBe(2)
   })
 })
 

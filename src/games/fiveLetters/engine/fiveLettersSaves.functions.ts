@@ -85,11 +85,11 @@ export function lossesBefore({
   games: SavedGame[]
   game: SavedGame
 }): number {
-  const slot = slotOf(game.wordId)
+  const key = retryKey(game.wordId)
   return games.filter(
     (other) =>
       other.id !== game.id &&
-      slotOf(other.wordId) === slot &&
+      retryKey(other.wordId) === key &&
       other.status === GAME_STATUS.LOST,
   ).length
 }
@@ -206,4 +206,9 @@ export function statsOf(games: SavedGame[]): WordStats {
       (_, i) => won.filter((game) => game.guesses.length === i + 1).length,
     ),
   }
+}
+
+function retryKey(wordId: string): string {
+  const slot = slotOf(wordId)
+  return slot === PRACTICE_SLOT ? wordId : slot
 }

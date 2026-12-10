@@ -282,7 +282,7 @@ export function CodeBreakerGameView({ id }: { id: string }) {
           </Button>
         </>
       )}
-      {lost && date !== null && !codeShown && (
+      {lost && !codeShown && (
         <section
           aria-label="Out of guesses"
           className="flex flex-col items-center gap-3 rounded-xl p-4 ring-1 ring-border"
@@ -307,7 +307,7 @@ export function CodeBreakerGameView({ id }: { id: string }) {
           </div>
         </section>
       )}
-      {((lost && (date === null || codeShown)) || shown) && (
+      {((lost && codeShown) || shown) && (
         <CodeBreakerAnswer
           title={lost ? 'Out of guesses' : 'The code'}
           code={game.puzzle.code}
