@@ -3,7 +3,10 @@ import { usePuzzleGames } from '@/shared/game/puzzleGame.hooks'
 import { dailyPuzzleId } from '@/shared/game/puzzleSaves.functions'
 import { newSeed } from '@/shared/lib/random.functions'
 import { GAME_ROUTE } from '@/shared/lib/route.constants'
-import { DAILY_SEED_SPREAD } from '@/games/twoTone/engine/twoTone.constants'
+import {
+  COMPLETABLE_FILL_FROM,
+  DAILY_SEED_SPREAD,
+} from '@/games/twoTone/engine/twoTone.constants'
 import {
   encodePuzzle,
   generatePuzzle,
@@ -31,7 +34,9 @@ export function useTwoToneGames() {
     saves.startAndOpen({
       id,
       size,
-      puzzle: encodePuzzle(generatePuzzle({ size, seed })),
+      puzzle: encodePuzzle(
+        generatePuzzle({ size, seed, legacy: date < COMPLETABLE_FILL_FROM }),
+      ),
     })
   }
 

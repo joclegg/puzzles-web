@@ -28,12 +28,14 @@ export function encodePuzzle(puzzle: Puzzle): string {
 export function generatePuzzle({
   size,
   seed,
+  legacy = false,
 }: {
   size: number
   seed: bigint
+  legacy?: boolean
 }): Puzzle {
   const random = createRandom(seed)
-  const solution = fill({ grid: emptyGrid(size), cell: 0, random })
+  const solution = fill({ grid: emptyGrid(size), cell: 0, random, legacy })
   if (solution === null) {
     throw new Error(`No ${size} x ${size} grid could be filled`)
   }
@@ -48,22 +50,70 @@ export function generatePuzzle({
   return { givens, solution }
 }
 
+function arrangeable({
+  reds,
+  blues,
+  last,
+  streak,
+}: {
+  reds: number
+  blues: number
+  last: string | undefined
+  streak: number
+}): boolean {
+  if (reds === 0 && blues === 0) {
+    return true
+  }
+  return COLOURS.some((tile) => {
+    const left = tile === TILE.RED ? reds : blues
+    const run = tile === last ? streak + 1 : 1
+    return (
+      left > 0 &&
+      run < RUN &&
+      arrangeable({
+        reds: tile === TILE.RED ? reds - 1 : reds,
+        blues: tile === TILE.BLUE ? blues - 1 : blues,
+        last: tile,
+        streak: run,
+      })
+    )
+  })
+}
+
+function canComplete({ tiles, size }: { tiles: string; size: number }) {
+  const filled = tiles.indexOf(TILE.EMPTY)
+  if (filled === -1) {
+    return true
+  }
+  const prefix = tiles.slice(0, filled)
+  const last = prefix.at(-1)
+  const streak = last === undefined ? 0 : last === prefix.at(-2) ? 2 : 1
+  return arrangeable({
+    reds: size / 2 - countOf({ tiles: prefix, tile: TILE.RED }),
+    blues: size / 2 - countOf({ tiles: prefix, tile: TILE.BLUE }),
+    last,
+    streak,
+  })
+}
+
 function fill({
   grid,
   cell,
   random,
+  legacy,
 }: {
   grid: Grid
   cell: number
   random: Random
+  legacy: boolean
 }): Grid | null {
   if (cell === grid.tiles.length) {
     return grid
   }
   for (const tile of shuffled({ items: COLOURS, random })) {
     const next = withTile({ grid, cell, tile })
-    if (fits({ grid: next, cell })) {
-      const filled = fill({ grid: next, cell: cell + 1, random })
+    if (fits({ grid: next, cell, legacy })) {
+      const filled = fill({ grid: next, cell: cell + 1, random, legacy })
       if (filled !== null) {
         return filled
       }
@@ -72,7 +122,15 @@ function fill({
   return null
 }
 
-function fits({ grid, cell }: { grid: Grid; cell: number }): boolean {
+function fits({
+  grid,
+  cell,
+  legacy,
+}: {
+  grid: Grid
+  cell: number
+  legacy: boolean
+}): boolean {
   const row: Line = { isRow: true, index: Math.floor(cell / grid.size) }
   const column: Line = { isRow: false, index: cell % grid.size }
   return [row, column].every((line) => {
@@ -86,6 +144,8 @@ function fits({ grid, cell }: { grid: Grid; cell: number }): boolean {
       (tile) => countOf({ tiles, tile }) <= grid.size / 2,
     )
     const unique = tiles.includes(TILE.EMPTY) || !hasTwin({ grid, line, tiles })
-    return balanced && unique
+    return (
+      balanced && unique && (legacy || canComplete({ tiles, size: grid.size }))
+    )
   })
 }
