@@ -6,6 +6,7 @@ import {
 import {
   guessLimit,
   guessMarks,
+  isOver,
 } from '@/games/fiveLetters/engine/fiveLetters.functions'
 import type { FiveLettersGame } from '@/games/fiveLetters/engine/fiveLetters.types'
 import {
@@ -15,17 +16,19 @@ import {
   TYPED_TILE_CLASS,
 } from '@/games/fiveLetters/ui/FiveLettersBoard/FiveLettersBoard.constants'
 
-export function FiveLettersBoard({ game }: { game: FiveLettersGame }) {
+export function FiveLettersBoard({
+  game,
+  selectedSlot,
+  onSlot,
+}: {
+  game: FiveLettersGame
+  selectedSlot?: number
+  onSlot: (slot: number) => void
+}) {
   const marks = guessMarks(game)
   const first = guessLimit(game) - MAX_GUESSES
   const rows = Array.from({ length: MAX_GUESSES }, (_, index) => first + index)
-  const words = rows.map((row) =>
-    row < game.guesses.length
-      ? game.guesses[row]
-      : row === game.guesses.length
-        ? game.typing
-        : '',
-  )
+  const current = isOver(game) ? -1 : game.guesses.length
 
   return (
     <div
@@ -33,16 +36,21 @@ export function FiveLettersBoard({ game }: { game: FiveLettersGame }) {
       role="grid"
       aria-label="Guesses"
     >
-      {rows.map((row, index) => (
+      {rows.map((row) => (
         <div key={row} className="grid grid-cols-5 gap-1.5" role="row">
           {Array.from({ length: WORD_LENGTH }, (_, column) => {
-            const letter = words[index][column] ?? ''
+            const letter =
+              row === current
+                ? (game.draft[column] ?? '')
+                : (game.guesses[row]?.[column] ?? '')
             const mark = marks[row]?.[column]
+            const selected = row === current && column === selectedSlot
             return (
               <div
                 key={column}
                 role="gridcell"
                 aria-label={mark ? `${letter} ${mark}` : letter || 'empty'}
+                aria-selected={row === current ? selected : undefined}
                 className={cn(
                   TILE_BASE_CLASS,
                   mark
@@ -50,9 +58,22 @@ export function FiveLettersBoard({ game }: { game: FiveLettersGame }) {
                     : letter
                       ? TYPED_TILE_CLASS
                       : EMPTY_TILE_CLASS,
+                  selected && 'ring-2 ring-foreground',
                 )}
               >
-                {letter}
+                {row === current ? (
+                  <button
+                    type="button"
+                    aria-label={`Square ${column + 1}`}
+                    aria-pressed={selected}
+                    onClick={() => onSlot(column)}
+                    className="flex size-full items-center justify-center"
+                  >
+                    {letter}
+                  </button>
+                ) : (
+                  letter
+                )}
               </div>
             )
           })}

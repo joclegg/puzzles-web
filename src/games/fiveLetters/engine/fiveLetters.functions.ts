@@ -24,6 +24,19 @@ import {
 
 const LETTER = /^[a-z]$/i
 
+export function clearLetter({
+  game,
+  slot,
+}: {
+  game: FiveLettersGame
+  slot: number
+}): FiveLettersGame {
+  if (isOver(game) || game.draft[slot] == null) {
+    return game
+  }
+  return { ...game, draft: game.draft.with(slot, null), rejection: null }
+}
+
 export function createWords({
   answers,
   guesses,
@@ -71,10 +84,12 @@ export function dayNumber(date: string): number {
 }
 
 export function deleteLetter(game: FiveLettersGame): FiveLettersGame {
-  if (isOver(game) || game.typing.length === 0) {
-    return game
-  }
-  return { ...game, typing: game.typing.slice(0, -1), rejection: null }
+  const slot = game.draft.findLastIndex((letter) => letter !== null)
+  return slot === -1 ? game : clearLetter({ game, slot })
+}
+
+export function draftWord(game: FiveLettersGame): string {
+  return game.draft.map((letter) => letter ?? '').join('')
 }
 
 export function guessLimit(game: FiveLettersGame): number {
@@ -139,7 +154,7 @@ export function newGame({
   return {
     answer,
     guesses,
-    typing: '',
+    draft: emptyDraft(),
     hardMode,
     rejection: null,
     revealed,
@@ -152,7 +167,7 @@ export function randomWord({ words, seed }: { words: Words; seed: bigint }) {
 }
 
 export function revealWord(game: FiveLettersGame): FiveLettersGame {
-  return { ...game, typing: '', rejection: null, revealed: true }
+  return { ...game, draft: emptyDraft(), rejection: null, revealed: true }
 }
 
 export function score({
@@ -212,8 +227,8 @@ export function submit({
   }
   return {
     ...game,
-    guesses: [...game.guesses, game.typing],
-    typing: '',
+    guesses: [...game.guesses, draftWord(game)],
+    draft: emptyDraft(),
     rejection: null,
   }
 }
@@ -221,26 +236,33 @@ export function submit({
 export function typeLetter({
   game,
   letter,
+  slot = game.draft.indexOf(null),
 }: {
   game: FiveLettersGame
   letter: string
+  slot?: number
 }): FiveLettersGame {
   if (
     isOver(game) ||
-    game.typing.length === WORD_LENGTH ||
+    slot < 0 ||
+    game.draft[slot] !== null ||
     !LETTER.test(letter)
   ) {
     return game
   }
   return {
     ...game,
-    typing: game.typing + letter.toUpperCase(),
+    draft: game.draft.with(slot, letter.toUpperCase()),
     rejection: null,
   }
 }
 
 function count({ word, letter }: { word: string; letter: string }) {
   return [...word].filter((it) => it === letter).length
+}
+
+function emptyDraft(): (string | null)[] {
+  return Array.from({ length: WORD_LENGTH }, () => null)
 }
 
 function rejectionFor({
@@ -250,13 +272,14 @@ function rejectionFor({
   game: FiveLettersGame
   words: Words
 }): Rejection | null {
-  if (game.typing.length < WORD_LENGTH) {
+  const word = draftWord(game)
+  if (game.draft.includes(null)) {
     return REJECTION.TOO_SHORT
   }
-  if (game.typing !== game.answer && !words.allowed.has(game.typing)) {
+  if (word !== game.answer && !words.allowed.has(word)) {
     return REJECTION.NOT_A_WORD
   }
-  if (game.hardMode && !usesHints({ game, word: game.typing })) {
+  if (game.hardMode && !usesHints({ game, word })) {
     return REJECTION.MUST_USE_HINTS
   }
   return null

@@ -22,6 +22,7 @@ export const DEFAULT_SETTINGS = {
   ...DEFAULT_ASSISTS,
   hardMode: false,
   highContrast: false,
+  letterFirst: false,
 }
 
 export const DAILY2_URL = 'https://puzzles-daily.joclegg.dev/word/'

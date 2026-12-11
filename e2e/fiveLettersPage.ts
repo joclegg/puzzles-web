@@ -75,6 +75,18 @@ export class FiveLettersPage {
       .nth(column)
   }
 
+  square(column: number) {
+    return this.guesses.getByRole('button', { name: `Square ${column}` })
+  }
+
+  async chooseOption(name: string) {
+    await this.page.getByRole('radio', { name }).click()
+  }
+
+  async expectSquare({ column, letter }: { column: number; letter: string }) {
+    await expect(this.square(column)).toHaveText(letter)
+  }
+
   async tapWord(word: string) {
     for (const letter of word) {
       await this.key(letter).click()

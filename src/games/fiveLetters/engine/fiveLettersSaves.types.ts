@@ -4,6 +4,7 @@ import type { GAME_STATUS } from '@/games/fiveLetters/engine/fiveLettersSaves.co
 export interface FiveLettersSettings extends Assists {
   hardMode: boolean
   highContrast: boolean
+  letterFirst?: boolean
 }
 
 export type GameStatus = (typeof GAME_STATUS)[keyof typeof GAME_STATUS]

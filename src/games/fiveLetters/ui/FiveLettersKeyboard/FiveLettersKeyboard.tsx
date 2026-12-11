@@ -8,11 +8,13 @@ import { KEY_CLASS } from '@/games/fiveLetters/ui/FiveLettersKeyboard/FiveLetter
 
 export function FiveLettersKeyboard({
   letterMarks,
+  selectedLetter,
   onLetter,
   onEnter,
   onDelete,
 }: {
   letterMarks: Map<string, Mark>
+  selectedLetter?: string
   onLetter: (letter: string) => void
   onEnter: () => void
   onDelete: () => void
@@ -41,9 +43,15 @@ export function FiveLettersKeyboard({
               <button
                 key={letter}
                 type="button"
+                aria-pressed={
+                  selectedLetter === undefined
+                    ? undefined
+                    : letter === selectedLetter
+                }
                 className={cn(
                   KEY_CLASS,
                   mark ? MARK_TILE_CLASS[mark] : 'bg-fl-key',
+                  letter === selectedLetter && 'ring-2 ring-foreground',
                 )}
                 onClick={() => onLetter(letter)}
               >
