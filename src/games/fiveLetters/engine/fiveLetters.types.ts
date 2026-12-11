@@ -6,7 +6,7 @@ import type {
 export interface FiveLettersGame {
   answer: string
   guesses: string[]
-  typing: string
+  draft: (string | null)[]
   hardMode: boolean
   rejection: Rejection | null
   revealed: boolean

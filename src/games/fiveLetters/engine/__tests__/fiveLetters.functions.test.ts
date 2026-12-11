@@ -7,9 +7,12 @@ import {
   SHUFFLED_ANSWER_COUNT,
 } from '@/games/fiveLetters/engine/fiveLetters.constants'
 import {
+  clearLetter,
   createWords,
   dailyWord,
   dayNumber,
+  deleteLetter,
+  draftWord,
   hintLetter,
   guessLimit,
   isLost,
@@ -74,7 +77,7 @@ describe('submit', () => {
   it('turns a typed word into a guess and clears typing', () => {
     const after = enter({ game: newGame({ answer: 'CRANE' }), word: 'adieu' })
 
-    expect([after.guesses, after.typing]).toEqual([['ADIEU'], ''])
+    expect([after.guesses, draftWord(after)]).toEqual([['ADIEU'], ''])
   })
 
   it.each([
@@ -83,7 +86,7 @@ describe('submit', () => {
   ])('rejects %s and keeps it', (word, rejection) => {
     const after = enter({ game: newGame({ answer: 'CRANE' }), word })
 
-    expect([after.guesses, after.typing, after.rejection]).toEqual([
+    expect([after.guesses, draftWord(after), after.rejection]).toEqual([
       [],
       word.toUpperCase(),
       rejection,
@@ -120,7 +123,7 @@ describe('submit', () => {
 
     const after = typeLetter({ game, letter: 'a' })
 
-    expect([isWon(after), after.typing]).toEqual([true, ''])
+    expect([isWon(after), draftWord(after)]).toEqual([true, ''])
   })
 
   it('loses after six wrong guesses', () => {
@@ -256,6 +259,60 @@ describe('an answer missing from the word list', () => {
     )
 
     expect(isWon(submit({ game, words: WORDS }))).toBe(true)
+  })
+})
+
+describe('typing into slots', () => {
+  it('puts a letter in the chosen slot, then fills the first gap', () => {
+    const placed = typeLetter({
+      game: newGame({ answer: 'CRANE' }),
+      letter: 'e',
+      slot: 4,
+    })
+
+    const after = typeLetter({ game: placed, letter: 'c' })
+
+    expect(after.draft).toEqual(['C', null, null, null, 'E'])
+  })
+
+  it('leaves a filled slot alone', () => {
+    const game = typeLetter({
+      game: newGame({ answer: 'CRANE' }),
+      letter: 'c',
+    })
+
+    expect(typeLetter({ game, letter: 'x', slot: 0 })).toBe(game)
+  })
+
+  it('clears a chosen letter and leaves the rest', () => {
+    const game = [...'crane'].reduce(
+      (state, letter) => typeLetter({ game: state, letter }),
+      newGame({ answer: 'CRANE' }),
+    )
+
+    const after = clearLetter({ game, slot: 1 })
+
+    expect(after.draft).toEqual(['C', null, 'A', 'N', 'E'])
+  })
+
+  it('deletes the last letter even after a gap', () => {
+    const game = typeLetter({
+      game: typeLetter({ game: newGame({ answer: 'CRANE' }), letter: 'c' }),
+      letter: 'e',
+      slot: 4,
+    })
+
+    expect(deleteLetter(game).draft).toEqual(['C', null, null, null, null])
+  })
+
+  it('rejects a word with a gap as too short', () => {
+    const game = typeLetter({
+      game: newGame({ answer: 'CRANE' }),
+      letter: 'e',
+      slot: 4,
+    })
+
+    expect(submit({ game, words: WORDS }).rejection).toBe(REJECTION.TOO_SHORT)
   })
 })
 

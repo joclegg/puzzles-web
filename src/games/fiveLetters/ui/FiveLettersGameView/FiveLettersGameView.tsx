@@ -15,6 +15,7 @@ import {
   REJECTION_MESSAGE,
 } from '@/games/fiveLetters/engine/fiveLetters.constants'
 import {
+  clearLetter,
   dayNumber,
   deleteLetter,
   hintLetter,
@@ -67,7 +68,7 @@ const TUTORIAL = [
   },
   {
     target: '[aria-label="Keyboard"]',
-    text: 'Type with these keys, then press Enter. Delete is on the left.',
+    text: 'Type with these keys, then press Enter. Delete is on the left. Tap a square in your row to choose where the next letter goes, or tap a letter to remove it.',
   },
   {
     target: '[aria-label="Show a hint"]',
@@ -107,6 +108,8 @@ export function FiveLettersGameView({ id }: { id: string }) {
   const [resultClosed, setResultClosed] = useState(false)
   const [copied, setCopied] = useState(false)
   const [wordShown, setWordShown] = useState(false)
+  const [selectedSlot, setSelectedSlot] = useState<number>()
+  const [pendingLetter, setPendingLetter] = useState<string>()
 
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) {
@@ -117,7 +120,7 @@ export function FiveLettersGameView({ id }: { id: string }) {
     } else if (event.key === 'Backspace') {
       change(deleteLetter)
     } else if (event.key.length === 1) {
-      change((current) => typeLetter({ game: current, letter: event.key }))
+      typeAt(event.key)
     }
   })
 
@@ -146,8 +149,41 @@ export function FiveLettersGameView({ id }: { id: string }) {
   const canRetry = isLost(game) && !game.revealed
   const share = shareText({ game, title: gameText(title) })
 
+  const selectedLetter = settings.letterFirst ? pendingLetter : undefined
+
   function change(edit: (current: FiveLettersGame) => FiveLettersGame) {
     setGame((current) => (current ? edit(current) : current))
+  }
+
+  function typeAt(letter: string) {
+    change((current) =>
+      typeLetter({ game: current, letter, slot: selectedSlot }),
+    )
+    setSelectedSlot(undefined)
+  }
+
+  function onLetter(letter: string) {
+    if (settings.letterFirst && selectedSlot === undefined) {
+      setPendingLetter(letter === selectedLetter ? undefined : letter)
+      return
+    }
+    typeAt(letter)
+  }
+
+  function onSlot(slot: number) {
+    if (!game || isOver(game)) {
+      return
+    }
+    if (game.draft[slot] !== null) {
+      setSelectedSlot(undefined)
+      change((current) => clearLetter({ game: current, slot }))
+    } else if (selectedLetter !== undefined) {
+      change((current) =>
+        typeLetter({ game: current, letter: selectedLetter, slot }),
+      )
+    } else {
+      setSelectedSlot(slot === selectedSlot ? undefined : slot)
+    }
   }
 
   function onHint() {
@@ -188,6 +224,7 @@ export function FiveLettersGameView({ id }: { id: string }) {
     if (after.guesses.length === game.guesses.length) {
       return
     }
+    setSelectedSlot(undefined)
     setGames((current) =>
       isOver(after)
         ? finishGame({
@@ -280,13 +317,16 @@ export function FiveLettersGameView({ id }: { id: string }) {
             : (hint ?? '')}
       </p>
       <div className="[container-type:size] flex min-h-0 w-full flex-1 items-center justify-center">
-        <FiveLettersBoard game={game} />
+        <FiveLettersBoard
+          game={game}
+          selectedSlot={selectedSlot}
+          onSlot={onSlot}
+        />
       </div>
       <FiveLettersKeyboard
         letterMarks={letterMarks(game)}
-        onLetter={(letter) =>
-          change((current) => typeLetter({ game: current, letter }))
-        }
+        selectedLetter={selectedLetter}
+        onLetter={onLetter}
         onEnter={enter}
         onDelete={() => change(deleteLetter)}
       />

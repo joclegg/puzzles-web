@@ -8,6 +8,7 @@ import { GAME_ROUTE } from '@/shared/lib/route.constants'
 import { useStoredState } from '@/shared/storage/storage.hooks'
 import { SettingsScreen } from '@/shared/screens/SettingsScreen/SettingsScreen'
 import { SettingRow } from '@/shared/screens/SettingRow/SettingRow'
+import { OptionGroup } from '@/shared/ui/OptionGroup/OptionGroup'
 
 export function FiveLettersSettingsView() {
   const [settings, setSettings] = useStoredState<FiveLettersSettings>({
@@ -33,6 +34,24 @@ export function FiveLettersSettingsView() {
           setSettings((current) => ({ ...current, highContrast }))
         }
       />
+      <h2 className="pt-2 font-semibold text-game">Entering letters</h2>
+      <OptionGroup
+        label="Entering letters"
+        options={['fromLeft', 'letterFirst']}
+        value={settings.letterFirst ? 'letterFirst' : 'fromLeft'}
+        labels={{ fromLeft: 'Fill from left', letterFirst: 'Letter first' }}
+        onChange={(mode) =>
+          setSettings((current) => ({
+            ...current,
+            letterFirst: mode === 'letterFirst',
+          }))
+        }
+      />
+      <p className="text-sm text-muted-foreground">
+        {settings.letterFirst
+          ? 'Choose a letter, then tap each empty square where it goes.'
+          : 'Type to fill the next empty square, or tap an empty square first.'}
+      </p>
       <AssistSettings
         assists={settings}
         onChange={(patch) =>
