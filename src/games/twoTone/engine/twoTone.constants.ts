@@ -48,3 +48,5 @@ export const HINT_KIND = {
 } as const
 
 export const DAILY_SEED_SPREAD = 7919n
+
+export const COMPLETABLE_FILL_FROM = '2026-12-12'
