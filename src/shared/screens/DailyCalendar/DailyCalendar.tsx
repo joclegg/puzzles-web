@@ -23,6 +23,7 @@ import { MenuScreen } from '@/shared/screens/MenuScreen/MenuScreen'
 import type { MenuAccent } from '@/shared/screens/MenuScreen/MenuScreen.types'
 import { ScreenHeader } from '@/shared/ui/ScreenHeader/ScreenHeader'
 import { ShareButton } from '@/shared/ui/ShareButton/ShareButton'
+import { boardLink } from '@/shared/sync/friends.functions'
 
 export function DailyCalendar({
   accent,
@@ -124,7 +125,21 @@ export function DailyCalendar({
         open={picked !== null}
         title={picked ?? ''}
         onClose={() => setPicked(null)}
-        actions={<Button onClick={() => setPicked(null)}>Close</Button>}
+        actions={
+          <>
+            <Button
+              variant={BUTTON_VARIANT.OUTLINE}
+              onClick={() => {
+                if (picked !== null) {
+                  window.location.hash = boardLink({ route, date: picked })
+                }
+              }}
+            >
+              Friends' times
+            </Button>
+            <Button onClick={() => setPicked(null)}>Close</Button>
+          </>
+        }
       >
         <div className="flex flex-wrap gap-2">
           {picked !== null &&

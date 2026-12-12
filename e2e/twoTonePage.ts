@@ -49,6 +49,12 @@ export class TwoTonePage {
     return this.page.getByRole('link', { name: 'Open in app' })
   }
 
+  async openCalendarDay(date: string) {
+    await this.page
+      .getByRole('button', { name: new RegExp(`^${date},`) })
+      .click()
+  }
+
   async open() {
     await this.page.goto('./#/two-tone')
     await expect(
