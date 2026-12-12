@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { OpenInAppBanner } from '@/app/OpenInAppBanner/OpenInAppBanner'
 import { Suspense } from 'react'
 
 import { gameById } from '@/shared/game/game.functions'
@@ -27,7 +28,7 @@ export function AppView() {
   const [game, screen = SCREEN.HOME, id = ''] = useRoute()
   useLinkCapture()
 
-  return routeView({
+  const view = routeView({
     game,
     screen,
     id,
@@ -40,6 +41,13 @@ export function AppView() {
     onSignOut: signOut,
     onDeleteAccount: deleteAccount,
   })
+
+  return (
+    <>
+      {view}
+      <OpenInAppBanner />
+    </>
+  )
 }
 
 function routeView({

@@ -41,6 +41,10 @@ export class TwoTonePage {
     })
   }
 
+  get openInApp() {
+    return this.page.getByRole('link', { name: 'Open in app' })
+  }
+
   async open() {
     await this.page.goto('./#/two-tone')
     await expect(

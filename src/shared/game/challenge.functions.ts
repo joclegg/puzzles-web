@@ -1,4 +1,5 @@
 import {
+  APP_LINK_PREFIX,
   CHALLENGE_PARAM,
   DAILY_PREFIX,
   DONE_STATUSES,
@@ -15,6 +16,10 @@ import { TODAY_PLAY } from '@/shared/screens/DailiesLeft/DailiesLeft.constants'
 import { formatDuration } from '@/shared/lib/format.functions'
 import { SCREEN } from '@/shared/lib/route.constants'
 import { hashParams, parseHash, routeHash } from '@/shared/lib/route.functions'
+
+export function appLink(hash: string): string {
+  return `${APP_LINK_PREFIX}${hash.replace(/^#\/?/, '')}`
+}
 
 export function challengeFromHash(hash: string): Challenge | null {
   const [route, screen, play] = parseHash(hash)

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  appLink,
   dailyShare,
   challengeFromHash,
   challengeLink,
@@ -191,6 +192,17 @@ describe('dailyShare', () => {
       }),
     ).toBe(
       'Can you beat me at this puzzle?\nhttps://joclegg.github.io/puzzles-web/#/kakuro/play/8?d=2026-12-12&f=JO7K2Q',
+    )
+  })
+})
+
+describe('appLink', () => {
+  it('turns a site link into the app link', () => {
+    expect(appLink('#/two-tone/play/4?d=2026-10-25&t=600000')).toBe(
+      'com.joclegg.puzzles://open/two-tone/play/4?d=2026-10-25&t=600000',
+    )
+    expect(appLink('#/friends/JO7K2Q')).toBe(
+      'com.joclegg.puzzles://open/friends/JO7K2Q',
     )
   })
 })

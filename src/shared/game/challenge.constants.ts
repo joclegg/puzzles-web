@@ -1,5 +1,8 @@
 import { GAME_ROUTE } from '@/shared/lib/route.constants'
 
+export const APP_LINK_EVENT = 'puzzles:appLink'
+export const APP_LINK_KEY = 'challenge.appLink'
+export const APP_LINK_PREFIX = 'com.joclegg.puzzles://open/'
 export const CHALLENGE_KEY = 'challenge.current'
 export const DAILY_PREFIX = 'daily_'
 export const DONE_STATUSES = ['solved', 'completed', 'won']
@@ -16,3 +19,5 @@ export const MOVES_FIRST_ROUTES: readonly string[] = [
   GAME_ROUTE.CODE_BREAKER,
   GAME_ROUTE.FIVE_LETTERS,
 ]
+
+export const MOBILE_AGENT = /Android|iPhone|iPad|iPod/
