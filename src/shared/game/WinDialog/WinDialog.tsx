@@ -3,6 +3,14 @@ import { BookOpen, Trophy } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { todayIso } from '@/shared/lib/date.functions'
+import {
+  challengeLink,
+  lastGameDaily,
+  routeGame,
+  withLink,
+} from '@/shared/game/challenge.functions'
+import { FriendsResult } from '@/shared/game/FriendsResult/FriendsResult'
+import { MY_CODE_KEY } from '@/shared/sync/friends.constants'
 import { GAMES_KEY as FIVE_LETTERS_KEY } from '@/games/fiveLetters/engine/fiveLettersSaves.constants'
 import { GAMES_KEY as CROSSWORD_KEY } from '@/games/crossword/engine/crosswordSaves.constants'
 import { GAMES_KEY as KAKURO_KEY } from '@/games/kakuro/engine/kakuroSaves.constants'
@@ -63,9 +71,33 @@ export function WinDialog({
   actions: ReactNode
   share?: string
 }) {
-  const left = open
-    ? dailiesLeft({ today: todayIso(), saves: readSaves(), route, mode })
+  const saves = open ? readSaves() : null
+  const left = saves
+    ? dailiesLeft({ today: todayIso(), saves, route, mode })
     : []
+  const finished =
+    saves && !lost
+      ? lastGameDaily({
+          route,
+          list: saves[routeGame(route) as keyof typeof saves] as never,
+        })
+      : null
+  const shareText =
+    share !== undefined && finished !== null
+      ? withLink({
+          text: share,
+          link: challengeLink({
+            route,
+            play: finished.play,
+            date: finished.date,
+            score: { ms: finished.ms, moves: finished.moves },
+            friendCode: readStored<string | null>({
+              key: MY_CODE_KEY,
+              fallback: null,
+            }),
+          }),
+        })
+      : share
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <Dialog.Portal>
@@ -125,6 +157,7 @@ export function WinDialog({
               </div>
             ))}
           </dl>
+          {finished !== null && <FriendsResult finished={finished} />}
           {(left.length > 0 || onNew) && (
             <nav aria-label="Play next" className="mt-4 px-5">
               <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -164,8 +197,8 @@ export function WinDialog({
             <Button onClick={onClose} data-testid="win_view_board">
               View board
             </Button>
-            {share !== undefined && (
-              <ShareButton label="Share today's dailies" text={share} />
+            {shareText !== undefined && (
+              <ShareButton label="Share today's dailies" text={shareText} />
             )}
             {actions}
           </div>

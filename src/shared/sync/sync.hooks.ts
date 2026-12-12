@@ -2,6 +2,8 @@ import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { readStored, replaceStored } from '@/shared/storage/storage.functions'
+import { createSupabase } from '@/shared/sync/client.functions'
+import { pushResults } from '@/shared/sync/friends.hooks'
 import {
   AUTH_STORAGE_KEY,
   PAGE_SIZE,
@@ -12,8 +14,6 @@ import {
   SIGN_IN_PROVIDER,
   STAMPS_KEY,
   STORED_EVENT,
-  SUPABASE_KEY,
-  SUPABASE_URL,
   SYNCED_EVENT,
 } from '@/shared/sync/sync.constants'
 import {
@@ -37,22 +37,18 @@ import type {
 
 export function useSync() {
   const [client, setClient] = useState<SupabaseClient | null>(null)
-  const loadingRef = useRef<Promise<SupabaseClient> | null>(null)
   const [user, setUser] = useState<User | null>(null)
   const timerRef = useRef<number | undefined>(undefined)
   const runningRef = useRef<Promise<void>>(Promise.resolve())
   const userId = user?.id ?? null
 
+  const loadingRef = useRef<Promise<SupabaseClient> | null>(null)
+
   const loadClient = useCallback(() => {
-    loadingRef.current ??= import('@supabase/supabase-js').then(
-      ({ createClient }) => {
-        const created = createClient(SUPABASE_URL, SUPABASE_KEY, {
-          auth: { flowType: 'pkce', detectSessionInUrl: true },
-        })
-        setClient(created)
-        return created
-      },
-    )
+    loadingRef.current ??= createSupabase().then((created) => {
+      setClient(created)
+      return created
+    })
     return loadingRef.current
   }, [])
 
@@ -177,6 +173,7 @@ export function useSync() {
   )
 
   return {
+    client,
     user,
     signIn,
     sendEmailLink,
@@ -337,5 +334,6 @@ async function syncOnce(client: SupabaseClient) {
   const pushed = await push(client)
   const pulled = await pull(client)
   const pushedNew = pulled ? await push(client) : false
-  return pushed && pulled && pushedNew
+  const results = await pushResults(client)
+  return pushed && pulled && pushedNew && results
 }

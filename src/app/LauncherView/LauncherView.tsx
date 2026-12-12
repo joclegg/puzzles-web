@@ -1,4 +1,4 @@
-import { History, Settings, Trophy } from 'lucide-react'
+import { History, Settings, Trophy, Users } from 'lucide-react'
 
 import { todayIso } from '@/shared/lib/date.functions'
 import { GAME_ROUTE, LAUNCHER_ROUTE } from '@/shared/lib/route.constants'
@@ -197,6 +197,18 @@ export function LauncherView({
         medal={medals[GAME_ROUTE.CHESS]}
         icon={<ChessIcon />}
       />
+      <a
+        href={routeHash([LAUNCHER_ROUTE.FRIENDS])}
+        className={cn(
+          BUTTON_BASE_CLASS,
+          BUTTON_VARIANT_CLASS[BUTTON_VARIANT.OUTLINE],
+          BUTTON_SIZE_CLASS[BUTTON_SIZE.DEFAULT],
+          'md:col-span-2',
+        )}
+      >
+        <Users />
+        Friends: compare daily times
+      </a>
       <StoreBadges />
       <AppPromptDialog />
     </main>

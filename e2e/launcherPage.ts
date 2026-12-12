@@ -55,6 +55,12 @@ export class LauncherPage {
     await expect(this.appPrompt).toBeHidden()
   }
 
+  async openFriends() {
+    await this.page
+      .getByRole('link', { name: 'Friends: compare daily times' })
+      .click()
+  }
+
   async openSettings() {
     await this.page.getByRole('link', { name: 'Settings' }).click()
   }

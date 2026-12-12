@@ -48,6 +48,11 @@ export class TwoTonePage {
     ).toBeVisible()
   }
 
+  async openChallenge({ size, query }: { size: number; query: string }) {
+    await this.page.goto(`./#/two-tone/play/${size}?${query}`)
+    await expect(this.board).toBeVisible()
+  }
+
   async openDaily(size: number) {
     await this.page
       .getByRole('button', { name: `Daily ${size} x ${size}` })

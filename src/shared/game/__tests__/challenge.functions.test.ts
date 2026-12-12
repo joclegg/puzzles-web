@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest'
+
+import {
+  challengeFromHash,
+  challengeLink,
+  comparisonText,
+  dailyPlay,
+  finishedDailies,
+  lastGameDaily,
+  withLink,
+} from '@/shared/game/challenge.functions'
+
+describe('challengeLink', () => {
+  it('links to the daily with the time, moves and friend code', () => {
+    expect(
+      challengeLink({
+        route: 'code-breaker',
+        play: 'easy',
+        date: '2026-12-12',
+        score: { ms: 167000.4, moves: 5 },
+        friendCode: 'JO7K2Q',
+      }),
+    ).toBe(
+      'https://joclegg.github.io/puzzles-web/#/code-breaker/play/easy?d=2026-12-12&t=167000&m=5&f=JO7K2Q',
+    )
+  })
+
+  it('leaves the time out of a puzzle link', () => {
+    expect(
+      challengeLink({
+        route: 'sudoku',
+        play: 'classic_easy',
+        date: '2026-12-12',
+      }),
+    ).toBe(
+      'https://joclegg.github.io/puzzles-web/#/sudoku/play/classic_easy?d=2026-12-12',
+    )
+  })
+})
+
+describe('challengeFromHash', () => {
+  it('reads a result link', () => {
+    expect(
+      challengeFromHash('#/sudoku/play/classic_easy?d=2026-12-12&t=167000'),
+    ).toEqual({
+      route: 'sudoku',
+      play: 'classic_easy',
+      date: '2026-12-12',
+      ms: 167000,
+      moves: null,
+    })
+  })
+
+  it('ignores links without a date and other screens', () => {
+    expect(challengeFromHash('#/sudoku/play/classic_easy')).toBeNull()
+    expect(challengeFromHash('#/sudoku/stats?d=2026-12-12')).toBeNull()
+  })
+})
+
+describe('comparisonText', () => {
+  it('compares times', () => {
+    expect(
+      comparisonText({
+        route: 'sudoku',
+        mine: { ms: 144000, moves: null },
+        theirs: { ms: 167000, moves: null },
+      }),
+    ).toBe('You won by 0:23')
+    expect(
+      comparisonText({
+        route: 'sudoku',
+        mine: { ms: 190000, moves: null },
+        theirs: { ms: 167000, moves: null },
+      }),
+    ).toBe('0:23 behind')
+  })
+
+  it('compares moves first where moves score', () => {
+    expect(
+      comparisonText({
+        route: 'five-letters',
+        mine: { ms: 300000, moves: 3 },
+        theirs: { ms: 60000, moves: 4 },
+      }),
+    ).toBe('You won by 1 move')
+  })
+})
+
+describe('dailyPlay', () => {
+  it('reads each kind of daily id', () => {
+    expect(dailyPlay('daily_classic_easy:2026-12-12')).toEqual({
+      date: '2026-12-12',
+      play: 'classic_easy',
+    })
+    expect(dailyPlay('daily_2026-12-12_8')).toEqual({
+      date: '2026-12-12',
+      play: '8',
+    })
+    expect(dailyPlay('daily_2026-12-12_EASY')).toEqual({
+      date: '2026-12-12',
+      play: 'easy',
+    })
+    expect(dailyPlay('daily_2026-12-12')).toEqual({
+      date: '2026-12-12',
+      play: 'today',
+    })
+    expect(dailyPlay('random_1')).toBeNull()
+  })
+})
+
+describe('finishedDailies', () => {
+  it('keeps solved dailies only, scoring Five Letters by guesses', () => {
+    expect(
+      finishedDailies({
+        game: 'fiveLetters',
+        route: 'five-letters',
+        saves: [
+          {
+            wordId: 'daily_2026-12-12',
+            status: 'won',
+            guesses: ['a', 'b', 'c'],
+            startedAt: 1000,
+            finishedAt: 61000,
+          },
+          {
+            wordId: 'daily2_2026-12-12',
+            status: 'won',
+            guesses: ['a'],
+            startedAt: 1000,
+            finishedAt: 2000,
+          },
+          {
+            wordId: 'daily_2026-12-11',
+            status: 'lost',
+            guesses: [],
+            startedAt: 1,
+            finishedAt: 2,
+          },
+        ],
+      }),
+    ).toEqual([
+      {
+        game: 'fiveLetters',
+        route: 'five-letters',
+        puzzleId: 'daily_2026-12-12',
+        date: '2026-12-12',
+        play: 'today',
+        ms: 60000,
+        moves: 3,
+        finishedAt: 61000,
+      },
+    ])
+  })
+})
+
+describe('lastGameDaily', () => {
+  it('is null when the last game finished was not a daily', () => {
+    expect(
+      lastGameDaily({
+        route: 'kakuro',
+        list: [
+          {
+            puzzleId: 'daily_2026-12-12_8',
+            status: 'solved',
+            elapsedMs: 5000,
+            finishedAt: 10,
+          },
+          { puzzleId: 'p1', status: 'solved', elapsedMs: 5000, finishedAt: 20 },
+        ],
+      }),
+    ).toBeNull()
+  })
+})
+
+describe('withLink', () => {
+  it('swaps the site address for the link', () => {
+    expect(
+      withLink({ text: 'Sudoku\njoclegg.github.io/puzzles-web', link: 'L' }),
+    ).toBe('Sudoku\nL')
+  })
+})
