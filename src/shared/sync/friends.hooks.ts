@@ -108,13 +108,31 @@ export function useFriends({
     [client, refresh],
   )
 
+  const addCode = useCallback(
+    async (code: string) => {
+      if (client === null) return
+      replaceStored({ key: FRIEND_CODE_KEY, value: code.toUpperCase() })
+      await addPendingFriend(client)
+      await refresh()
+    },
+    [client, refresh],
+  )
+
   const newCode = useCallback(async () => {
     if (client === null) return
     await client.rpc('new_friend_code')
     await refresh()
   }, [client, refresh])
 
-  return { profile, friends, loaded, saveName, removeFriend, newCode }
+  return {
+    profile,
+    friends,
+    loaded,
+    saveName,
+    addCode,
+    removeFriend,
+    newCode,
+  }
 }
 
 export function useFriendTimes({

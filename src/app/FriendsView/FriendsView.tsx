@@ -9,7 +9,11 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import type { SignInProvider } from '@/shared/sync/sync.types'
 import { AccountButton } from '@/shared/sync/AccountButton/AccountButton'
-import { MAX_NAME_LENGTH } from '@/shared/sync/friends.constants'
+import {
+  MAX_CODE_LENGTH,
+  MAX_NAME_LENGTH,
+  MIN_CODE_LENGTH,
+} from '@/shared/sync/friends.constants'
 import { useFriends } from '@/shared/sync/friends.hooks'
 import { Button } from '@/shared/ui/Button/Button'
 import { BUTTON_VARIANT } from '@/shared/ui/Button/Button.constants'
@@ -38,10 +42,11 @@ export function FriendsView({
   }) => Promise<boolean>
   onSignOut: () => void
 }) {
-  const { profile, friends, loaded, saveName, removeFriend, newCode } =
+  const { profile, friends, loaded, saveName, addCode, removeFriend, newCode } =
     useFriends({ client, userId })
   const [name, setName] = useState<string | null>(null)
   const [showQr, setShowQr] = useState(false)
+  const [code, setCode] = useState('')
   const shownName = name ?? profile?.name ?? ''
   const link = profile ? `${INVITE_URL}${profile.friendCode}` : null
 
@@ -134,6 +139,37 @@ export function FriendsView({
                 {showQr && <InviteQrCode link={link} />}
               </section>
             )}
+            <form
+              className="grid gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                const entered = code
+                setCode('')
+                void addCode(entered)
+              }}
+            >
+              <label htmlFor="friends_code" className="font-semibold">
+                Add a friend by code
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="friends_code"
+                  value={code}
+                  maxLength={MAX_CODE_LENGTH}
+                  onChange={(event) =>
+                    setCode(
+                      event.target.value
+                        .toUpperCase()
+                        .replace(/[^A-Z0-9]/g, ''),
+                    )
+                  }
+                  className="flex-1 rounded-lg border bg-background px-3 py-2"
+                />
+                <Button type="submit" disabled={code.length < MIN_CODE_LENGTH}>
+                  Add
+                </Button>
+              </div>
+            </form>
             <section className="grid gap-2">
               <h2 className="font-semibold">Your friends</h2>
               {friends.length === 0 ? (
