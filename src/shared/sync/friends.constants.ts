@@ -5,3 +5,16 @@ export const MAX_NAME_LENGTH = 30
 export const MIN_CODE_LENGTH = 4
 export const UPLOADED_KEY = 'friends.uploaded'
 export const MY_CODE_KEY = 'friends.myCode'
+export const PLAY_ORDER: readonly string[] = [
+  'today',
+  'beginner',
+  'easy',
+  'medium',
+  'hard',
+  'expert',
+]
+export const BOARD_PARAM = {
+  GAME: 'g',
+  DATE: 'd',
+  PLAY: 'p',
+} as const

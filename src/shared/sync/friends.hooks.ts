@@ -13,11 +13,17 @@ import {
   UPLOADED_KEY,
 } from '@/shared/sync/friends.constants'
 import {
+  leaderboardTabs,
   rankTimes,
   resultKey,
   resultRows,
 } from '@/shared/sync/friends.functions'
-import type { Friend, FriendTime, Profile } from '@/shared/sync/friends.types'
+import type {
+  Friend,
+  FriendTime,
+  LeaderboardTab,
+  Profile,
+} from '@/shared/sync/friends.types'
 import { SYNCED_GAMES } from '@/shared/sync/sync.constants'
 
 export async function pushResults(client: SupabaseClient): Promise<boolean> {
@@ -143,8 +149,11 @@ export function useFriendTimes({
   game: string
   route: string
   puzzleId: string | null
-}): FriendTime[] | null {
-  const [times, setTimes] = useState<FriendTime[] | null>(null)
+}): { times: FriendTime[]; waiting: string[] } | null {
+  const [result, setResult] = useState<{
+    times: FriendTime[]
+    waiting: string[]
+  } | null>(null)
 
   useEffect(() => {
     if (puzzleId === null || !hasStoredSession()) return
@@ -160,11 +169,9 @@ export function useFriendTimes({
         .eq('game', game)
         .eq('puzzle_id', puzzleId)
       if (!rows || !active) return
-      const ids = rows.map((row) => row.user_id as string)
       const { data: profiles } = await client
         .from('profiles')
         .select('user_id, display_name')
-        .in('user_id', ids)
       const names = new Map(
         (profiles ?? []).map((row) => [
           row.user_id as string,
@@ -172,8 +179,15 @@ export function useFriendTimes({
         ]),
       )
       if (!active) return
-      setTimes(
-        rankTimes({
+      const played = new Set(rows.map((row) => row.user_id as string))
+      setResult({
+        waiting: (profiles ?? [])
+          .filter(
+            (row) => row.user_id !== me && !played.has(row.user_id as string),
+          )
+          .map((row) => row.display_name as string)
+          .sort((a, b) => a.localeCompare(b)),
+        times: rankTimes({
           route,
           times: rows.map((row) => ({
             userId: row.user_id as string,
@@ -186,7 +200,7 @@ export function useFriendTimes({
             isMe: row.user_id === me,
           })),
         }),
-      )
+      })
     }
     void load()
     window.addEventListener(FRIENDS_CHANGED_EVENT, load)
@@ -196,7 +210,71 @@ export function useFriendTimes({
     }
   }, [game, route, puzzleId])
 
-  return times
+  return result
+}
+
+export function useLeaderboard({
+  client,
+  userId,
+  friends,
+  game,
+  route,
+  date,
+}: {
+  client: SupabaseClient | null
+  userId: string | null
+  friends: readonly Friend[]
+  game: string
+  route: string
+  date: string
+}): { key: string; tabs: LeaderboardTab[] } | null {
+  const [board, setBoard] = useState<{
+    key: string
+    tabs: LeaderboardTab[]
+  } | null>(null)
+
+  useEffect(() => {
+    if (client === null || userId === null) return
+    const signedIn = client
+    let active = true
+    const key = `${game}/${date}`
+    const names = new Map(friends.map((friend) => [friend.userId, friend.name]))
+    async function load() {
+      const { data: rows } = await signedIn
+        .from('results')
+        .select('user_id, puzzle_id, time_ms, moves')
+        .eq('game', game)
+        .like('puzzle_id', `daily%${date}%`)
+      if (!rows || !active) return
+      setBoard({
+        key,
+        tabs: leaderboardTabs({
+          route,
+          rows: rows.map((row) => ({
+            puzzleId: row.puzzle_id as string,
+            time: {
+              userId: row.user_id as string,
+              name:
+                row.user_id === userId
+                  ? 'You'
+                  : (names.get(row.user_id as string) ?? 'Friend'),
+              ms: row.time_ms as number,
+              moves: row.moves as number | null,
+              isMe: row.user_id === userId,
+            },
+          })),
+        }),
+      })
+    }
+    void load()
+    window.addEventListener(FRIENDS_CHANGED_EVENT, load)
+    return () => {
+      active = false
+      window.removeEventListener(FRIENDS_CHANGED_EVENT, load)
+    }
+  }, [client, userId, friends, game, route, date])
+
+  return board
 }
 
 async function addPendingFriend(client: SupabaseClient): Promise<boolean> {

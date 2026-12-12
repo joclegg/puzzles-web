@@ -1,4 +1,5 @@
 import {
+  APP_LINK_PREFIX,
   CHALLENGE_PARAM,
   DAILY_PREFIX,
   DONE_STATUSES,
@@ -15,6 +16,10 @@ import { TODAY_PLAY } from '@/shared/screens/DailiesLeft/DailiesLeft.constants'
 import { formatDuration } from '@/shared/lib/format.functions'
 import { SCREEN } from '@/shared/lib/route.constants'
 import { hashParams, parseHash, routeHash } from '@/shared/lib/route.functions'
+
+export function appLink(hash: string): string {
+  return `${APP_LINK_PREFIX}${hash.replace(/^#\/?/, '')}`
+}
 
 export function challengeFromHash(hash: string): Challenge | null {
   const [route, screen, play] = parseHash(hash)
@@ -120,6 +125,23 @@ export function dailyPlay(
     return { date: other[1], play: other[2]?.toLowerCase() ?? TODAY_PLAY }
   }
   return null
+}
+
+export function dailyShare({
+  route,
+  puzzleId,
+  friendCode,
+}: {
+  route: string
+  puzzleId: string
+  friendCode: string | null
+}): string | undefined {
+  const daily = dailyPlay(puzzleId)
+  if (daily === null) return undefined
+  return withLink({
+    text: 'Can you beat me at this puzzle?',
+    link: challengeLink({ route, ...daily, friendCode }),
+  })
 }
 
 export function finishedDailies({

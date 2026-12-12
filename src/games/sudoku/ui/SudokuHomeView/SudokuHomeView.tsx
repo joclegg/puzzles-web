@@ -35,6 +35,9 @@ import { BUTTON_VARIANT } from '@/shared/ui/Button/Button.constants'
 import { OptionGroup } from '@/shared/ui/OptionGroup/OptionGroup'
 import { ContinueCard } from '@/shared/screens/ContinueCard/ContinueCard'
 import { DailyTile } from '@/shared/screens/DailyTile/DailyTile'
+import { dailyShare } from '@/shared/game/challenge.functions'
+import { readStored } from '@/shared/storage/storage.functions'
+import { MY_CODE_KEY } from '@/shared/sync/friends.constants'
 import { LevelDots } from '@/shared/screens/LevelDots/LevelDots'
 import { MenuSection } from '@/shared/screens/MenuSection/MenuSection'
 import { MenuTile } from '@/shared/screens/MenuTile/MenuTile'
@@ -54,6 +57,10 @@ export function SudokuHomeView({ play }: { play?: string }) {
   const bank = useBankLoader()
   const loading = bank.status === BANK_LOAD.LOADING
   const today = todayIso()
+  const myCode = readStored<string | null>({
+    key: MY_CODE_KEY,
+    fallback: null,
+  })
   const inProgress = games
     .filter((game) => game.status === SUDOKU_STATUS.IN_PROGRESS)
     .sort((a, b) => b.startedAt - a.startedAt)
@@ -131,6 +138,11 @@ export function SudokuHomeView({ play }: { play?: string }) {
               onClick={() =>
                 load(() => openDaily({ mode, difficulty, date: today }))
               }
+              share={dailyShare({
+                friendCode: myCode,
+                route: GAME_ROUTE.SUDOKU,
+                puzzleId: dailySudokuId({ mode, difficulty, date: today }),
+              })}
             />
           ))}
         </div>

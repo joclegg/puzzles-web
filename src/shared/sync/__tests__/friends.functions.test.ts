@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  boardFromHash,
+  boardLink,
   friendCodeFrom,
   gameRoute,
   rankTimes,
   resultRows,
+  leaderboardTabs,
+  playLabel,
 } from '@/shared/sync/friends.functions'
 
 describe('friendCodeFrom', () => {
@@ -69,5 +73,74 @@ describe('resultRows', () => {
         moves: null,
       },
     ])
+  })
+})
+
+describe('leaderboardTabs', () => {
+  function time({ userId, ms }: { userId: string; ms: number }) {
+    return { userId, name: userId, ms, moves: null, isMe: userId === 'me' }
+  }
+
+  it('groups a day by difficulty, in difficulty order, each ranked by time', () => {
+    expect(
+      leaderboardTabs({
+        route: 'sudoku',
+        rows: [
+          {
+            puzzleId: 'daily_classic_hard:2026-12-12',
+            time: time({ userId: 'me', ms: 9000 }),
+          },
+          {
+            puzzleId: 'daily_classic_easy:2026-12-12',
+            time: time({ userId: 'me', ms: 5000 }),
+          },
+          {
+            puzzleId: 'daily_classic_easy:2026-12-12',
+            time: time({ userId: 'ann', ms: 4000 }),
+          },
+          {
+            puzzleId: 'daily2_2026-12-12',
+            time: time({ userId: 'bob', ms: 1000 }),
+          },
+        ],
+      }),
+    ).toEqual([
+      {
+        play: 'classic_easy',
+        label: 'Classic easy',
+        times: [
+          time({ userId: 'ann', ms: 4000 }),
+          time({ userId: 'me', ms: 5000 }),
+        ],
+      },
+      {
+        play: 'classic_hard',
+        label: 'Classic hard',
+        times: [time({ userId: 'me', ms: 9000 })],
+      },
+    ])
+  })
+})
+
+describe('playLabel', () => {
+  it('reads a play as words', () => {
+    expect(playLabel('killer_expert')).toBe('Killer expert')
+    expect(playLabel('today')).toBe('Today')
+  })
+})
+
+describe('boardLink', () => {
+  it('opens the Friends board for a game, day and difficulty, and reads back', () => {
+    const link = boardLink({
+      route: 'sudoku',
+      date: '2026-12-12',
+      play: 'classic_easy',
+    })
+    expect(link).toBe('#/friends?g=sudoku&d=2026-12-12&p=classic_easy')
+    expect(boardFromHash(link)).toEqual({
+      route: 'sudoku',
+      date: '2026-12-12',
+      play: 'classic_easy',
+    })
   })
 })

@@ -1,6 +1,7 @@
 import { QrCode, UserMinus } from 'lucide-react'
 import { useState } from 'react'
 
+import { FriendsLeaderboard } from '@/app/FriendsLeaderboard/FriendsLeaderboard'
 import { INVITE_URL } from '@/app/FriendsView/FriendsView.constants'
 import { InviteQrCode } from '@/app/InviteQrCode/InviteQrCode'
 import { MenuScreen } from '@/shared/screens/MenuScreen/MenuScreen'
@@ -75,6 +76,11 @@ export function FriendsView({
           </section>
         ) : (
           <>
+            <FriendsLeaderboard
+              client={client}
+              userId={userId}
+              friends={friends}
+            />
             <form
               className="grid gap-2"
               onSubmit={(event) => {

@@ -92,3 +92,22 @@ test('shows the starting tiles only when asked', async ({ twoTonePage }) => {
 
   await expect(toggle).toHaveAccessibleName('Hide the starting tiles')
 })
+
+test('shares a daily before playing it', async ({ twoTonePage }) => {
+  await twoTonePage.share("Share today's 4 x 4 puzzle")
+
+  await twoTonePage.expectShareCopied("Share today's 4 x 4 puzzle")
+})
+
+test(
+  'offers to open a shared link in the app',
+  { tag: '@mobile' },
+  async ({ twoTonePage }) => {
+    await twoTonePage.openChallenge({ size: 4, query: 'd=2026-10-25&t=600000' })
+
+    await expect(twoTonePage.openInApp).toHaveAttribute(
+      'href',
+      'com.joclegg.puzzles://open/two-tone/play/4?d=2026-10-25&t=600000',
+    )
+  },
+)

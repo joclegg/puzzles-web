@@ -1,3 +1,6 @@
+import { dailyShare } from '@/shared/game/challenge.functions'
+import { readStored } from '@/shared/storage/storage.functions'
+import { MY_CODE_KEY } from '@/shared/sync/friends.constants'
 import {
   loadWords,
   useFiveLettersGames,
@@ -38,6 +41,7 @@ export function FiveLettersHomeView({ play }: { play?: string }) {
   const [fetching, setFetching] = useState(false)
   const [daily2Unavailable, setDaily2Unavailable] = useState(false)
   const today = todayIso()
+  const myCode = readStored<string | null>({ key: MY_CODE_KEY, fallback: null })
   const daily = games.findLast((game) => game.wordId === dailyId(today))
   const daily2 = games.findLast(
     (game) =>
@@ -100,6 +104,11 @@ export function FiveLettersHomeView({ play }: { play?: string }) {
           detail={dailyResult ?? undefined}
           done={daily?.status === GAME_STATUS.WON}
           active={daily?.status === GAME_STATUS.IN_PROGRESS}
+          share={dailyShare({
+            route: GAME_ROUTE.FIVE_LETTERS,
+            puzzleId: dailyId(today),
+            friendCode: myCode,
+          })}
           onClick={async () =>
             daily
               ? openGame(daily)

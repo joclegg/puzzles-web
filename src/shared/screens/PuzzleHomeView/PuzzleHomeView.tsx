@@ -19,6 +19,9 @@ import { Button } from '@/shared/ui/Button/Button'
 import { BUTTON_VARIANT } from '@/shared/ui/Button/Button.constants'
 import { ContinueCard } from '@/shared/screens/ContinueCard/ContinueCard'
 import { DailyTile } from '@/shared/screens/DailyTile/DailyTile'
+import { dailyShare } from '@/shared/game/challenge.functions'
+import { readStored } from '@/shared/storage/storage.functions'
+import { MY_CODE_KEY } from '@/shared/sync/friends.constants'
 import { HomeScreen } from '@/shared/screens/HomeScreen/HomeScreen'
 import { LevelDots } from '@/shared/screens/LevelDots/LevelDots'
 import { MenuSection } from '@/shared/screens/MenuSection/MenuSection'
@@ -56,6 +59,10 @@ export function PuzzleHomeView<T extends number | string>({
   const bank = useBankLoader()
   const [resumeChoice, setResumeChoice] = useState<SavedPuzzle | null>(null)
   const today = todayIso()
+  const myCode = readStored<string | null>({
+    key: MY_CODE_KEY,
+    fallback: null,
+  })
   const inProgress = inProgressPuzzles(games)
   const latest = inProgress[0]
   const solvedIds = new Set(
@@ -115,6 +122,11 @@ export function PuzzleHomeView<T extends number | string>({
               ariaLabel={`Daily ${options.label(value)}`}
               done={solvedIds.has(options.dailyId({ date: today, value }))}
               onClick={() => load(() => openDaily({ date: today, value }))}
+              share={dailyShare({
+                friendCode: myCode,
+                route: definition.id,
+                puzzleId: options.dailyId({ date: today, value }),
+              })}
             />
           ))}
         </div>
