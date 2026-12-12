@@ -36,6 +36,7 @@ describe('rankTimes', () => {
         moves: null,
         hints: null,
         mistakes: null,
+        retries: null,
         isMe: false,
       },
       {
@@ -45,6 +46,7 @@ describe('rankTimes', () => {
         moves: null,
         hints: null,
         mistakes: null,
+        retries: null,
         isMe: true,
       },
     ]
@@ -89,6 +91,7 @@ describe('resultRows', () => {
         moves: null,
         hints: null,
         mistakes: null,
+        retries: 0,
       },
     ])
   })
@@ -103,6 +106,7 @@ describe('leaderboardTabs', () => {
       moves: null,
       hints: null,
       mistakes: null,
+      retries: null,
       isMe: userId === 'me',
     }
   }

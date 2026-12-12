@@ -128,6 +128,7 @@ export function resultRows({
       moves: daily.moves,
       hints: daily.hints,
       mistakes: daily.mistakes,
+      retries: daily.retries,
     }))
     .filter((row) => !done.has(resultKey(row)))
 }

@@ -176,7 +176,7 @@ export function useFriendTimes({
       if (me === undefined) return
       const { data: rows } = await client
         .from('results')
-        .select('user_id, time_ms, moves, hints, mistakes')
+        .select('user_id, time_ms, moves, hints, mistakes, retries')
         .eq('game', game)
         .eq('puzzle_id', puzzleId)
       if (!rows || !active) return
@@ -210,6 +210,7 @@ export function useFriendTimes({
             moves: row.moves as number | null,
             hints: row.hints as number | null,
             mistakes: row.mistakes as number | null,
+            retries: row.retries as number | null,
             isMe: row.user_id === me,
           })),
         }),
@@ -255,7 +256,7 @@ export function useLeaderboard({
     async function load() {
       const { data: rows } = await signedIn
         .from('results')
-        .select('user_id, puzzle_id, time_ms, moves, hints, mistakes')
+        .select('user_id, puzzle_id, time_ms, moves, hints, mistakes, retries')
         .eq('game', game)
         .like('puzzle_id', `daily%${date}%`)
       if (!rows || !active) return
@@ -275,6 +276,7 @@ export function useLeaderboard({
               moves: row.moves as number | null,
               hints: row.hints as number | null,
               mistakes: row.mistakes as number | null,
+              retries: row.retries as number | null,
               isMe: row.user_id === userId,
             },
           })),

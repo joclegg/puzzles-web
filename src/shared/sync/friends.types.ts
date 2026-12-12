@@ -10,6 +10,7 @@ export interface FriendTime {
   moves: number | null
   hints: number | null
   mistakes: number | null
+  retries: number | null
   isMe: boolean
 }
 
@@ -36,4 +37,5 @@ export interface ResultRow {
   moves: number | null
   hints: number | null
   mistakes: number | null
+  retries: number
 }
