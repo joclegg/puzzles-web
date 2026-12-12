@@ -84,7 +84,7 @@ describe('comparisonText', () => {
         mine: { ms: 300000, moves: 3 },
         theirs: { ms: 60000, moves: 4 },
       }),
-    ).toBe('You won by 1 move')
+    ).toBe('You won by 1 attempt')
   })
 })
 
@@ -111,6 +111,25 @@ describe('dailyPlay', () => {
 })
 
 describe('finishedDailies', () => {
+  it('scores Code Breaker by its guesses', () => {
+    expect(
+      finishedDailies({
+        game: 'codeBreaker',
+        route: 'code-breaker',
+        saves: [
+          {
+            puzzleId: 'daily_2026-12-12_easy',
+            status: 'solved',
+            changes: '1234,5612,3456;2',
+            elapsedMs: 90000,
+            startedAt: 1000,
+            finishedAt: 91000,
+          },
+        ],
+      }).map(({ ms, moves }) => ({ ms, moves })),
+    ).toEqual([{ ms: 90000, moves: 3 }])
+  })
+
   it('keeps solved dailies only, scoring Five Letters by guesses', () => {
     expect(
       finishedDailies({

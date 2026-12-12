@@ -81,7 +81,9 @@ export function leaderboardTabs({
     }))
     .sort(
       (a, b) =>
-        playGroup(a.play).localeCompare(playGroup(b.play)) ||
+        playGroup(a.play).localeCompare(playGroup(b.play), undefined, {
+          numeric: true,
+        }) ||
         playRank(a.play) - playRank(b.play) ||
         a.play.localeCompare(b.play, undefined, { numeric: true }),
     )

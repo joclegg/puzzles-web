@@ -14,7 +14,7 @@ import type {
 import { SHARE_LINK } from '@/shared/game/share.constants'
 import { TODAY_PLAY } from '@/shared/screens/DailiesLeft/DailiesLeft.constants'
 import { formatDuration } from '@/shared/lib/format.functions'
-import { SCREEN } from '@/shared/lib/route.constants'
+import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { hashParams, parseHash, routeHash } from '@/shared/lib/route.functions'
 
 export function appLink(hash: string): string {
@@ -173,7 +173,9 @@ export function finishedDailies({
     if (daily === null || ms === null || ms < 0) {
       return []
     }
-    const guesses = Array.isArray(save.guesses) ? save.guesses.length : null
+    const guesses = Array.isArray(save.guesses)
+      ? save.guesses.length
+      : codeBreakerGuesses({ route, changes: save.changes })
     return [
       {
         game,
@@ -242,6 +244,20 @@ export function withLink({ text, link }: { text: string; link: string }) {
     : `${text}\n${link}`
 }
 
+function codeBreakerGuesses({
+  route,
+  changes,
+}: {
+  route: string
+  changes: unknown
+}): number | null {
+  if (route !== GAME_ROUTE.CODE_BREAKER || typeof changes !== 'string') {
+    return null
+  }
+  return (changes.split(';')[0] ?? '').split(',').filter((it) => it !== '')
+    .length
+}
+
 function latestFinished(
   dailies: readonly FinishedDaily[],
 ): FinishedDaily | null {
@@ -253,7 +269,7 @@ function latestFinished(
 }
 
 function movesText(moves: number): string {
-  return `${moves} ${moves === 1 ? 'move' : 'moves'}`
+  return `${moves} ${moves === 1 ? 'attempt' : 'attempts'}`
 }
 
 function numberOr(value: unknown): number | null {

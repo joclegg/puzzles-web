@@ -81,6 +81,18 @@ describe('leaderboardTabs', () => {
     return { userId, name: userId, ms, moves: null, isMe: userId === 'me' }
   }
 
+  it('orders board sizes by number', () => {
+    expect(
+      leaderboardTabs({
+        route: 'two-tone',
+        rows: ['10', '6', '14', '8'].map((size) => ({
+          puzzleId: `daily_2026-12-12_${size}`,
+          time: time({ userId: 'me', ms: 1000 }),
+        })),
+      }).map((tab) => tab.play),
+    ).toEqual(['6', '8', '10', '14'])
+  })
+
   it('groups a day by difficulty, in difficulty order, each ranked by time', () => {
     expect(
       leaderboardTabs({
