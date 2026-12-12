@@ -126,6 +126,8 @@ export function resultRows({
       puzzle_id: daily.puzzleId,
       time_ms: Math.max(1, Math.round(daily.ms)),
       moves: daily.moves,
+      hints: daily.hints,
+      mistakes: daily.mistakes,
     }))
     .filter((row) => !done.has(resultKey(row)))
 }

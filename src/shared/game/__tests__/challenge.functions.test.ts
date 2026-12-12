@@ -8,6 +8,7 @@ import {
   comparisonText,
   dailyPlay,
   finishedDailies,
+  scoreDetails,
   lastGameDaily,
   withLink,
 } from '@/shared/game/challenge.functions'
@@ -110,6 +111,26 @@ describe('dailyPlay', () => {
   })
 })
 
+describe('scoreDetails', () => {
+  it('lists moves, hints and mistakes', () => {
+    expect(
+      scoreDetails({
+        route: 'slide-out',
+        score: { moves: 12, hints: 1, mistakes: 2 },
+      }),
+    ).toBe('12 moves · 1 hint · 2 mistakes')
+  })
+
+  it('leaves out attempts already shown and counts of zero', () => {
+    expect(
+      scoreDetails({
+        route: 'code-breaker',
+        score: { moves: 4, hints: 0, mistakes: null },
+      }),
+    ).toBe('')
+  })
+})
+
 describe('finishedDailies', () => {
   it('scores Code Breaker by its guesses', () => {
     expect(
@@ -168,6 +189,8 @@ describe('finishedDailies', () => {
         play: 'today',
         ms: 60000,
         moves: 3,
+        hints: null,
+        mistakes: null,
         finishedAt: 61000,
       },
     ])

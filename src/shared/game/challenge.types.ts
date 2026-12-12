@@ -14,6 +14,8 @@ export interface FinishedDaily {
   play: string
   ms: number
   moves: number | null
+  hints: number | null
+  mistakes: number | null
   finishedAt: number
 }
 

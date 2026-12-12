@@ -185,6 +185,8 @@ export function finishedDailies({
         play: daily.play,
         ms,
         moves: numberOr(save.moveCount) ?? guesses,
+        hints: numberOr(save.hints),
+        mistakes: numberOr(save.mistakes),
         finishedAt,
       },
     ]
@@ -226,6 +228,26 @@ export function routeGame(route: string): string {
   return route.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
 }
 
+export function scoreDetails({
+  route,
+  score,
+}: {
+  route: string
+  score: { moves: number | null; hints: number | null; mistakes: number | null }
+}): string {
+  return [
+    MOVES_FIRST_ROUTES.includes(route) || score.moves === null
+      ? null
+      : countText({ count: score.moves, one: 'move' }),
+    score.hints ? countText({ count: score.hints, one: 'hint' }) : null,
+    score.mistakes
+      ? countText({ count: score.mistakes, one: 'mistake' })
+      : null,
+  ]
+    .filter((part) => part !== null)
+    .join(' · ')
+}
+
 export function scoreText({
   route,
   score,
@@ -256,6 +278,10 @@ function codeBreakerGuesses({
   }
   return (changes.split(';')[0] ?? '').split(',').filter((it) => it !== '')
     .length
+}
+
+function countText({ count, one }: { count: number; one: string }): string {
+  return `${count} ${one}${count === 1 ? '' : 's'}`
 }
 
 function latestFinished(

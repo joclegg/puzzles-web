@@ -10,6 +10,7 @@ import {
   FRIEND_CODE_KEY,
   FRIENDS_CHANGED_EVENT,
   MY_CODE_KEY,
+  FILLED_KEY,
   UPLOADED_KEY,
 } from '@/shared/sync/friends.constants'
 import {
@@ -49,6 +50,16 @@ export async function pushResults(client: SupabaseClient): Promise<boolean> {
       value: [...uploaded, ...rows.map(resultKey)],
     })
     window.dispatchEvent(new Event(FRIENDS_CHANGED_EVENT))
+  }
+  const filled = readStored<string[]>({ key: FILLED_KEY, fallback: [] })
+  const fills = resultRows({ saves, uploaded: filled })
+  if (fills.length > 0) {
+    const { error } = await client.rpc('fill_results', { rows: fills })
+    if (error !== null) return false
+    replaceStored({
+      key: FILLED_KEY,
+      value: [...filled, ...fills.map(resultKey)],
+    })
   }
   return addPendingFriend(client)
 }
@@ -165,7 +176,7 @@ export function useFriendTimes({
       if (me === undefined) return
       const { data: rows } = await client
         .from('results')
-        .select('user_id, time_ms, moves')
+        .select('user_id, time_ms, moves, hints, mistakes')
         .eq('game', game)
         .eq('puzzle_id', puzzleId)
       if (!rows || !active) return
@@ -197,6 +208,8 @@ export function useFriendTimes({
                 : (names.get(row.user_id as string) ?? 'Friend'),
             ms: row.time_ms as number,
             moves: row.moves as number | null,
+            hints: row.hints as number | null,
+            mistakes: row.mistakes as number | null,
             isMe: row.user_id === me,
           })),
         }),
@@ -242,7 +255,7 @@ export function useLeaderboard({
     async function load() {
       const { data: rows } = await signedIn
         .from('results')
-        .select('user_id, puzzle_id, time_ms, moves')
+        .select('user_id, puzzle_id, time_ms, moves, hints, mistakes')
         .eq('game', game)
         .like('puzzle_id', `daily%${date}%`)
       if (!rows || !active) return
@@ -260,6 +273,8 @@ export function useLeaderboard({
                   : (names.get(row.user_id as string) ?? 'Friend'),
               ms: row.time_ms as number,
               moves: row.moves as number | null,
+              hints: row.hints as number | null,
+              mistakes: row.mistakes as number | null,
               isMe: row.user_id === userId,
             },
           })),

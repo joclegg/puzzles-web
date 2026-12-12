@@ -3,7 +3,11 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
 import { GAMES } from '@/games/games.constants'
-import { routeGame, scoreText } from '@/shared/game/challenge.functions'
+import {
+  routeGame,
+  scoreDetails,
+  scoreText,
+} from '@/shared/game/challenge.functions'
 import { addDays, todayIso } from '@/shared/lib/date.functions'
 import { FilterChip } from '@/shared/screens/FilterChip/FilterChip'
 import { boardFromHash } from '@/shared/sync/friends.functions'
@@ -117,7 +121,14 @@ export function FriendsLeaderboard({
                 <span className="w-5 text-muted-foreground tabular-nums">
                   {rank + 1}
                 </span>
-                <span className="flex-1 truncate">{time.name}</span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate">{time.name}</span>
+                  {scoreDetails({ route: route, score: time }) && (
+                    <span className="truncate text-xs font-normal text-muted-foreground">
+                      {scoreDetails({ route: route, score: time })}
+                    </span>
+                  )}
+                </span>
                 <span className="tabular-nums">
                   {scoreText({ route, score: time })}
                 </span>
