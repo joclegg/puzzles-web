@@ -5,9 +5,11 @@ import {
   dailyShare,
   challengeFromHash,
   challengeLink,
+  compareScores,
   comparisonText,
   dailyPlay,
   finishedDailies,
+  scoreDetails,
   lastGameDaily,
   withLink,
 } from '@/shared/game/challenge.functions'
@@ -110,7 +112,85 @@ describe('dailyPlay', () => {
   })
 })
 
+describe('compareScores', () => {
+  it('ranks fewer retries first, whatever the time', () => {
+    expect(
+      compareScores({
+        route: 'mines',
+        mine: { ms: 90000, moves: null, retries: 0 },
+        theirs: { ms: 30000, moves: null, retries: 1 },
+      }),
+    ).toBeLessThan(0)
+  })
+
+  it('ranks fewer hints, then fewer mistakes, before time', () => {
+    expect(
+      compareScores({
+        route: 'sudoku',
+        mine: { ms: 90000, moves: null, hints: 0, mistakes: 3 },
+        theirs: { ms: 30000, moves: null, hints: 1, mistakes: 0 },
+      }),
+    ).toBeLessThan(0)
+    expect(
+      compareScores({
+        route: 'sudoku',
+        mine: { ms: 90000, moves: null, hints: 0, mistakes: 1 },
+        theirs: { ms: 30000, moves: null, hints: 0, mistakes: 0 },
+      }),
+    ).toBeGreaterThan(0)
+  })
+
+  it('ranks Slide Out by fewer moves', () => {
+    expect(
+      comparisonText({
+        route: 'slide-out',
+        mine: { ms: 90000, moves: 10 },
+        theirs: { ms: 30000, moves: 12 },
+      }),
+    ).toBe('You won by 2 moves')
+  })
+})
+
+describe('scoreDetails', () => {
+  it('lists moves, hints, mistakes and retries', () => {
+    expect(
+      scoreDetails({
+        route: 'sudoku',
+        score: { moves: 12, hints: 1, mistakes: 2, retries: 3 },
+      }),
+    ).toBe('12 moves · 1 hint · 2 mistakes · 3 retries')
+  })
+
+  it('leaves out attempts already shown and counts of zero', () => {
+    expect(
+      scoreDetails({
+        route: 'code-breaker',
+        score: { moves: 4, hints: 0, mistakes: null },
+      }),
+    ).toBe('')
+  })
+})
+
 describe('finishedDailies', () => {
+  it('counts the losses before the win as retries', () => {
+    expect(
+      finishedDailies({
+        game: 'mines',
+        route: 'mines',
+        saves: [
+          { puzzleId: 'daily_2026-12-12_easy', status: 'lost', finishedAt: 10 },
+          { puzzleId: 'daily_2026-12-12_easy', status: 'lost', finishedAt: 20 },
+          {
+            puzzleId: 'daily_2026-12-12_easy',
+            status: 'solved',
+            elapsedMs: 5000,
+            finishedAt: 30,
+          },
+        ],
+      }).map(({ retries }) => retries),
+    ).toEqual([2])
+  })
+
   it('scores Code Breaker by its guesses', () => {
     expect(
       finishedDailies({
@@ -168,6 +248,9 @@ describe('finishedDailies', () => {
         play: 'today',
         ms: 60000,
         moves: 3,
+        hints: null,
+        mistakes: null,
+        retries: 0,
         finishedAt: 61000,
       },
     ])

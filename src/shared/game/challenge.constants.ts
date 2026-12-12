@@ -6,6 +6,7 @@ export const APP_LINK_PREFIX = 'com.joclegg.puzzles://open/'
 export const CHALLENGE_KEY = 'challenge.current'
 export const DAILY_PREFIX = 'daily_'
 export const DONE_STATUSES = ['solved', 'completed', 'won']
+export const LOST_STATUS = 'lost'
 export const SITE_URL = 'https://joclegg.github.io/puzzles-web/'
 
 export const CHALLENGE_PARAM = {
@@ -15,9 +16,14 @@ export const CHALLENGE_PARAM = {
   FRIEND: 'f',
 } as const
 
-export const MOVES_FIRST_ROUTES: readonly string[] = [
+export const ATTEMPT_ROUTES: readonly string[] = [
   GAME_ROUTE.CODE_BREAKER,
   GAME_ROUTE.FIVE_LETTERS,
+]
+export const MOVES_FIRST_ROUTES: readonly string[] = [
+  ...ATTEMPT_ROUTES,
+  GAME_ROUTE.SLIDE_OUT,
+  GAME_ROUTE.SOLITAIRE,
 ]
 
 export const MOBILE_AGENT = /Android|iPhone|iPad|iPod/

@@ -1,7 +1,11 @@
 import { Users } from 'lucide-react'
 
 import { CHALLENGE_KEY } from '@/shared/game/challenge.constants'
-import { comparisonText, scoreText } from '@/shared/game/challenge.functions'
+import {
+  comparisonText,
+  scoreDetails,
+  scoreText,
+} from '@/shared/game/challenge.functions'
 import type { Challenge, FinishedDaily } from '@/shared/game/challenge.types'
 import { boardLink } from '@/shared/sync/friends.functions'
 import { readStored } from '@/shared/storage/storage.functions'
@@ -68,7 +72,14 @@ export function FriendsResult({ finished }: { finished: FinishedDaily }) {
                   <span className="w-5 text-muted-foreground tabular-nums">
                     {rank + 1}
                   </span>
-                  <span className="flex-1 truncate">{time.name}</span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate">{time.name}</span>
+                    {scoreDetails({ route: finished.route, score: time }) && (
+                      <span className="truncate text-xs font-normal text-muted-foreground">
+                        {scoreDetails({ route: finished.route, score: time })}
+                      </span>
+                    )}
+                  </span>
                   <span className="tabular-nums">
                     {scoreText({ route: finished.route, score: time })}
                   </span>

@@ -3,6 +3,8 @@ import {
   CHALLENGE_PARAM,
   DAILY_PREFIX,
   DONE_STATUSES,
+  LOST_STATUS,
+  ATTEMPT_ROUTES,
   MOVES_FIRST_ROUTES,
   SITE_URL,
 } from '@/shared/game/challenge.constants'
@@ -78,15 +80,8 @@ export function compareScores({
   mine: Score
   theirs: Score
 }): number {
-  if (
-    MOVES_FIRST_ROUTES.includes(route) &&
-    mine.moves !== null &&
-    theirs.moves !== null &&
-    mine.moves !== theirs.moves
-  ) {
-    return mine.moves - theirs.moves
-  }
-  return mine.ms - theirs.ms
+  const gap = scoreGap({ route, mine, theirs })
+  return gap === null ? mine.ms - theirs.ms : gap.by
 }
 
 export function comparisonText({
@@ -102,15 +97,12 @@ export function comparisonText({
   if (order === 0) {
     return "It's a tie!"
   }
-  const byMoves =
-    MOVES_FIRST_ROUTES.includes(route) &&
-    mine.moves !== null &&
-    theirs.moves !== null &&
-    mine.moves !== theirs.moves
-  const gap = byMoves
-    ? movesText(Math.abs((mine.moves ?? 0) - (theirs.moves ?? 0)))
-    : formatDuration(Math.abs(mine.ms - theirs.ms))
-  return order < 0 ? `You won by ${gap}` : `${gap} behind`
+  const gap = scoreGap({ route, mine, theirs })
+  const text =
+    gap === null
+      ? formatDuration(Math.abs(mine.ms - theirs.ms))
+      : countText({ count: Math.abs(gap.by), ...gap.noun })
+  return order < 0 ? `You won by ${text}` : `${text} behind`
 }
 
 export function dailyPlay(
@@ -153,6 +145,13 @@ export function finishedDailies({
   route: string
   saves: readonly Record<string, unknown>[]
 }): FinishedDaily[] {
+  const losses = saves.flatMap((save) => {
+    const id = text(save.puzzleId) ?? text(save.dealId) ?? text(save.wordId)
+    const at = numberOr(save.finishedAt)
+    return save.status === LOST_STATUS && id !== null && at !== null
+      ? [{ id: id.toLowerCase(), at }]
+      : []
+  })
   return saves.flatMap((save) => {
     const puzzleId =
       text(save.puzzleId) ?? text(save.dealId) ?? text(save.wordId)
@@ -185,6 +184,11 @@ export function finishedDailies({
         play: daily.play,
         ms,
         moves: numberOr(save.moveCount) ?? guesses,
+        hints: numberOr(save.hints),
+        mistakes: numberOr(save.mistakes),
+        retries: losses.filter(
+          (loss) => loss.id === puzzleId.toLowerCase() && loss.at < finishedAt,
+        ).length,
         finishedAt,
       },
     ]
@@ -226,6 +230,34 @@ export function routeGame(route: string): string {
   return route.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
 }
 
+export function scoreDetails({
+  route,
+  score,
+}: {
+  route: string
+  score: {
+    moves: number | null
+    hints: number | null
+    mistakes: number | null
+    retries?: number | null
+  }
+}): string {
+  return [
+    MOVES_FIRST_ROUTES.includes(route) || score.moves === null
+      ? null
+      : countText({ count: score.moves, one: 'move' }),
+    score.hints ? countText({ count: score.hints, one: 'hint' }) : null,
+    score.mistakes
+      ? countText({ count: score.mistakes, one: 'mistake' })
+      : null,
+    score.retries
+      ? countText({ count: score.retries, one: 'retry', many: 'retries' })
+      : null,
+  ]
+    .filter((part) => part !== null)
+    .join(' · ')
+}
+
 export function scoreText({
   route,
   score,
@@ -234,7 +266,7 @@ export function scoreText({
   score: Score
 }): string {
   return MOVES_FIRST_ROUTES.includes(route) && score.moves !== null
-    ? `${movesText(score.moves)} · ${formatDuration(score.ms)}`
+    ? `${countText({ count: score.moves, ...movesNoun(route) })} · ${formatDuration(score.ms)}`
     : formatDuration(score.ms)
 }
 
@@ -258,6 +290,18 @@ function codeBreakerGuesses({
     .length
 }
 
+function countText({
+  count,
+  one,
+  many = `${one}s`,
+}: {
+  count: number
+  one: string
+  many?: string
+}): string {
+  return `${count} ${count === 1 ? one : many}`
+}
+
 function latestFinished(
   dailies: readonly FinishedDaily[],
 ): FinishedDaily | null {
@@ -268,8 +312,8 @@ function latestFinished(
   )
 }
 
-function movesText(moves: number): string {
-  return `${moves} ${moves === 1 ? 'attempt' : 'attempts'}`
+function movesNoun(route: string): { one: string } {
+  return { one: ATTEMPT_ROUTES.includes(route) ? 'attempt' : 'move' }
 }
 
 function numberOr(value: unknown): number | null {
@@ -282,6 +326,41 @@ function positiveNumber(value: string | null): number | null {
   }
   const parsed = Number(value)
   return parsed > 0 ? parsed : null
+}
+
+function scoreGap({
+  route,
+  mine,
+  theirs,
+}: {
+  route: string
+  mine: Score
+  theirs: Score
+}): { by: number; noun: { one: string; many?: string } } | null {
+  const keys = [
+    {
+      mine: mine.retries,
+      theirs: theirs.retries,
+      noun: { one: 'retry', many: 'retries' },
+    },
+    {
+      mine: MOVES_FIRST_ROUTES.includes(route) ? mine.moves : null,
+      theirs: theirs.moves,
+      noun: movesNoun(route),
+    },
+    { mine: mine.hints, theirs: theirs.hints, noun: { one: 'hint' } },
+    {
+      mine: mine.mistakes,
+      theirs: theirs.mistakes,
+      noun: { one: 'mistake' },
+    },
+  ]
+  for (const key of keys) {
+    if (key.mine != null && key.theirs != null && key.mine !== key.theirs) {
+      return { by: key.mine - key.theirs, noun: key.noun }
+    }
+  }
+  return null
 }
 
 function text(value: unknown): string | null {

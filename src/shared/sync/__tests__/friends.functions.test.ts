@@ -29,8 +29,26 @@ describe('gameRoute', () => {
 describe('rankTimes', () => {
   it('ranks by time', () => {
     const times = [
-      { userId: 'a', name: 'A', ms: 300, moves: null, isMe: false },
-      { userId: 'b', name: 'B', ms: 100, moves: null, isMe: true },
+      {
+        userId: 'a',
+        name: 'A',
+        ms: 300,
+        moves: null,
+        hints: null,
+        mistakes: null,
+        retries: null,
+        isMe: false,
+      },
+      {
+        userId: 'b',
+        name: 'B',
+        ms: 100,
+        moves: null,
+        hints: null,
+        mistakes: null,
+        retries: null,
+        isMe: true,
+      },
     ]
     expect(rankTimes({ route: 'sudoku', times }).map((t) => t.userId)).toEqual([
       'b',
@@ -71,6 +89,9 @@ describe('resultRows', () => {
         puzzle_id: 'daily_2026-12-12_8',
         time_ms: 9000,
         moves: null,
+        hints: null,
+        mistakes: null,
+        retries: 0,
       },
     ])
   })
@@ -78,7 +99,16 @@ describe('resultRows', () => {
 
 describe('leaderboardTabs', () => {
   function time({ userId, ms }: { userId: string; ms: number }) {
-    return { userId, name: userId, ms, moves: null, isMe: userId === 'me' }
+    return {
+      userId,
+      name: userId,
+      ms,
+      moves: null,
+      hints: null,
+      mistakes: null,
+      retries: null,
+      isMe: userId === 'me',
+    }
   }
 
   it('orders board sizes by number', () => {

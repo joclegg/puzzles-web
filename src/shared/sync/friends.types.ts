@@ -8,6 +8,9 @@ export interface FriendTime {
   name: string
   ms: number
   moves: number | null
+  hints: number | null
+  mistakes: number | null
+  retries: number | null
   isMe: boolean
 }
 
@@ -32,4 +35,7 @@ export interface ResultRow {
   puzzle_id: string
   time_ms: number
   moves: number | null
+  hints: number | null
+  mistakes: number | null
+  retries: number
 }
