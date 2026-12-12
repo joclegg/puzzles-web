@@ -41,6 +41,10 @@ export class TwoTonePage {
     })
   }
 
+  get friendsTimes() {
+    return this.page.getByRole('button', { name: "Friends' times" })
+  }
+
   get openInApp() {
     return this.page.getByRole('link', { name: 'Open in app' })
   }

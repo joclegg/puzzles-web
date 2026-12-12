@@ -111,3 +111,15 @@ test(
     )
   },
 )
+
+test("opens friends' times for the game from its home", async ({
+  twoTonePage,
+  friendsPage,
+}) => {
+  await twoTonePage.open()
+
+  await twoTonePage.friendsTimes.click()
+
+  await expect(friendsPage.heading).toBeVisible()
+  await expect(friendsPage.page).toHaveURL(/#\/friends\?g=two-tone&d=/)
+})

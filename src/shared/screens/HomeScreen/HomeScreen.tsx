@@ -1,9 +1,11 @@
-import { BarChart3, History, Settings } from 'lucide-react'
+import { BarChart3, History, Settings, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import type { DailyResult, Medal } from '@/shared/game/dailyMedal.types'
 import type { GameDefinition } from '@/shared/game/game.types'
+import { todayIso } from '@/shared/lib/date.functions'
 import { SCREEN } from '@/shared/lib/route.constants'
+import { boardLink } from '@/shared/sync/friends.functions'
 import { navigate } from '@/shared/lib/route.hooks'
 import { Button } from '@/shared/ui/Button/Button'
 import { BUTTON_SIZE } from '@/shared/ui/Button/Button.constants'
@@ -44,6 +46,18 @@ export function HomeScreen({
           total={dailyTotal}
           firstMedal={firstMedal}
         />
+        <Button
+          size={BUTTON_SIZE.ICON}
+          aria-label="Friends' times"
+          onClick={() => {
+            window.location.hash = boardLink({
+              route: definition.id,
+              date: todayIso(),
+            })
+          }}
+        >
+          <Users className="size-5" />
+        </Button>
         <Button
           size={BUTTON_SIZE.ICON}
           aria-label={statsLabel}

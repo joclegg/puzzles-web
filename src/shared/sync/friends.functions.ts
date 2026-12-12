@@ -35,13 +35,15 @@ export function boardLink({
 }: {
   route: string
   date: string
-  play: string
+  play?: string
 }): string {
   const params = new URLSearchParams({
     [BOARD_PARAM.GAME]: route,
     [BOARD_PARAM.DATE]: date,
-    [BOARD_PARAM.PLAY]: play,
   })
+  if (play !== undefined) {
+    params.set(BOARD_PARAM.PLAY, play)
+  }
   return `${routeHash([LAUNCHER_ROUTE.FRIENDS])}?${params.toString()}`
 }
 
