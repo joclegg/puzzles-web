@@ -33,7 +33,16 @@ export function PrivacyView() {
             <li>your email address</li>
             <li>your account user ID</li>
             <li>your saved games and game settings</li>
+            <li>
+              if you use Friends: the name you choose, your invite code, who
+              your friends are and your daily puzzle times
+            </li>
           </ul>
+          <p>
+            Only the friends you add can see your name and daily times, and they
+            see a time only once they have solved the same puzzle. Share links
+            contain the puzzle and your time, but not your name.
+          </p>
           <p>
             This is used only to sync your games and settings. It is encrypted
             in transit over HTTPS. It is not sold or shared with anyone, except

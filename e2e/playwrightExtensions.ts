@@ -9,6 +9,7 @@ import { CodeBreakerPage } from '@e2e/codeBreakerPage'
 import { CrosswordPage } from '@e2e/crosswordPage'
 import { FiveLettersPage } from '@e2e/fiveLettersPage'
 import { KakuroPage } from '@e2e/kakuroPage'
+import { FriendsPage } from '@e2e/friendsPage'
 import { LauncherPage } from '@e2e/launcherPage'
 import { MinesPage } from '@e2e/minesPage'
 import { LegalPage } from '@e2e/legalPage'
@@ -26,6 +27,7 @@ export const test = base.extend<{
   assistsPage: AssistsPage
   settingsPage: SettingsPage
   launcherPage: LauncherPage
+  friendsPage: FriendsPage
   legalPage: LegalPage
   fiveLettersPage: FiveLettersPage
   twoTonePage: TwoTonePage
@@ -78,6 +80,9 @@ export const test = base.extend<{
   },
   legalPage: async ({ page }, use) => {
     await use(new LegalPage(page))
+  },
+  friendsPage: async ({ page }, use) => {
+    await use(new FriendsPage(page))
   },
   launcherPage: async ({ page }, use) => {
     const launcherPage = new LauncherPage(page)

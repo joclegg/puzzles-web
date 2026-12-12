@@ -67,7 +67,8 @@ export function DeleteAccount({
       >
         <p>
           Your synced scores, history and settings on the server are deleted for
-          good. This can't be undone.
+          good, and you are removed from your friends' lists and times. This
+          can't be undone.
         </p>
         <p>
           Games and settings saved in this browser stay here, and you are signed

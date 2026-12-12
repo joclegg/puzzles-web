@@ -29,6 +29,7 @@ export const LAUNCHER_ROUTE = {
   SETTINGS: 'settings',
   PRIVACY: 'privacy',
   DELETE_ACCOUNT: 'delete-account',
+  FRIENDS: 'friends',
 } as const
 
 export const CONTACT_URL = 'https://github.com/joclegg/puzzles-web/issues'

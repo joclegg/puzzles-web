@@ -1,11 +1,14 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { Suspense } from 'react'
 
 import { gameById } from '@/shared/game/game.functions'
+import { useLinkCapture } from '@/shared/game/challenge.hooks'
 import { LAUNCHER_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { useRoute } from '@/shared/lib/route.hooks'
 import type { SignInProvider } from '@/shared/sync/sync.types'
 import { useSync } from '@/shared/sync/sync.hooks'
 import { AllHistoryView } from '@/app/AllHistoryView/AllHistoryView'
+import { FriendsView } from '@/app/FriendsView/FriendsView'
 import { DeleteAccountView } from '@/app/DeleteAccountView/DeleteAccountView'
 import { GeneralSettingsView } from '@/app/GeneralSettingsView/GeneralSettingsView'
 import { LauncherView } from '@/app/LauncherView/LauncherView'
@@ -13,6 +16,7 @@ import { PrivacyView } from '@/app/PrivacyView/PrivacyView'
 
 export function AppView() {
   const {
+    client,
     user,
     signIn,
     sendEmailLink,
@@ -21,12 +25,15 @@ export function AppView() {
     deleteAccount,
   } = useSync()
   const [game, screen = SCREEN.HOME, id = ''] = useRoute()
+  useLinkCapture()
 
   return routeView({
     game,
     screen,
     id,
     email: user?.email ?? null,
+    userId: user?.id ?? null,
+    client,
     onSignIn: signIn,
     onSendEmailLink: sendEmailLink,
     onVerifyEmailCode: verifyEmailCode,
@@ -40,6 +47,8 @@ function routeView({
   screen,
   id,
   email,
+  userId,
+  client,
   onSignIn,
   onSendEmailLink,
   onVerifyEmailCode,
@@ -50,6 +59,8 @@ function routeView({
   screen: string
   id: string
   email: string | null
+  userId: string | null
+  client: SupabaseClient | null
   onSignIn: (provider: SignInProvider) => void
   onSendEmailLink: (email: string) => Promise<boolean>
   onVerifyEmailCode: (entry: {
@@ -74,6 +85,20 @@ function routeView({
   }
   if (game === LAUNCHER_ROUTE.SETTINGS) {
     return <GeneralSettingsView account={account} />
+  }
+  if (game === LAUNCHER_ROUTE.FRIENDS) {
+    return (
+      <FriendsView
+        client={client}
+        invited={screen !== SCREEN.HOME}
+        userId={userId}
+        email={email}
+        onSignIn={onSignIn}
+        onSendEmailLink={onSendEmailLink}
+        onVerifyEmailCode={onVerifyEmailCode}
+        onSignOut={onSignOut}
+      />
+    )
   }
   if (game === LAUNCHER_ROUTE.HISTORY) {
     return <AllHistoryView />

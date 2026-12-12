@@ -10,6 +10,17 @@ test('solves the daily 4 x 4 puzzle', async ({ twoTonePage }) => {
   await expect(twoTonePage.dialog).toContainText('Solved!')
 })
 
+test('compares the time with the one in a shared link', async ({
+  twoTonePage,
+}) => {
+  await twoTonePage.openChallenge({ size: 4, query: 'd=2026-10-25&t=600000' })
+
+  await twoTonePage.fillTiles(DAILY_4)
+
+  await expect(twoTonePage.dialog).toContainText('Time to beat: 10:00')
+  await expect(twoTonePage.dialog).toContainText('You won by')
+})
+
 test('shares the dailies after solving a daily', async ({ twoTonePage }) => {
   await twoTonePage.openDaily(4)
   await twoTonePage.fillTiles(DAILY_4)

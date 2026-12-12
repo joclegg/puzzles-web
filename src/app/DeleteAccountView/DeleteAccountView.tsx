@@ -29,7 +29,8 @@ export function DeleteAccountView({
       <article className="grid gap-4 pb-8 text-sm leading-relaxed">
         <p>
           You can delete your Puzzles account at any time. Deleting it removes
-          your account and the saved games and settings synced to it. Deletion
+          your account, the saved games and settings synced to it, your name,
+          friends and daily times, and your invite links stop working. Deletion
           is immediate and permanent.
         </p>
         <p>
