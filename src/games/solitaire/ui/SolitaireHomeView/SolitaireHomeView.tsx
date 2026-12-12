@@ -1,3 +1,6 @@
+import { dailyShare } from '@/shared/game/challenge.functions'
+import { readStored } from '@/shared/storage/storage.functions'
+import { MY_CODE_KEY } from '@/shared/sync/friends.constants'
 import { BankLoader } from '@/shared/bank/BankLoader/BankLoader'
 import { BANK_LOAD } from '@/shared/bank/BankLoader/BankLoader.constants'
 import { useBankLoader } from '@/shared/bank/BankLoader/BankLoader.hooks'
@@ -38,6 +41,7 @@ export function SolitaireHomeView({ play }: { play?: string }) {
   const bank = useBankLoader()
   const dealing = bank.status === BANK_LOAD.LOADING
   const today = todayIso()
+  const myCode = readStored<string | null>({ key: MY_CODE_KEY, fallback: null })
   const inProgress = games
     .filter((game) => game.status === DEAL_STATUS.IN_PROGRESS)
     .sort((a, b) => b.startedAt - a.startedAt)
@@ -83,6 +87,11 @@ export function SolitaireHomeView({ play }: { play?: string }) {
           done={daily?.status === DEAL_STATUS.WON}
           disabled={dealing}
           onClick={() => deal(() => openDaily(today))}
+          share={dailyShare({
+            route: GAME_ROUTE.SOLITAIRE,
+            puzzleId: `daily_${today}`,
+            friendCode: myCode,
+          })}
         />
       </MenuSection>
       <MenuSection title="New game">

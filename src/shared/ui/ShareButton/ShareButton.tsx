@@ -5,7 +5,15 @@ import { useState } from 'react'
 import { Button } from '@/shared/ui/Button/Button'
 import { BUTTON_VARIANT } from '@/shared/ui/Button/Button.constants'
 
-export function ShareButton({ label, text }: { label: string; text: string }) {
+export function ShareButton({
+  label,
+  text,
+  iconOnly = false,
+}: {
+  label: string
+  text: string
+  iconOnly?: boolean
+}) {
   const gameText = useGameText()
   const share = gameText(text)
   const [copied, setCopied] = useState(false)
@@ -21,12 +29,12 @@ export function ShareButton({ label, text }: { label: string; text: string }) {
 
   return (
     <Button
-      variant={BUTTON_VARIANT.OUTLINE}
+      variant={iconOnly ? BUTTON_VARIANT.GHOST : BUTTON_VARIANT.OUTLINE}
       aria-label={label}
       onClick={() => void onShare()}
     >
       <Share2 className="size-4" />
-      {copied ? 'Copied' : 'Share'}
+      {(!iconOnly || copied) && (copied ? 'Copied' : 'Share')}
     </Button>
   )
 }

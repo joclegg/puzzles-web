@@ -122,6 +122,23 @@ export function dailyPlay(
   return null
 }
 
+export function dailyShare({
+  route,
+  puzzleId,
+  friendCode,
+}: {
+  route: string
+  puzzleId: string
+  friendCode: string | null
+}): string | undefined {
+  const daily = dailyPlay(puzzleId)
+  if (daily === null) return undefined
+  return withLink({
+    text: 'Can you beat me at this puzzle?',
+    link: challengeLink({ route, ...daily, friendCode }),
+  })
+}
+
 export function finishedDailies({
   game,
   route,

@@ -3,14 +3,12 @@ import { Users } from 'lucide-react'
 import { CHALLENGE_KEY } from '@/shared/game/challenge.constants'
 import { comparisonText, scoreText } from '@/shared/game/challenge.functions'
 import type { Challenge, FinishedDaily } from '@/shared/game/challenge.types'
-import { LAUNCHER_ROUTE } from '@/shared/lib/route.constants'
-import { routeHash } from '@/shared/lib/route.functions'
+import { boardLink } from '@/shared/sync/friends.functions'
 import { readStored } from '@/shared/storage/storage.functions'
 import { useFriendTimes } from '@/shared/sync/friends.hooks'
-import { FRIENDS_SHOWN } from '@/shared/game/FriendsResult/FriendsResult.constants'
 
 export function FriendsResult({ finished }: { finished: FinishedDaily }) {
-  const times = useFriendTimes({
+  const friendTimes = useFriendTimes({
     game: finished.game,
     route: finished.route,
     puzzleId: finished.puzzleId,
@@ -26,12 +24,9 @@ export function FriendsResult({ finished }: { finished: FinishedDaily }) {
     challenge.play === finished.play &&
     challenge.date === finished.date
   const mine = { ms: finished.ms, moves: finished.moves }
-  const myIndex = times?.findIndex((time) => time.isMe) ?? -1
-  const shown =
-    times === null
-      ? []
-      : times.filter((_, index) => index < FRIENDS_SHOWN || index === myIndex)
-  const hasFriends = times !== null && times.length > 1
+  const times = friendTimes?.times ?? []
+  const waiting = friendTimes?.waiting ?? []
+  const hasFriends = times.length > 1 || waiting.length > 0
 
   return (
     <section aria-label="Friends" className="mt-4 px-5">
@@ -62,8 +57,7 @@ export function FriendsResult({ finished }: { finished: FinishedDaily }) {
             Friends
           </h3>
           <ol className="mt-2 grid gap-1" data-testid="friends_times">
-            {shown.map((time) => {
-              const rank = times.indexOf(time)
+            {times.map((time, rank) => {
               const leader = times[0]
               return (
                 <li
@@ -93,11 +87,23 @@ export function FriendsResult({ finished }: { finished: FinishedDaily }) {
               )
             })}
           </ol>
+          {waiting.length > 0 && (
+            <p
+              data-testid="friends_waiting"
+              className="mt-1 px-2 text-xs text-muted-foreground"
+            >
+              Not played yet: {waiting.join(', ')}
+            </p>
+          )}
           <a
-            href={routeHash([LAUNCHER_ROUTE.FRIENDS])}
+            href={boardLink({
+              route: finished.route,
+              date: finished.date,
+              play: finished.play,
+            })}
             className="mt-1 block text-right text-xs font-medium text-game"
           >
-            Friends ›
+            See all ›
           </a>
         </>
       )}

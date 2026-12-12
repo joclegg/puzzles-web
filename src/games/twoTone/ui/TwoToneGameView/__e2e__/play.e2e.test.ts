@@ -92,3 +92,9 @@ test('shows the starting tiles only when asked', async ({ twoTonePage }) => {
 
   await expect(toggle).toHaveAccessibleName('Hide the starting tiles')
 })
+
+test('shares a daily before playing it', async ({ twoTonePage }) => {
+  await twoTonePage.share("Share today's 4 x 4 puzzle")
+
+  await twoTonePage.expectShareCopied("Share today's 4 x 4 puzzle")
+})

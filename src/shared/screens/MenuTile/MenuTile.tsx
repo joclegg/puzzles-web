@@ -2,6 +2,7 @@ import { Check, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/utils.functions'
+import { ShareButton } from '@/shared/ui/ShareButton/ShareButton'
 
 export function MenuTile({
   label,
@@ -13,6 +14,7 @@ export function MenuTile({
   disabled = false,
   ariaLabel,
   onClick,
+  share,
 }: {
   label: string
   detail?: string
@@ -23,8 +25,9 @@ export function MenuTile({
   disabled?: boolean
   ariaLabel?: string
   onClick: () => void
+  share?: string
 }) {
-  return (
+  const tile = (
     <button
       type="button"
       aria-label={ariaLabel}
@@ -63,5 +66,13 @@ export function MenuTile({
         />
       )}
     </button>
+  )
+  return share === undefined ? (
+    tile
+  ) : (
+    <div className="flex items-center gap-1 [&>button:first-child]:flex-1">
+      {tile}
+      <ShareButton label="Share today's puzzle" text={share} iconOnly />
+    </div>
   )
 }

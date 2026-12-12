@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  dailyShare,
   challengeFromHash,
   challengeLink,
   comparisonText,
@@ -177,5 +178,19 @@ describe('withLink', () => {
     expect(
       withLink({ text: 'Sudoku\njoclegg.github.io/puzzles-web', link: 'L' }),
     ).toBe('Sudoku\nL')
+  })
+})
+
+describe('dailyShare', () => {
+  it('shares a daily before it is played, with no time', () => {
+    expect(
+      dailyShare({
+        route: 'kakuro',
+        puzzleId: 'daily_2026-12-12_8',
+        friendCode: 'JO7K2Q',
+      }),
+    ).toBe(
+      'Can you beat me at this puzzle?\nhttps://joclegg.github.io/puzzles-web/#/kakuro/play/8?d=2026-12-12&f=JO7K2Q',
+    )
   })
 })

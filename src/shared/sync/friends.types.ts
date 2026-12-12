@@ -11,6 +11,17 @@ export interface FriendTime {
   isMe: boolean
 }
 
+export interface LeaderboardRow {
+  puzzleId: string
+  time: FriendTime
+}
+
+export interface LeaderboardTab {
+  play: string
+  label: string
+  times: FriendTime[]
+}
+
 export interface Profile {
   name: string
   friendCode: string
