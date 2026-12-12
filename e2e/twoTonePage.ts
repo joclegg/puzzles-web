@@ -41,8 +41,18 @@ export class TwoTonePage {
     })
   }
 
+  get friendsTimes() {
+    return this.page.getByRole('button', { name: "Friends' times" })
+  }
+
   get openInApp() {
     return this.page.getByRole('link', { name: 'Open in app' })
+  }
+
+  async openCalendarDay(date: string) {
+    await this.page
+      .getByRole('button', { name: new RegExp(`^${date},`) })
+      .click()
   }
 
   async open() {

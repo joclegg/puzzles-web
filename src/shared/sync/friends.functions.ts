@@ -35,13 +35,15 @@ export function boardLink({
 }: {
   route: string
   date: string
-  play: string
+  play?: string
 }): string {
   const params = new URLSearchParams({
     [BOARD_PARAM.GAME]: route,
     [BOARD_PARAM.DATE]: date,
-    [BOARD_PARAM.PLAY]: play,
   })
+  if (play !== undefined) {
+    params.set(BOARD_PARAM.PLAY, play)
+  }
   return `${routeHash([LAUNCHER_ROUTE.FRIENDS])}?${params.toString()}`
 }
 
@@ -79,7 +81,9 @@ export function leaderboardTabs({
     }))
     .sort(
       (a, b) =>
-        playGroup(a.play).localeCompare(playGroup(b.play)) ||
+        playGroup(a.play).localeCompare(playGroup(b.play), undefined, {
+          numeric: true,
+        }) ||
         playRank(a.play) - playRank(b.play) ||
         a.play.localeCompare(b.play, undefined, { numeric: true }),
     )
