@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Puzzles</title>
+    <script>
+      ;(function () {
+        var path = location.pathname
+        var at = path.indexOf('/open/')
+        var base = at < 0 ? '/' : path.slice(0, at + 1)
+        var hash = at < 0 ? '' : '#/' + path.slice(at + 6) + location.search
+        location.replace(base + hash)
+      })()
+    </script>
+  </head>
+  <body></body>
+</html>

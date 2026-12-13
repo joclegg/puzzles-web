@@ -7,7 +7,7 @@ export const CHALLENGE_KEY = 'challenge.current'
 export const DAILY2_PLAY = 'daily_2'
 export const DONE_STATUSES = ['solved', 'completed', 'won']
 export const LOST_STATUS = 'lost'
-export const SITE_URL = 'https://joclegg.github.io/puzzles-web/'
+export const LINK_URL = 'https://puzzles.joclegg.dev/open/'
 
 export const CHALLENGE_PARAM = {
   DATE: 'd',

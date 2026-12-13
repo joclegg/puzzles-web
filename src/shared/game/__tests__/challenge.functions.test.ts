@@ -25,7 +25,7 @@ describe('challengeLink', () => {
         friendCode: 'JO7K2Q',
       }),
     ).toBe(
-      'https://joclegg.github.io/puzzles-web/#/code-breaker/play/easy?d=2026-12-12&t=167000&m=5&f=JO7K2Q',
+      'https://puzzles.joclegg.dev/open/code-breaker/play/easy?d=2026-12-12&t=167000&m=5&f=JO7K2Q',
     )
   })
 
@@ -37,7 +37,7 @@ describe('challengeLink', () => {
         date: '2026-12-12',
       }),
     ).toBe(
-      'https://joclegg.github.io/puzzles-web/#/sudoku/play/classic_easy?d=2026-12-12',
+      'https://puzzles.joclegg.dev/open/sudoku/play/classic_easy?d=2026-12-12',
     )
   })
 })
@@ -113,6 +113,23 @@ describe('dailyPlay', () => {
 })
 
 describe('compareScores', () => {
+  it('counts missing retries, hints and mistakes as none', () => {
+    expect(
+      compareScores({
+        route: 'sudoku',
+        mine: { ms: 87000, moves: null },
+        theirs: { ms: 71000, moves: null, hints: 1, mistakes: 0, retries: 0 },
+      }),
+    ).toBeLessThan(0)
+    expect(
+      compareScores({
+        route: 'sudoku',
+        mine: { ms: 87000, moves: null },
+        theirs: { ms: 90000, moves: null, hints: 0, mistakes: 0, retries: 0 },
+      }),
+    ).toBeLessThan(0)
+  })
+
   it('ranks fewer retries first, whatever the time', () => {
     expect(
       compareScores({
@@ -311,7 +328,7 @@ describe('dailyShare', () => {
         friendCode: 'JO7K2Q',
       }),
     ).toBe(
-      'Can you beat me at this puzzle?\nhttps://joclegg.github.io/puzzles-web/#/kakuro/play/8?d=2026-12-12&f=JO7K2Q',
+      'Can you beat me at this puzzle?\nhttps://puzzles.joclegg.dev/open/kakuro/play/8?d=2026-12-12&f=JO7K2Q',
     )
   })
 })

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.joclegg.puzzles",
+      "sha256_cert_fingerprints": [
+        "B2:8A:69:DA:AD:4D:B7:8A:CF:D3:8C:A8:74:B2:7C:87:99:1C:1F:39:A2:6E:1F:3E:12:AA:BC:80:30:5A:90:4D"
+      ]
+    }
+  }
+]
