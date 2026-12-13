@@ -1,7 +1,7 @@
 import {
   APP_LINK_PREFIX,
   CHALLENGE_PARAM,
-  DAILY_PREFIX,
+  DAILY2_PLAY,
   DONE_STATUSES,
   LOST_STATUS,
   ATTEMPT_ROUTES,
@@ -112,6 +112,10 @@ export function dailyPlay(
   if (sudoku) {
     return { date: sudoku[2], play: sudoku[1] }
   }
+  const daily2 = /^daily2_(\d{4}-\d{2}-\d{2})$/.exec(puzzleId)
+  if (daily2) {
+    return { date: daily2[1], play: DAILY2_PLAY }
+  }
   const other = /^daily_(\d{4}-\d{2}-\d{2})(?:_([a-z0-9]+))?$/i.exec(puzzleId)
   if (other) {
     return { date: other[1], play: other[2]?.toLowerCase() ?? TODAY_PLAY }
@@ -158,7 +162,6 @@ export function finishedDailies({
     const finishedAt = numberOr(save.finishedAt)
     if (
       puzzleId === null ||
-      !puzzleId.startsWith(DAILY_PREFIX) ||
       finishedAt === null ||
       !DONE_STATUSES.includes(String(save.status))
     ) {

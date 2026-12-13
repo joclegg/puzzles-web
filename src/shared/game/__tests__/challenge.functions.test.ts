@@ -191,6 +191,24 @@ describe('finishedDailies', () => {
     ).toEqual([2])
   })
 
+  it('counts Five Letters Daily puzzle 2 as the Daily 2 play', () => {
+    expect(
+      finishedDailies({
+        game: 'fiveLetters',
+        route: 'five-letters',
+        saves: [
+          {
+            wordId: 'daily2_2026-12-12',
+            status: 'won',
+            guesses: ['crane', 'slate'],
+            startedAt: 1000,
+            finishedAt: 31000,
+          },
+        ],
+      }).map(({ date, moves, play }) => ({ date, moves, play })),
+    ).toEqual([{ date: '2026-12-12', moves: 2, play: 'daily_2' }])
+  })
+
   it('scores Code Breaker by its guesses', () => {
     expect(
       finishedDailies({
@@ -224,7 +242,7 @@ describe('finishedDailies', () => {
             finishedAt: 61000,
           },
           {
-            wordId: 'daily2_2026-12-12',
+            wordId: 'practice_12',
             status: 'won',
             guesses: ['a'],
             startedAt: 1000,
