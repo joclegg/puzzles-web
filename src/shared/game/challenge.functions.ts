@@ -6,7 +6,7 @@ import {
   LOST_STATUS,
   ATTEMPT_ROUTES,
   MOVES_FIRST_ROUTES,
-  SITE_URL,
+  LINK_URL,
 } from '@/shared/game/challenge.constants'
 import type {
   Challenge,
@@ -17,7 +17,7 @@ import { SHARE_LINK } from '@/shared/game/share.constants'
 import { TODAY_PLAY } from '@/shared/screens/DailiesLeft/DailiesLeft.constants'
 import { formatDuration } from '@/shared/lib/format.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
-import { hashParams, parseHash, routeHash } from '@/shared/lib/route.functions'
+import { hashParams, parseHash } from '@/shared/lib/route.functions'
 
 export function appLink(hash: string): string {
   return `${APP_LINK_PREFIX}${hash.replace(/^#\/?/, '')}`
@@ -68,7 +68,7 @@ export function challengeLink({
   if (friendCode) {
     params.set(CHALLENGE_PARAM.FRIEND, friendCode)
   }
-  return `${SITE_URL}${routeHash([route, SCREEN.PLAY, play])}?${params}`
+  return `${LINK_URL}${[route, SCREEN.PLAY, play].join('/')}?${params}`
 }
 
 export function compareScores({

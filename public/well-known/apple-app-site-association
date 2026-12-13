@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["6TATRT9BZQ.com.joclegg.puzzles"],
+        "components": [{ "/": "/open/*" }]
+      }
+    ]
+  }
+}
