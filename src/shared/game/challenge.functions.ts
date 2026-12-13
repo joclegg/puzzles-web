@@ -339,8 +339,8 @@ function scoreGap({
 }): { by: number; noun: { one: string; many?: string } } | null {
   const keys = [
     {
-      mine: mine.retries,
-      theirs: theirs.retries,
+      mine: mine.retries ?? 0,
+      theirs: theirs.retries ?? 0,
       noun: { one: 'retry', many: 'retries' },
     },
     {
@@ -348,10 +348,10 @@ function scoreGap({
       theirs: theirs.moves,
       noun: movesNoun(route),
     },
-    { mine: mine.hints, theirs: theirs.hints, noun: { one: 'hint' } },
+    { mine: mine.hints ?? 0, theirs: theirs.hints ?? 0, noun: { one: 'hint' } },
     {
-      mine: mine.mistakes,
-      theirs: theirs.mistakes,
+      mine: mine.mistakes ?? 0,
+      theirs: theirs.mistakes ?? 0,
       noun: { one: 'mistake' },
     },
   ]

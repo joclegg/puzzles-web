@@ -113,6 +113,23 @@ describe('dailyPlay', () => {
 })
 
 describe('compareScores', () => {
+  it('counts missing retries, hints and mistakes as none', () => {
+    expect(
+      compareScores({
+        route: 'sudoku',
+        mine: { ms: 87000, moves: null },
+        theirs: { ms: 71000, moves: null, hints: 1, mistakes: 0, retries: 0 },
+      }),
+    ).toBeLessThan(0)
+    expect(
+      compareScores({
+        route: 'sudoku',
+        mine: { ms: 87000, moves: null },
+        theirs: { ms: 90000, moves: null, hints: 0, mistakes: 0, retries: 0 },
+      }),
+    ).toBeLessThan(0)
+  })
+
   it('ranks fewer retries first, whatever the time', () => {
     expect(
       compareScores({
