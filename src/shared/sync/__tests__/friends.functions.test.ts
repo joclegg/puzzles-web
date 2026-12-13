@@ -141,7 +141,7 @@ describe('leaderboardTabs', () => {
             time: time({ userId: 'ann', ms: 4000 }),
           },
           {
-            puzzleId: 'daily2_2026-12-12',
+            puzzleId: 'practice_12',
             time: time({ userId: 'bob', ms: 1000 }),
           },
         ],
