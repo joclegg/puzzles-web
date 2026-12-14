@@ -47,7 +47,7 @@ describe('renameGameText', () => {
 describe('oopsquaresText', () => {
   it('calls mines and flags oopsquares and safe cells noopsquares', () => {
     expect(oopsquaresText('Boom! That was a mine.')).toBe(
-      'Boom! That was an oopsquare.',
+      'Oops! That was an oopsquare.',
     )
     expect(oopsquaresText('Open every cell that is not a mine.')).toBe(
       'Open every noopsquare.',
