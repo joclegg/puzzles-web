@@ -83,6 +83,17 @@ test('flags a cell with a right click', async ({ minesPage }) => {
   await expect(minesPage.minesLeft).toContainText('9')
 })
 
+test('removes a flag with a tap outside flag mode', async ({ minesPage }) => {
+  await minesPage.openDaily('Easy')
+  await minesPage.flagCell({ row: 1, column: 6 })
+
+  await minesPage.openCell({ row: 1, column: 6 })
+
+  await minesPage.expectCell({ row: 1, column: 6, state: 'hidden' })
+  await expect(minesPage.minesLeft).toContainText('10')
+  await expect(minesPage.gameOver).toBeHidden()
+})
+
 test('zooms a Hard board in and out', async ({ minesPage }) => {
   await minesPage.openDaily('Hard')
 

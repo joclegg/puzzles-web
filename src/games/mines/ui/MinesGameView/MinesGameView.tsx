@@ -153,7 +153,7 @@ export function MinesGameView({ id }: { id: string }) {
   }
 
   function onOpen(cell: number) {
-    if (flagMode) {
+    if (flagMode || game?.flagged[cell]) {
       move((current) => flag({ game: current, cell }))
       return
     }
