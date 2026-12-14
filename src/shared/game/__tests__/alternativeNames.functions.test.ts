@@ -55,6 +55,7 @@ describe('oopsquaresText', () => {
     expect(oopsquaresText('These 3 flags are not on mines.')).toBe(
       'These 3 are not oopsquares.',
     )
+    expect(oopsquaresText('Try again')).toBe('Un-oops me')
     expect(oopsquaresText('Flag mode')).toBe('Oopsquare mode')
     expect(oopsquaresText('Show the mines')).toBe('Show the oopsquares')
   })

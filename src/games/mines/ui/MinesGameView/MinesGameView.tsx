@@ -357,7 +357,7 @@ export function MinesGameView({ id }: { id: string }) {
                 })
               }
             >
-              Try again
+              {minesText('Try again')}
             </Button>
             {!mineShown && (
               <Button

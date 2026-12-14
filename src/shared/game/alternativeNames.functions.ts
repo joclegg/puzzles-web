@@ -51,6 +51,7 @@ export function renameGameText({
 
 const OOPSQUARES_RULES: readonly (readonly [RegExp, string])[] = [
   [/\bboom\b/gi, 'oops'],
+  [/\btry again\b/gi, 'un-oops me'],
   [/every cell that is not a mine/gi, 'every noopsquare'],
   [/it is safe to open/gi, 'it is a noopsquare'],
   [/this flag is not on a mine/gi, 'this is not an oopsquare'],
