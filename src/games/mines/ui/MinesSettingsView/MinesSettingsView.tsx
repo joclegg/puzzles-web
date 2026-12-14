@@ -6,10 +6,12 @@ import {
   SETTINGS_KEY,
 } from '@/games/mines/engine/minesSaves.constants'
 import type { MinesSettings } from '@/games/mines/engine/minesSaves.types'
+import { useMinesText } from '@/shared/game/alternativeNames.hooks'
 import { SettingsScreen } from '@/shared/screens/SettingsScreen/SettingsScreen'
 import { SettingRow } from '@/shared/screens/SettingRow/SettingRow'
 
 export function MinesSettingsView() {
+  const minesText = useMinesText()
   const [settings, setSettings] = useStoredState<MinesSettings>({
     key: SETTINGS_KEY,
     fallback: DEFAULT_SETTINGS,
@@ -23,7 +25,9 @@ export function MinesSettingsView() {
     <SettingsScreen game={GAME_ROUTE.MINES}>
       <SettingRow
         label="Open around a number"
-        detail="Tap a number whose mines are all flagged to open the cells around it."
+        detail={minesText(
+          'Tap a number whose mines are all flagged to open the cells around it.',
+        )}
         checked={settings.chordOpen}
         onChange={(chordOpen) => set({ chordOpen })}
       />

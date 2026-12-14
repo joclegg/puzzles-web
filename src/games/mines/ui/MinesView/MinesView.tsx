@@ -15,6 +15,7 @@ import {
   puzzleHistoryDetail,
   sizeStats,
 } from '@/shared/game/puzzleSaves.functions'
+import { useMinesText } from '@/shared/game/alternativeNames.hooks'
 import { PuzzleDailyView } from '@/shared/screens/PuzzleDailyView/PuzzleDailyView'
 import { PuzzleHistoryView } from '@/shared/screens/PuzzleHistoryView/PuzzleHistoryView'
 import { PuzzleHomeView } from '@/shared/screens/PuzzleHomeView/PuzzleHomeView'
@@ -25,6 +26,7 @@ const DEFINITION = gameDefinition(GAME_ROUTE.MINES)
 
 export function MinesView({ screen, id }: { screen: string; id: string }) {
   const { games, openGame, startRandom, openDaily } = useMinesGames()
+  const minesText = useMinesText()
   if (screen === SCREEN.GAME) {
     return <MinesGameView key={id} id={id} />
   }
@@ -81,7 +83,9 @@ export function MinesView({ screen, id }: { screen: string; id: string }) {
       definition={DEFINITION}
       title={TITLE}
       icon={<MinesIcon />}
-      tagline="Clear the board without touching a mine, no guessing needed"
+      tagline={minesText(
+        'Clear the board without touching a mine, no guessing needed',
+      )}
       options={OPTIONS}
       dailyGridClass="grid grid-cols-3 gap-2"
       usesBank={false}

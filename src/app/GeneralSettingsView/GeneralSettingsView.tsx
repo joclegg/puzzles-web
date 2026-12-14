@@ -21,7 +21,7 @@ export function GeneralSettingsView({ account }: { account: Account }) {
           checked={alternativeNames}
           onChange={(event) => setAlternativeNames(event.currentTarget.checked)}
         />
-        Alternative names
+        Correct names
       </label>
       <p className="text-sm text-muted-foreground">Applies to every game.</p>
       {account.email !== null && (

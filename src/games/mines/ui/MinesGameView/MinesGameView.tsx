@@ -35,6 +35,7 @@ import type { MinesSettings } from '@/games/mines/engine/minesSaves.types'
 import { MinesBoard } from '@/games/mines/ui/MinesBoard/MinesBoard'
 import { useBoardPinch } from '@/games/mines/ui/MinesGameView/MinesGameView.hooks'
 import { OPTIONS } from '@/games/mines/ui/MinesView/MinesView.constants'
+import { useMinesText } from '@/shared/game/alternativeNames.hooks'
 import { GameNotFound } from '@/shared/game/GameNotFound/GameNotFound'
 import { GameStatusBar } from '@/shared/game/GameStatusBar/GameStatusBar'
 import { HowToPlay } from '@/shared/game/HowToPlay/HowToPlay'
@@ -74,6 +75,7 @@ const TUTORIAL = [
 ]
 
 export function MinesGameView({ id }: { id: string }) {
+  const minesText = useMinesText()
   const saves = useMinesGames()
   const [settings] = useStoredState<MinesSettings>({
     key: SETTINGS_KEY,
@@ -245,11 +247,17 @@ export function MinesGameView({ id }: { id: string }) {
             </Button>
           )}
           {settings.showTutorial && (
-            <HowToPlay steps={TUTORIAL}>
-              <p>Open every cell that is not a mine.</p>
+            <HowToPlay
+              steps={TUTORIAL.map((step) => ({
+                ...step,
+                text: minesText(step.text),
+              }))}
+            >
+              <p>{minesText('Open every cell that is not a mine.')}</p>
               <p>
-                A number tells you how many of the eight cells around it hide a
-                mine. Flag the cells you know are mines.
+                {minesText(
+                  'A number tells you how many of the eight cells around it hide a mine. Flag the cells you know are mines.',
+                )}
               </p>
               <p>
                 Every board can be cleared by reasoning alone, starting from the
@@ -266,7 +274,7 @@ export function MinesGameView({ id }: { id: string }) {
               ...(settings.allowReveal && !over
                 ? [
                     {
-                      label: 'Show the mines',
+                      label: minesText('Show the mines'),
                       onClick: () => setRevealing(true),
                     },
                   ]
@@ -329,7 +337,7 @@ export function MinesGameView({ id }: { id: string }) {
       </div>
       {game.hint !== null && (
         <p className="text-center" role="status">
-          {hintMessage(game)}
+          {minesText(hintMessage(game))}
         </p>
       )}
       {lost && (
@@ -338,7 +346,7 @@ export function MinesGameView({ id }: { id: string }) {
           className="flex flex-col items-center gap-3 rounded-xl p-4 ring-1 ring-border"
         >
           <p role="status" className="font-semibold">
-            Boom! That was a mine.
+            {minesText('Boom! That was a mine.')}
           </p>
           <div className="flex gap-2">
             <Button
@@ -356,7 +364,7 @@ export function MinesGameView({ id }: { id: string }) {
                 variant={BUTTON_VARIANT.OUTLINE}
                 onClick={() => setMineShown(true)}
               >
-                Show mines
+                {minesText('Show mines')}
               </Button>
             )}
             <Button onClick={() => saves.startRandom(level)}>New board</Button>

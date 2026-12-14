@@ -8,10 +8,10 @@ test('General settings remembers alternative game names across launches', async 
   await expect(launcherPage.gameLink('Code Breaker')).toBeVisible()
   await launcherPage.openSettings()
   await settingsPage.expectSetting({
-    name: 'Alternative names',
+    name: 'Correct names',
     checked: false,
   })
-  await settingsPage.toggle('Alternative names')
+  await settingsPage.toggle('Correct names')
   await settingsPage.back()
 
   await expect(launcherPage.gameLink('Colour Words')).toBeVisible()
@@ -22,8 +22,8 @@ test('General settings remembers alternative game names across launches', async 
   await launcherPage.open()
   await expect(launcherPage.gameLink('Colour Words')).toBeVisible()
   await launcherPage.openSettings()
-  await settingsPage.expectSetting({ name: 'Alternative names', checked: true })
-  await settingsPage.toggle('Alternative names')
+  await settingsPage.expectSetting({ name: 'Correct names', checked: true })
+  await settingsPage.toggle('Correct names')
   await settingsPage.back()
   await expect(launcherPage.gameLink('Code Breaker')).toBeVisible()
 })
