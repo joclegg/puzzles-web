@@ -367,8 +367,12 @@ export function MinesGameView({ id }: { id: string }) {
                 {minesText('Show mines')}
               </Button>
             )}
-            <Button onClick={() => saves.startRandom(level)}>New board</Button>
-            <Button onClick={() => navigate([GAME_ROUTE.MINES])}>Home</Button>
+            <Button onClick={() => saves.startRandom(level)}>
+              {minesText('New board')}
+            </Button>
+            <Button onClick={() => navigate([GAME_ROUTE.MINES])}>
+              {minesText('Home')}
+            </Button>
           </div>
         </section>
       )}

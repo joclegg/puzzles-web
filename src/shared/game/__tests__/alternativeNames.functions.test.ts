@@ -56,6 +56,8 @@ describe('oopsquaresText', () => {
       'These 3 are not oopsquares.',
     )
     expect(oopsquaresText('Try again')).toBe('Un-oops me')
+    expect(oopsquaresText('New board')).toBe('Fresh oopsquares')
+    expect(oopsquaresText('Home')).toBe('Noop')
     expect(oopsquaresText('Flag mode')).toBe('Oopsquare mode')
     expect(oopsquaresText('Show the mines')).toBe('Show the oopsquares')
   })
