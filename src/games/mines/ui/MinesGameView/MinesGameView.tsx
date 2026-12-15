@@ -169,7 +169,7 @@ export function MinesGameView({ id }: { id: string }) {
       move((current) => flag({ game: current, cell }))
       return
     }
-    if (flagTargets({ game, cell }).length > 0) {
+    if (settings.flagFromNumber && flagTargets({ game, cell }).length > 0) {
       setFlagFrom(cell)
       return
     }

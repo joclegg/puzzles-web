@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS: MinesSettings = {
   ...DEFAULT_ASSISTS,
   showTimer: true,
   chordOpen: true,
+  flagFromNumber: true,
 }
 
 export const TITLE = 'Mines'

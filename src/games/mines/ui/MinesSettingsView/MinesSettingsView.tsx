@@ -32,6 +32,15 @@ export function MinesSettingsView() {
         onChange={(chordOpen) => set({ chordOpen })}
       />
       <SettingRow
+        label="Tap a number to flag"
+        detail={minesText(
+          'Tap a number whose mines are not all flagged, then a cell next to it, to place a flag.',
+        )}
+        testId="setting_flag_from_number"
+        checked={settings.flagFromNumber}
+        onChange={(flagFromNumber) => set({ flagFromNumber })}
+      />
+      <SettingRow
         label="Show the timer"
         checked={settings.showTimer}
         onChange={(showTimer) => set({ showTimer })}
