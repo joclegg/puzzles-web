@@ -348,7 +348,7 @@ export function MinesGameView({ id }: { id: string }) {
           <p role="status" className="font-semibold">
             {minesText('Boom! That was a mine.')}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-center gap-2">
             <Button
               onClick={() =>
                 saves.retryAndOpen({
