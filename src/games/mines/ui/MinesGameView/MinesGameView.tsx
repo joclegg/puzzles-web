@@ -172,7 +172,7 @@ export function MinesGameView({ id }: { id: string }) {
       setFlagFrom(cell)
       return
     }
-    if (flagMode && !game.opened[cell]) {
+    if (flagMode && settings.showFlagButton && !game.opened[cell]) {
       move((current) => flag({ game: current, cell }))
       return
     }
@@ -233,15 +233,17 @@ export function MinesGameView({ id }: { id: string }) {
           >
             <Undo2 className="size-5" />
           </Button>
-          <Button
-            size={BUTTON_SIZE.ICON}
-            aria-label="Flag mode"
-            aria-pressed={flagMode}
-            className={flagMode ? 'bg-muted' : undefined}
-            onClick={() => setFlagMode(!flagMode)}
-          >
-            <Flag className="size-5" />
-          </Button>
+          {settings.showFlagButton && (
+            <Button
+              size={BUTTON_SIZE.ICON}
+              aria-label="Flag mode"
+              aria-pressed={flagMode}
+              className={flagMode ? 'bg-muted' : undefined}
+              onClick={() => setFlagMode(!flagMode)}
+            >
+              <Flag className="size-5" />
+            </Button>
+          )}
           {canZoom && (
             <Button
               size={BUTTON_SIZE.ICON}
@@ -267,7 +269,11 @@ export function MinesGameView({ id }: { id: string }) {
           )}
           {settings.showTutorial && (
             <HowToPlay
-              steps={TUTORIAL.map((step) => ({
+              steps={TUTORIAL.filter(
+                (step) =>
+                  settings.showFlagButton ||
+                  step.target !== '[aria-label="Flag mode"]',
+              ).map((step) => ({
                 ...step,
                 text: minesText(step.text),
               }))}
@@ -351,24 +357,26 @@ export function MinesGameView({ id }: { id: string }) {
           }
           onOpen={onOpen}
           onFlag={(cell) => {
-            if (!suppressCellAction()) {
+            if (settings.holdToFlag && !suppressCellAction()) {
               move((current) => flag({ game: current, cell }))
             }
           }}
         />
       </div>
-      <Button
-        variant={BUTTON_VARIANT.OUTLINE}
-        aria-pressed={flagMode}
-        className={cn(
-          'sticky bottom-4 z-10 gap-2 rounded-full bg-background px-6 shadow-md',
-          flagMode && 'bg-muted',
-        )}
-        onClick={() => setFlagMode(!flagMode)}
-      >
-        <Flag className="size-5" />
-        {minesText(flagMode ? 'Flag mode on' : 'Flag mode')}
-      </Button>
+      {settings.showFlagButton && (
+        <Button
+          variant={BUTTON_VARIANT.OUTLINE}
+          aria-pressed={flagMode}
+          className={cn(
+            'sticky bottom-4 z-10 gap-2 rounded-full bg-background px-6 shadow-md',
+            flagMode && 'bg-muted',
+          )}
+          onClick={() => setFlagMode(!flagMode)}
+        >
+          <Flag className="size-5" />
+          {minesText(flagMode ? 'Flag mode on' : 'Flag mode')}
+        </Button>
+      )}
       {game.hint !== null && (
         <p className="text-center" role="status">
           {minesText(hintMessage(game))}
