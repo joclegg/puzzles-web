@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
 import { GAMES } from '@/games/games.constants'
+import { useGameText } from '@/shared/game/alternativeNames.hooks'
 import {
   routeGame,
   scoreDetails,
@@ -25,6 +26,7 @@ export function FriendsLeaderboard({
   userId: string | null
   friends: readonly Friend[]
 }) {
+  const gameText = useGameText()
   const today = todayIso()
   const [start] = useState(() => boardFromHash(window.location.hash))
   const [route, setRoute] = useState<string>(
@@ -52,7 +54,7 @@ export function FriendsLeaderboard({
         {GAMES.map((game) => (
           <FilterChip
             key={game.id}
-            label={game.name}
+            label={gameText(game.name)}
             selected={game.id === route}
             onClick={() => {
               setRoute(game.id)

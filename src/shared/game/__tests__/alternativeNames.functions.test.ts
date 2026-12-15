@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   alternativeNames,
+  oopsquaresText,
   renameGameText,
 } from '@/shared/game/alternativeNames.functions'
 import { createRandom } from '@/shared/lib/random.functions'
@@ -22,7 +23,7 @@ describe('alternativeNames', () => {
     expect(
       [names['Five Letters'], names['Word Wheel'], names.Crossword].sort(),
     ).toEqual(['Words 1', 'Words 2', 'Words 3'])
-    expect(['Shortsightedlines', 'Oopsquares']).toContain(names.Mines)
+    expect(['Oopsquares', 'Noopsquares']).toContain(names.Mines)
     expect(names.Chess).toBe('Horse Squares')
     expect(names['Code Breaker']).toBe('Colour Words')
     expect(names['Slide Out']).toBe('Rectangles')
@@ -40,5 +41,24 @@ describe('renameGameText', () => {
     ).toBe(
       'Words 2 · 4 Dec\nWords 2 #42 3/6\nWords 2 · Daily puzzle 2 #42 4/6\n🟩⬜',
     )
+  })
+})
+
+describe('oopsquaresText', () => {
+  it('calls mines and flags oopsquares and safe cells noopsquares', () => {
+    expect(oopsquaresText('Boom! That was a mine.')).toBe(
+      'Oops! That was an oopsquare.',
+    )
+    expect(oopsquaresText('Open every cell that is not a mine.')).toBe(
+      'Open every noopsquare.',
+    )
+    expect(oopsquaresText('These 3 flags are not on mines.')).toBe(
+      'These 3 are not oopsquares.',
+    )
+    expect(oopsquaresText('Try again')).toBe('Un-oops me')
+    expect(oopsquaresText('New board')).toBe('Fresh oopsquares')
+    expect(oopsquaresText('Home')).toBe('Noop')
+    expect(oopsquaresText('Flag mode')).toBe('Oopsquare mode')
+    expect(oopsquaresText('Show the mines')).toBe('Show the oopsquares')
   })
 })

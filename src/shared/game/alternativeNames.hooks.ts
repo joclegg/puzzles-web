@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 import {
   alternativeNames,
+  oopsquaresText,
   renameGameText,
 } from '@/shared/game/alternativeNames.functions'
 import { createRandom, newSeed } from '@/shared/lib/random.functions'
@@ -24,6 +25,11 @@ export function useGameText() {
   const enabled = useAlternativeNames()
   return (text: string) =>
     enabled ? renameGameText({ text, names: SESSION_NAMES }) : text
+}
+
+export function useMinesText() {
+  const enabled = useAlternativeNames()
+  return (text: string) => (enabled ? oopsquaresText(text) : text)
 }
 
 function getSnapshot() {

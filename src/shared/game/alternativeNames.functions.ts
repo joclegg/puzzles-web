@@ -14,7 +14,7 @@ export function alternativeNames(random: Random): Record<string, string> {
 
   return {
     Chess: 'Horse Squares',
-    Mines: random.nextBoolean() ? 'Shortsightedlines' : 'Oopsquares',
+    Mines: random.nextBoolean() ? 'Oopsquares' : 'Noopsquares',
     'Code Breaker': 'Colour Words',
     'Slide Out': 'Rectangles',
     Solitaire: 'Card Stacks',
@@ -47,4 +47,33 @@ export function renameGameText({
       return name ? names[name] + line.slice(name.length) : line
     })
     .join('\n')
+}
+
+const OOPSQUARES_RULES: readonly (readonly [RegExp, string])[] = [
+  [/\bboom\b/gi, 'oops'],
+  [/\btry again\b/gi, 'un-oops me'],
+  [/\bnew board\b/gi, 'fresh oopsquares'],
+  [/\bhome\b/gi, 'noop'],
+  [/every cell that is not a mine/gi, 'every noopsquare'],
+  [/it is safe to open/gi, 'it is a noopsquare'],
+  [/this flag is not on a mine/gi, 'this is not an oopsquare'],
+  [/flags are not on mines/gi, 'are not oopsquares'],
+  [/flag the cells you know are mines/gi, 'flag the oopsquares you know'],
+  [/place flags/gi, 'place oopsquares'],
+  [/flag mode/gi, 'oopsquare mode'],
+  [/\ba mine\b/gi, 'an oopsquare'],
+  [/\bmines\b/gi, 'oopsquares'],
+  [/\bmine\b/gi, 'oopsquare'],
+]
+
+export function oopsquaresText(text: string): string {
+  return OOPSQUARES_RULES.reduce(
+    (current, [pattern, replacement]) =>
+      current.replace(pattern, (match) =>
+        match[0] === match[0].toUpperCase()
+          ? replacement[0].toUpperCase() + replacement.slice(1)
+          : replacement,
+      ),
+    text,
+  )
 }
