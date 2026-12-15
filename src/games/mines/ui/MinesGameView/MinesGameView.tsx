@@ -8,6 +8,7 @@ import {
   encodeMoves,
   flag,
   flagsLeft,
+  flagTargets,
   hintMessage,
   isLost,
   isSolved,
@@ -62,7 +63,7 @@ import { ScreenHeader } from '@/shared/ui/ScreenHeader/ScreenHeader'
 const TUTORIAL = [
   {
     target: '[aria-label="Board"]',
-    text: 'Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press or right click to flag a mine.',
+    text: 'Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press or right click to flag a mine, or tap a number and then a square next to it.',
   },
   {
     target: '[aria-label="Flag mode"]',
@@ -108,6 +109,7 @@ export function MinesGameView({ id }: { id: string }) {
   })
   const [hints, setHints] = useState(saved?.hints ?? 0)
   const [flagMode, setFlagMode] = useState(false)
+  const [flagFrom, setFlagFrom] = useState<number | null>(null)
   const [zoomed, setZoomed] = useState(false)
   const [mineShown, setMineShown] = useState(false)
 
@@ -153,11 +155,25 @@ export function MinesGameView({ id }: { id: string }) {
   }
 
   function onOpen(cell: number) {
-    if (flagMode || game?.flagged[cell]) {
+    if (!game) {
+      return
+    }
+    if (flagFrom !== null) {
+      setFlagFrom(null)
+      if (flagTargets({ game, cell: flagFrom }).includes(cell)) {
+        move((current) => flag({ game: current, cell }))
+      }
+      return
+    }
+    if (flagMode || game.flagged[cell]) {
       move((current) => flag({ game: current, cell }))
       return
     }
-    if (game?.opened[cell] && !settings.chordOpen) {
+    if (flagTargets({ game, cell }).length > 0) {
+      setFlagFrom(cell)
+      return
+    }
+    if (game.opened[cell] && !settings.chordOpen) {
       return
     }
     move((current) => open({ game: current, cell }))
@@ -327,6 +343,9 @@ export function MinesGameView({ id }: { id: string }) {
           level={level}
           showMines={(lost && mineShown) || shown || solved}
           zoomed={zoomed}
+          flagTargets={
+            flagFrom === null ? [] : flagTargets({ game, cell: flagFrom })
+          }
           onOpen={onOpen}
           onFlag={(cell) => {
             if (!suppressCellAction()) {
