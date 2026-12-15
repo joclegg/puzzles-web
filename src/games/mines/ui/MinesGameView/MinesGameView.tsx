@@ -49,7 +49,6 @@ import { formatDuration } from '@/shared/lib/format.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { navigate } from '@/shared/lib/route.hooks'
 import { cn } from '@/shared/lib/utils.functions'
-import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import { MENU_ACCENT } from '@/shared/screens/MenuScreen/MenuScreen.constants'
 import { useStoredState } from '@/shared/storage/storage.hooks'
 import { Button } from '@/shared/ui/Button/Button'
@@ -165,12 +164,16 @@ export function MinesGameView({ id }: { id: string }) {
       }
       return
     }
-    if (flagMode || game.flagged[cell]) {
+    if (game.flagged[cell]) {
       move((current) => flag({ game: current, cell }))
       return
     }
     if (settings.flagFromNumber && flagTargets({ game, cell }).length > 0) {
       setFlagFrom(cell)
+      return
+    }
+    if (flagMode && !game.opened[cell]) {
+      move((current) => flag({ game: current, cell }))
       return
     }
     if (game.opened[cell] && !settings.chordOpen) {
@@ -354,6 +357,18 @@ export function MinesGameView({ id }: { id: string }) {
           }}
         />
       </div>
+      <Button
+        variant={BUTTON_VARIANT.OUTLINE}
+        aria-pressed={flagMode}
+        className={cn(
+          'sticky bottom-4 z-10 gap-2 rounded-full bg-background px-6 shadow-md',
+          flagMode && 'bg-muted',
+        )}
+        onClick={() => setFlagMode(!flagMode)}
+      >
+        <Flag className="size-5" />
+        {minesText(flagMode ? 'Flag mode on' : 'Flag mode')}
+      </Button>
       {game.hint !== null && (
         <p className="text-center" role="status">
           {minesText(hintMessage(game))}
@@ -427,7 +442,6 @@ export function MinesGameView({ id }: { id: string }) {
           <Button onClick={() => navigate([GAME_ROUTE.MINES])}>Home</Button>
         }
       />
-      <CustomiseHelpers route={GAME_ROUTE.MINES} />
     </main>
   )
 }

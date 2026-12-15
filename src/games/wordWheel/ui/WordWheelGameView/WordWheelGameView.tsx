@@ -5,7 +5,6 @@ import { todayIso } from '@/shared/lib/date.functions'
 import { ElapsedTime } from '@/shared/game/ElapsedTime/ElapsedTime'
 import { GameNotFound } from '@/shared/game/GameNotFound/GameNotFound'
 import { RevealDialog } from '@/shared/game/RevealDialog/RevealDialog'
-import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import { HowToPlay } from '@/shared/game/HowToPlay/HowToPlay'
 import { Check, Lightbulb, Shuffle, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useState } from 'react'
@@ -345,7 +344,6 @@ export function WordWheelGameView({ id }: { id: string }) {
           </Button>
         }
       />
-      <CustomiseHelpers route={GAME_ROUTE.WORD_WHEEL} />
     </main>
   )
 }

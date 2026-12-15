@@ -66,7 +66,6 @@ import { formatDuration } from '@/shared/lib/format.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { navigate } from '@/shared/lib/route.hooks'
 import { useStoredState } from '@/shared/storage/storage.hooks'
-import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import { MENU_ACCENT } from '@/shared/screens/MenuScreen/MenuScreen.constants'
 import { Button } from '@/shared/ui/Button/Button'
 import { BUTTON_SIZE } from '@/shared/ui/Button/Button.constants'
@@ -349,7 +348,6 @@ export function CrosswordGameView({ id }: { id: string }) {
           <Button onClick={() => navigate([GAME_ROUTE.CROSSWORD])}>Home</Button>
         }
       />
-      <CustomiseHelpers route={GAME_ROUTE.CROSSWORD} />
     </main>
   )
 }

@@ -5,7 +5,6 @@ import { todayIso } from '@/shared/lib/date.functions'
 import { ElapsedTime } from '@/shared/game/ElapsedTime/ElapsedTime'
 import { GameNotFound } from '@/shared/game/GameNotFound/GameNotFound'
 import { RevealDialog } from '@/shared/game/RevealDialog/RevealDialog'
-import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import { HowToPlay } from '@/shared/game/HowToPlay/HowToPlay'
 import {
   Lightbulb,
@@ -358,7 +357,6 @@ export function KakuroGameView({ id }: { id: string }) {
           <Button onClick={() => navigate([GAME_ROUTE.KAKURO])}>Home</Button>
         }
       />
-      <CustomiseHelpers route={GAME_ROUTE.KAKURO} />
     </main>
   )
 }

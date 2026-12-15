@@ -1,6 +1,5 @@
 import { useGameText } from '@/shared/game/alternativeNames.hooks'
 import { GameNotFound } from '@/shared/game/GameNotFound/GameNotFound'
-import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import { HowToPlay } from '@/shared/game/HowToPlay/HowToPlay'
 import {
   useFiveLettersGames,
@@ -388,7 +387,6 @@ export function FiveLettersGameView({ id }: { id: string }) {
           </>
         }
       />
-      <CustomiseHelpers route={GAME_ROUTE.FIVE_LETTERS} />
     </main>
   )
 }
