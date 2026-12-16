@@ -11,11 +11,21 @@ import { MenuScreen } from '@/shared/screens/MenuScreen/MenuScreen'
 import { MENU_ACCENT } from '@/shared/screens/MenuScreen/MenuScreen.constants'
 import { ScreenHeader } from '@/shared/ui/ScreenHeader/ScreenHeader'
 
-export function HexLabView({ screen }: { screen: string }) {
+export function HexLabView({
+  screen,
+  standalone = false,
+}: {
+  screen: string
+  standalone?: boolean
+}) {
   const current = HEX_GAMES.find((game) => game.id === screen) ?? HEX_GAMES[0]
   return (
     <MenuScreen accent={MENU_ACCENT.SIGHTLINES}>
-      <ScreenHeader title="Hex lab" back={[]} />
+      {standalone ? (
+        <h1 className="pt-4 text-center text-xl font-semibold">Hex lab</h1>
+      ) : (
+        <ScreenHeader title="Hex lab" back={[]} />
+      )}
       <nav className="mb-4 flex flex-wrap justify-center gap-2">
         {HEX_GAMES.map((game) => (
           <a

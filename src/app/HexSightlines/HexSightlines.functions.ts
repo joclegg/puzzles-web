@@ -52,7 +52,7 @@ function numberConstraint(cell: number, count: number): Constraint {
   }
 }
 
-export function givens(puzzle: SightlinesPuzzle) {
+export function givens(puzzle: SightlinesPuzzle): number[] {
   return SIGHTLINES_SHAPE.cells.map((_, cell) =>
     puzzle.numbers.has(cell) ? BLUE : puzzle.walls.has(cell) ? RED : UNKNOWN,
   )
