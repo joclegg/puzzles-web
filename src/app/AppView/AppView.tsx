@@ -13,6 +13,7 @@ import { FriendsView } from '@/app/FriendsView/FriendsView'
 import { DeleteAccountView } from '@/app/DeleteAccountView/DeleteAccountView'
 import { GeneralSettingsView } from '@/app/GeneralSettingsView/GeneralSettingsView'
 import { LauncherView } from '@/app/LauncherView/LauncherView'
+import { HexLabView } from '@/app/HexLabView/HexLabView'
 import { PrivacyView } from '@/app/PrivacyView/PrivacyView'
 
 export function AppView() {
@@ -110,6 +111,9 @@ function routeView({
   }
   if (game === LAUNCHER_ROUTE.HISTORY) {
     return <AllHistoryView />
+  }
+  if (game === LAUNCHER_ROUTE.HEX) {
+    return <HexLabView screen={screen} />
   }
   if (game === LAUNCHER_ROUTE.PRIVACY) {
     return <PrivacyView />
