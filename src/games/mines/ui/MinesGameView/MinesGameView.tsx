@@ -8,6 +8,7 @@ import {
   encodeMoves,
   flag,
   flagsLeft,
+  flagTargets,
   hintMessage,
   isLost,
   isSolved,
@@ -48,7 +49,6 @@ import { formatDuration } from '@/shared/lib/format.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { navigate } from '@/shared/lib/route.hooks'
 import { cn } from '@/shared/lib/utils.functions'
-import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import { MENU_ACCENT } from '@/shared/screens/MenuScreen/MenuScreen.constants'
 import { useStoredState } from '@/shared/storage/storage.hooks'
 import { Button } from '@/shared/ui/Button/Button'
@@ -62,7 +62,7 @@ import { ScreenHeader } from '@/shared/ui/ScreenHeader/ScreenHeader'
 const TUTORIAL = [
   {
     target: '[aria-label="Board"]',
-    text: 'Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press or right click to flag a mine.',
+    text: 'Tap a cell to open it. Each number counts the mines in the eight cells around it. Long press or right click to flag a mine, or tap a number and then a square next to it.',
   },
   {
     target: '[aria-label="Flag mode"]',
@@ -108,6 +108,7 @@ export function MinesGameView({ id }: { id: string }) {
   })
   const [hints, setHints] = useState(saved?.hints ?? 0)
   const [flagMode, setFlagMode] = useState(false)
+  const [flagFrom, setFlagFrom] = useState<number | null>(null)
   const [zoomed, setZoomed] = useState(false)
   const [mineShown, setMineShown] = useState(false)
 
@@ -153,11 +154,29 @@ export function MinesGameView({ id }: { id: string }) {
   }
 
   function onOpen(cell: number) {
-    if (flagMode || game?.flagged[cell]) {
+    if (!game) {
+      return
+    }
+    if (flagFrom !== null) {
+      setFlagFrom(null)
+      if (flagTargets({ game, cell: flagFrom }).includes(cell)) {
+        move((current) => flag({ game: current, cell }))
+      }
+      return
+    }
+    if (game.flagged[cell]) {
       move((current) => flag({ game: current, cell }))
       return
     }
-    if (game?.opened[cell] && !settings.chordOpen) {
+    if (settings.flagFromNumber && flagTargets({ game, cell }).length > 0) {
+      setFlagFrom(cell)
+      return
+    }
+    if (flagMode && settings.showFlagButton && !game.opened[cell]) {
+      move((current) => flag({ game: current, cell }))
+      return
+    }
+    if (game.opened[cell] && !settings.chordOpen) {
       return
     }
     move((current) => open({ game: current, cell }))
@@ -214,15 +233,17 @@ export function MinesGameView({ id }: { id: string }) {
           >
             <Undo2 className="size-5" />
           </Button>
-          <Button
-            size={BUTTON_SIZE.ICON}
-            aria-label="Flag mode"
-            aria-pressed={flagMode}
-            className={flagMode ? 'bg-muted' : undefined}
-            onClick={() => setFlagMode(!flagMode)}
-          >
-            <Flag className="size-5" />
-          </Button>
+          {settings.showFlagButton && (
+            <Button
+              size={BUTTON_SIZE.ICON}
+              aria-label="Flag mode"
+              aria-pressed={flagMode}
+              className={flagMode ? 'bg-muted' : undefined}
+              onClick={() => setFlagMode(!flagMode)}
+            >
+              <Flag className="size-5" />
+            </Button>
+          )}
           {canZoom && (
             <Button
               size={BUTTON_SIZE.ICON}
@@ -248,7 +269,11 @@ export function MinesGameView({ id }: { id: string }) {
           )}
           {settings.showTutorial && (
             <HowToPlay
-              steps={TUTORIAL.map((step) => ({
+              steps={TUTORIAL.filter(
+                (step) =>
+                  settings.showFlagButton ||
+                  step.target !== '[aria-label="Flag mode"]',
+              ).map((step) => ({
                 ...step,
                 text: minesText(step.text),
               }))}
@@ -327,14 +352,31 @@ export function MinesGameView({ id }: { id: string }) {
           level={level}
           showMines={(lost && mineShown) || shown || solved}
           zoomed={zoomed}
+          flagTargets={
+            flagFrom === null ? [] : flagTargets({ game, cell: flagFrom })
+          }
           onOpen={onOpen}
           onFlag={(cell) => {
-            if (!suppressCellAction()) {
+            if (settings.holdToFlag && !suppressCellAction()) {
               move((current) => flag({ game: current, cell }))
             }
           }}
         />
       </div>
+      {settings.showFlagButton && (
+        <Button
+          variant={BUTTON_VARIANT.OUTLINE}
+          aria-pressed={flagMode}
+          className={cn(
+            'sticky bottom-4 z-10 gap-2 rounded-full bg-background px-6 shadow-md',
+            flagMode && 'bg-muted',
+          )}
+          onClick={() => setFlagMode(!flagMode)}
+        >
+          <Flag className="size-5" />
+          {minesText(flagMode ? 'Flag mode on' : 'Flag mode')}
+        </Button>
+      )}
       {game.hint !== null && (
         <p className="text-center" role="status">
           {minesText(hintMessage(game))}
@@ -348,7 +390,7 @@ export function MinesGameView({ id }: { id: string }) {
           <p role="status" className="font-semibold">
             {minesText('Boom! That was a mine.')}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-center gap-2">
             <Button
               onClick={() =>
                 saves.retryAndOpen({
@@ -408,7 +450,6 @@ export function MinesGameView({ id }: { id: string }) {
           <Button onClick={() => navigate([GAME_ROUTE.MINES])}>Home</Button>
         }
       />
-      <CustomiseHelpers route={GAME_ROUTE.MINES} />
     </main>
   )
 }

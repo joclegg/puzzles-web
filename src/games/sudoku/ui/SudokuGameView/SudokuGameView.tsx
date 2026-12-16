@@ -3,7 +3,6 @@ import { sudokuDailiesShare } from '@/games/sudoku/engine/sudokuShare.functions'
 import { todayIso } from '@/shared/lib/date.functions'
 import { ElapsedTime } from '@/shared/game/ElapsedTime/ElapsedTime'
 import { GameNotFound } from '@/shared/game/GameNotFound/GameNotFound'
-import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import {
   Eraser,
   Lightbulb,
@@ -469,7 +468,6 @@ export function SudokuGameView({ id }: { id: string }) {
           <Button onClick={() => navigate([GAME_ROUTE.SUDOKU])}>Home</Button>
         }
       />
-      <CustomiseHelpers route={GAME_ROUTE.SUDOKU} />
     </main>
   )
 }

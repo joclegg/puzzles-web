@@ -5,6 +5,7 @@ import {
   decodeMoves,
   encodeMoves,
   flag,
+  flagTargets,
   flagsLeft,
   isLost,
   isSolved,
@@ -147,5 +148,22 @@ describe('moves', () => {
     })
 
     expect(restored).toEqual(game)
+  })
+})
+
+describe('flagTargets', () => {
+  it('offers the hidden neighbours of a number still missing flags', () => {
+    expect(flagTargets({ game: newGame(BOARD), cell: 2 })).toEqual([3, 7])
+  })
+
+  it('offers nothing once a number has all its flags', () => {
+    const flagged = flag({ game: newGame(BOARD), cell: 3 })
+
+    expect(flagTargets({ game: flagged, cell: 2 })).toEqual([])
+  })
+
+  it('offers nothing for an empty or hidden cell', () => {
+    expect(flagTargets({ game: newGame(BOARD), cell: 0 })).toEqual([])
+    expect(flagTargets({ game: newGame(BOARD), cell: 3 })).toEqual([])
   })
 })

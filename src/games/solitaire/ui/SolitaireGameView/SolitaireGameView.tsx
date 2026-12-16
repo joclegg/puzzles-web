@@ -5,7 +5,6 @@ import { DAILY_PREFIX } from '@/games/solitaire/engine/solitaireSaves.constants'
 import { todayIso } from '@/shared/lib/date.functions'
 import { ElapsedTime } from '@/shared/game/ElapsedTime/ElapsedTime'
 import { GameNotFound } from '@/shared/game/GameNotFound/GameNotFound'
-import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import { HowToPlay } from '@/shared/game/HowToPlay/HowToPlay'
 import { Lightbulb, Undo2 } from 'lucide-react'
 import { useEffect, useEffectEvent, useState } from 'react'
@@ -424,7 +423,6 @@ export function SolitaireGameView({ id }: { id: string }) {
           <Button onClick={() => navigate([GAME_ROUTE.SOLITAIRE])}>Home</Button>
         }
       />
-      <CustomiseHelpers route={GAME_ROUTE.SOLITAIRE} />
     </main>
   )
 }

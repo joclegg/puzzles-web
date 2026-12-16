@@ -54,11 +54,15 @@ export class MinesPage {
       if (await this.dialog.isVisible()) {
         return
       }
-      if (!mines.includes(cell)) {
-        await this.openCell({
-          row: Math.floor(cell / columns) + 1,
-          column: (cell % columns) + 1,
-        })
+      const at = {
+        row: Math.floor(cell / columns) + 1,
+        column: (cell % columns) + 1,
+      }
+      const hidden = (await this.cell(at).getAttribute('aria-label'))?.endsWith(
+        'hidden',
+      )
+      if (!mines.includes(cell) && hidden) {
+        await this.openCell(at)
       }
     }
   }

@@ -48,6 +48,24 @@ export function flagsLeft(game: MinesGame): number {
   )
 }
 
+export function flagTargets({
+  game,
+  cell,
+}: {
+  game: MinesGame
+  cell: number
+}): number[] {
+  if (isOver(game) || !game.opened[cell]) {
+    return []
+  }
+  const around = neighbours({ ...game.board, cell })
+  const flags = around.filter((it) => game.flagged[it]).length
+  if (flags >= mineCount({ board: game.board, cell })) {
+    return []
+  }
+  return around.filter((it) => !game.opened[it] && !game.flagged[it])
+}
+
 export function hintMessage(game: MinesGame): string {
   const hint = game.hint
   if (hint === null) {

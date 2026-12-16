@@ -25,16 +25,6 @@ export class TwoTonePage {
     return this.page.getByRole('button', { name: 'Show a hint' })
   }
 
-  async customiseHelpers() {
-    await this.page.getByRole('link', { name: 'Customise helpers' }).click()
-  }
-
-  async expectOnSettings() {
-    await expect(
-      this.page.getByRole('heading', { name: 'Settings' }),
-    ).toBeVisible()
-  }
-
   get colourToggle() {
     return this.page.getByRole('button', {
       name: /^(Pick a colour|Tap to cycle)$/,

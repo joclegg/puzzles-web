@@ -47,7 +47,6 @@ import { dailyDate, lossesBefore } from '@/shared/game/puzzleSaves.functions'
 import { formatDuration } from '@/shared/lib/format.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { navigate } from '@/shared/lib/route.hooks'
-import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import { MENU_ACCENT } from '@/shared/screens/MenuScreen/MenuScreen.constants'
 import { useStoredState } from '@/shared/storage/storage.hooks'
 import { Button } from '@/shared/ui/Button/Button'
@@ -353,7 +352,6 @@ export function CodeBreakerGameView({ id }: { id: string }) {
           </Button>
         }
       />
-      <CustomiseHelpers route={GAME_ROUTE.CODE_BREAKER} />
     </main>
   )
 }

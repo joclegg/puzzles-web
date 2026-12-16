@@ -5,7 +5,6 @@ import { todayIso } from '@/shared/lib/date.functions'
 import { ElapsedTime } from '@/shared/game/ElapsedTime/ElapsedTime'
 import { GameNotFound } from '@/shared/game/GameNotFound/GameNotFound'
 import { RevealDialog } from '@/shared/game/RevealDialog/RevealDialog'
-import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import { HowToPlay } from '@/shared/game/HowToPlay/HowToPlay'
 import { Lightbulb, Undo2 } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -362,7 +361,6 @@ export function ChessGameView({ id }: { id: string }) {
           <Button onClick={() => replaceRoute([GAME_ROUTE.CHESS])}>Home</Button>
         }
       />
-      <CustomiseHelpers route={GAME_ROUTE.CHESS} />
     </main>
   )
 }

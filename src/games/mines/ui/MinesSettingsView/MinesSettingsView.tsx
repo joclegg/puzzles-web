@@ -24,6 +24,29 @@ export function MinesSettingsView() {
   return (
     <SettingsScreen game={GAME_ROUTE.MINES}>
       <SettingRow
+        label="Flag button"
+        detail="Show the flag mode button at the top and under the board."
+        testId="setting_show_flag_button"
+        checked={settings.showFlagButton}
+        onChange={(showFlagButton) => set({ showFlagButton })}
+      />
+      <SettingRow
+        label="Hold to flag"
+        detail="Long press or right click a cell to place a flag."
+        testId="setting_hold_to_flag"
+        checked={settings.holdToFlag}
+        onChange={(holdToFlag) => set({ holdToFlag })}
+      />
+      <SettingRow
+        label="Tap a number to flag"
+        detail={minesText(
+          'Tap a number whose mines are not all flagged, then a cell next to it, to place a flag.',
+        )}
+        testId="setting_flag_from_number"
+        checked={settings.flagFromNumber}
+        onChange={(flagFromNumber) => set({ flagFromNumber })}
+      />
+      <SettingRow
         label="Open around a number"
         detail={minesText(
           'Tap a number whose mines are all flagged to open the cells around it.',

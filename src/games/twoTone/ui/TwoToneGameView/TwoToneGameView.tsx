@@ -4,7 +4,6 @@ import { puzzleWinShare } from '@/shared/game/share.functions'
 import { todayIso } from '@/shared/lib/date.functions'
 import { GameNotFound } from '@/shared/game/GameNotFound/GameNotFound'
 import { RevealDialog } from '@/shared/game/RevealDialog/RevealDialog'
-import { CustomiseHelpers } from '@/shared/screens/CustomiseHelpers/CustomiseHelpers'
 import { HowToPlay } from '@/shared/game/HowToPlay/HowToPlay'
 import { formatDuration } from '@/shared/lib/format.functions'
 import { ArrowLeftRight, Lightbulb, Undo2, CircleDot } from 'lucide-react'
@@ -337,7 +336,6 @@ export function TwoToneGameView({ id }: { id: string }) {
           <Button onClick={() => navigate([GAME_ROUTE.TWO_TONE])}>Home</Button>
         }
       />
-      <CustomiseHelpers route={GAME_ROUTE.TWO_TONE} />
     </main>
   )
 }

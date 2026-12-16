@@ -94,6 +94,37 @@ test('removes a flag with a tap outside flag mode', async ({ minesPage }) => {
   await expect(minesPage.gameOver).toBeHidden()
 })
 
+test('tapping a number gives one flag to place next to it', async ({
+  minesPage,
+}) => {
+  await minesPage.openDaily('Easy')
+
+  await minesPage.openCell({ row: 1, column: 7 })
+  await minesPage.openCell({ row: 1, column: 6 })
+
+  await minesPage.expectCell({ row: 1, column: 6, state: 'flagged' })
+  await expect(minesPage.minesLeft).toContainText('9')
+})
+
+test('opens around a fully flagged number in flag mode', async ({
+  minesPage,
+  page,
+}) => {
+  await minesPage.openDaily('Easy')
+  await page
+    .getByRole('button', { name: 'Flag mode', exact: true })
+    .first()
+    .click()
+
+  await minesPage.openCell({ row: 1, column: 6 })
+  await minesPage.openCell({ row: 1, column: 7 })
+
+  await minesPage.expectCell({ row: 1, column: 6, state: 'flagged' })
+  await expect(minesPage.cell({ row: 2, column: 6 })).not.toHaveAccessibleName(
+    /hidden$/,
+  )
+})
+
 test('zooms a Hard board in and out', async ({ minesPage }) => {
   await minesPage.openDaily('Hard')
 
