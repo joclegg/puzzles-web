@@ -11,23 +11,22 @@ import { createRandom, newSeed } from '@/shared/lib/random.functions'
 
 export const TONE_RED = 1
 export const TONE_BLUE = 2
+export const TONE_YELLOW = 3
+
+const TONES = [TONE_RED, TONE_BLUE, TONE_YELLOW]
 
 export const TWO_TONE_SHAPE: HexShape = hexShape(hexagon(3))
 
 const CONSTRAINTS: Constraint[] = lines(TWO_TONE_SHAPE).map(({ cells }) => {
-  const cap = Math.ceil(cells.length / 2)
+  const cap = Math.ceil(cells.length / 3)
+  const floor = Math.floor(cells.length / 3)
   return {
     cells,
     ok: (values) => {
-      let red = 0
-      let blue = 0
+      const counts = [0, 0, 0, 0]
       for (let i = 0; i < cells.length; i++) {
         const value = values[cells[i]]
-        if (value === TONE_RED) {
-          red++
-        } else if (value === TONE_BLUE) {
-          blue++
-        }
+        counts[value]++
         if (
           value !== UNKNOWN &&
           i >= 2 &&
@@ -37,7 +36,13 @@ const CONSTRAINTS: Constraint[] = lines(TWO_TONE_SHAPE).map(({ cells }) => {
           return false
         }
       }
-      return red <= cap && blue <= cap
+      const short = TONES.reduce(
+        (sum, tone) => sum + Math.max(0, floor - counts[tone]),
+        0,
+      )
+      return (
+        TONES.every((tone) => counts[tone] <= cap) && short <= counts[UNKNOWN]
+      )
     },
   }
 })
@@ -59,7 +64,7 @@ export function generateTwoTone(): TwoTonePuzzle {
   const random = createRandom(newSeed())
   const size = TWO_TONE_SHAPE.cells.length
   const empty = Array.from({ length: size }, () => UNKNOWN)
-  const domain = [TONE_RED, TONE_BLUE]
+  const domain = TONES
   const [solution] = solutions({
     size,
     domain,
@@ -71,7 +76,7 @@ export function generateTwoTone(): TwoTonePuzzle {
   const kept = dig({
     items: solution.map((_, cell) => cell),
     random,
-    minimum: 14,
+    minimum: 12,
     unique: (kept) =>
       solutions({
         size,
