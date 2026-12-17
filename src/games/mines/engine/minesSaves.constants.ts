@@ -12,6 +12,8 @@ export const DEFAULT_SETTINGS: MinesSettings = {
   holdToFlag: true,
   chordOpen: true,
   flagFromNumber: true,
+  tapToFlag: false,
+  notes: false,
 }
 
 export const TITLE = 'Mines'

@@ -1,4 +1,5 @@
 import { expect, test } from '@e2e/playwrightExtensions'
+import type { MinesPage } from '@e2e/minesPage'
 
 const DAILY_EASY = {
   columns: 9,
@@ -148,3 +149,68 @@ test(
     await minesPage.expectZoom('Zoom in')
   },
 )
+
+test('flags with a tap and opens with a right click when tap to flag is on', async ({
+  minesPage,
+  page,
+}) => {
+  await useSettings({ page, settings: { tapToFlag: true } })
+  await page.reload()
+  await minesPage.openDaily('Easy')
+
+  await minesPage.openCell({ row: 1, column: 6 })
+  await minesPage.flagCell({ row: 9, column: 9 })
+
+  await minesPage.expectCell({ row: 1, column: 6, state: 'flagged' })
+  await expect(minesPage.cell({ row: 9, column: 9 })).not.toHaveAccessibleName(
+    /hidden$/,
+  )
+  await expect(minesPage.gameOver).toBeHidden()
+})
+
+test('draws overlapping note cages without changing the board', async ({
+  minesPage,
+  page,
+}) => {
+  await useSettings({ page, settings: { notes: true } })
+  await page.reload()
+  await minesPage.openDaily('Easy')
+
+  await page.getByRole('button', { name: 'red notes' }).click()
+  await minesPage.openCell({ row: 1, column: 7 })
+  await minesPage.openCell({ row: 1, column: 6 })
+  await page.getByRole('button', { name: 'blue notes' }).click()
+  await minesPage.openCell({ row: 1, column: 7 })
+  await minesPage.openCell({ row: 1, column: 6 })
+
+  await minesPage.expectCell({ row: 1, column: 6, state: 'hidden' })
+  await expect(page.locator('.border-dashed')).toHaveCount(2)
+  await expect(minesPage.gameOver).toBeHidden()
+})
+
+async function useSettings({
+  page,
+  settings,
+}: {
+  page: MinesPage['page']
+  settings: Record<string, boolean>
+}) {
+  await page.addInitScript((patch) => {
+    localStorage.setItem(
+      'mines.settings',
+      JSON.stringify({
+        showHints: true,
+        allowReveal: true,
+        showTutorial: false,
+        showTimer: true,
+        showFlagButton: true,
+        holdToFlag: true,
+        chordOpen: true,
+        flagFromNumber: true,
+        tapToFlag: false,
+        notes: false,
+        ...patch,
+      }),
+    )
+  }, settings)
+}

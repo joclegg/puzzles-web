@@ -13,7 +13,6 @@ export function MinesBoard({
   level,
   showMines,
   zoomed,
-  flagTargets,
   onOpen,
   onFlag,
 }: {
@@ -21,11 +20,10 @@ export function MinesBoard({
   level: Level
   showMines: boolean
   zoomed: boolean
-  flagTargets: readonly number[]
   onOpen: (cell: number) => void
   onFlag: (cell: number) => void
 }) {
-  const hinted = new Set([...(game.hint?.cells ?? []), ...flagTargets])
+  const hinted = new Set(game.hint?.cells ?? [])
   return (
     <div
       aria-label="Board"
