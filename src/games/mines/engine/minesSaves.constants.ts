@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS: MinesSettings = {
   chordOpen: true,
   flagFromNumber: true,
   tapToFlag: false,
+  flagHighlight: true,
   notes: false,
 }
 

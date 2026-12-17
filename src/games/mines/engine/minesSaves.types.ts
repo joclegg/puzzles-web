@@ -7,5 +7,6 @@ export interface MinesSettings extends Assists {
   chordOpen: boolean
   flagFromNumber: boolean
   tapToFlag: boolean
+  flagHighlight: boolean
   notes: boolean
 }
