@@ -31,6 +31,13 @@ export function MinesSettingsView() {
         onChange={(showFlagButton) => set({ showFlagButton })}
       />
       <SettingRow
+        label="Tap to flag"
+        detail="Tap a cell to flag it, and long press or right click to open it."
+        testId="setting_tap_to_flag"
+        checked={settings.tapToFlag}
+        onChange={(tapToFlag) => set({ tapToFlag })}
+      />
+      <SettingRow
         label="Hold to flag"
         detail="Long press or right click a cell to place a flag."
         testId="setting_hold_to_flag"
@@ -53,6 +60,15 @@ export function MinesSettingsView() {
         )}
         checked={settings.chordOpen}
         onChange={(chordOpen) => set({ chordOpen })}
+      />
+      <SettingRow
+        label="Notes"
+        detail={minesText(
+          'Show a notes button. Mark a number in a colour, then draw a cage in that colour around the cells it could mean. Cages can overlap.',
+        )}
+        testId="setting_notes"
+        checked={settings.notes}
+        onChange={(notes) => set({ notes })}
       />
       <SettingRow
         label="Show the timer"

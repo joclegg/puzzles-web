@@ -20,6 +20,7 @@ import {
   undo,
   withHint,
 } from '@/games/mines/engine/mines.functions'
+import { NO_NOTES, toggleNote } from '@/games/mines/engine/minesNotes.functions'
 import { useMinesGames } from '@/games/mines/engine/mines.hooks'
 import type { MinesGame } from '@/games/mines/engine/mines.types'
 import { decodeBoard } from '@/games/mines/engine/minesBoard.functions'
@@ -34,6 +35,8 @@ import {
 } from '@/games/mines/engine/minesSaves.functions'
 import type { MinesSettings } from '@/games/mines/engine/minesSaves.types'
 import { MinesBoard } from '@/games/mines/ui/MinesBoard/MinesBoard'
+import { MinesNotesBar } from '@/games/mines/ui/MinesNotesBar/MinesNotesBar'
+import { MinesNotesLayer } from '@/games/mines/ui/MinesNotesLayer/MinesNotesLayer'
 import { useBoardPinch } from '@/games/mines/ui/MinesGameView/MinesGameView.hooks'
 import { OPTIONS } from '@/games/mines/ui/MinesView/MinesView.constants'
 import { useMinesText } from '@/shared/game/alternativeNames.hooks'
@@ -111,6 +114,9 @@ export function MinesGameView({ id }: { id: string }) {
   const [flagFrom, setFlagFrom] = useState<number | null>(null)
   const [zoomed, setZoomed] = useState(false)
   const [mineShown, setMineShown] = useState(false)
+  const [noting, setNoting] = useState(false)
+  const [noteColour, setNoteColour] = useState(0)
+  const [notes, setNotes] = useState(NO_NOTES)
 
   const canZoom = !!saved && levelOf(saved) !== LEVEL.EASY
   const { boardArea, resetPinch, suppressCellAction } = useBoardPinch({
@@ -153,8 +159,35 @@ export function MinesGameView({ id }: { id: string }) {
     }
   }
 
+  const notesOn = settings.notes && noting
+
+  function onNote(cell: number) {
+    if (game) {
+      setNotes(toggleNote({ notes, game, colour: noteColour, cell }))
+    }
+  }
+
+  function onHold(cell: number) {
+    if (!game || suppressCellAction()) {
+      return
+    }
+    if (settings.tapToFlag && !game.flagged[cell]) {
+      if (!game.opened[cell]) {
+        move((current) => open({ game: current, cell }))
+      }
+      return
+    }
+    if (settings.holdToFlag) {
+      move((current) => flag({ game: current, cell }))
+    }
+  }
+
   function onOpen(cell: number) {
     if (!game) {
+      return
+    }
+    if (notesOn) {
+      onNote(cell)
       return
     }
     if (flagFrom !== null) {
@@ -172,7 +205,9 @@ export function MinesGameView({ id }: { id: string }) {
       setFlagFrom(cell)
       return
     }
-    if (flagMode && settings.showFlagButton && !game.opened[cell]) {
+    const flagging =
+      settings.tapToFlag !== (flagMode && settings.showFlagButton)
+    if (flagging && !game.opened[cell]) {
       move((current) => flag({ game: current, cell }))
       return
     }
@@ -331,6 +366,7 @@ export function MinesGameView({ id }: { id: string }) {
         aria-label="Board area"
         ref={boardArea}
         className={cn(
+          'relative',
           zoomed
             ? 'max-h-[70dvh] max-w-full overflow-auto overscroll-contain rounded-lg'
             : 'max-w-full overflow-x-auto',
@@ -352,17 +388,28 @@ export function MinesGameView({ id }: { id: string }) {
           level={level}
           showMines={(lost && mineShown) || shown || solved}
           zoomed={zoomed}
-          flagTargets={
-            flagFrom === null ? [] : flagTargets({ game, cell: flagFrom })
-          }
           onOpen={onOpen}
-          onFlag={(cell) => {
-            if (settings.holdToFlag && !suppressCellAction()) {
-              move((current) => flag({ game: current, cell }))
-            }
-          }}
+          onFlag={onHold}
         />
+        {settings.notes && (
+          <MinesNotesLayer
+            columns={game.board.columns}
+            cells={game.board.mines.length}
+            level={level}
+            zoomed={zoomed}
+            marks={notes.marks}
+            cages={notes.cages}
+          />
+        )}
       </div>
+      {settings.notes && !over && (
+        <MinesNotesBar
+          noting={noting}
+          colour={noteColour}
+          onNoting={setNoting}
+          onColour={setNoteColour}
+        />
+      )}
       {settings.showFlagButton && (
         <Button
           variant={BUTTON_VARIANT.OUTLINE}
@@ -374,7 +421,11 @@ export function MinesGameView({ id }: { id: string }) {
           onClick={() => setFlagMode(!flagMode)}
         >
           <Flag className="size-5" />
-          {minesText(flagMode ? 'Flag mode on' : 'Flag mode')}
+          {settings.tapToFlag
+            ? flagMode
+              ? 'Open mode on'
+              : 'Open mode'
+            : minesText(flagMode ? 'Flag mode on' : 'Flag mode')}
         </Button>
       )}
       {game.hint !== null && (
