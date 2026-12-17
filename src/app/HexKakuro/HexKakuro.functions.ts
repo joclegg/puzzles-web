@@ -9,6 +9,7 @@ import {
   lines,
   pixel,
   solutions,
+  solvesLogically,
   step,
 } from '@/app/HexBoard/HexBoard.functions'
 import type { Constraint, HexShape } from '@/app/HexBoard/HexBoard.types'
@@ -114,17 +115,15 @@ export function generateKakuro(): KakuroPuzzle {
   const kept = dig({
     items: whites,
     random,
-    minimum: 5,
     unique: (kept) =>
-      solutions({
+      solvesLogically({
         size,
         domain: DOMAIN,
         constraints,
         start: solution.map((value, cell) =>
           !IS_WHITE[cell] ? -1 : kept.has(cell) ? value : UNKNOWN,
         ),
-        limit: 2,
-      }).length === 1,
+      }),
   })
   return {
     solution,

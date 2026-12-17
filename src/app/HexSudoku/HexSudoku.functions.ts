@@ -6,6 +6,7 @@ import {
   hexShape,
   lines,
   solutions,
+  solvesLogically,
   step,
 } from '@/app/HexBoard/HexBoard.functions'
 import type { Constraint, Hex, HexShape } from '@/app/HexBoard/HexBoard.types'
@@ -83,17 +84,15 @@ export function generateSudoku(): SudokuPuzzle {
   const kept = dig({
     items: solution.map((_, cell) => cell),
     random,
-    minimum: 24,
     unique: (kept) =>
-      solutions({
+      solvesLogically({
         size,
         domain,
         constraints: CONSTRAINTS,
         start: solution.map((value, cell) =>
           kept.has(cell) ? value : UNKNOWN,
         ),
-        limit: 2,
-      }).length === 1,
+      }),
   })
   return {
     solution,

@@ -8,7 +8,7 @@ import { createRandom, newSeed, shuffled } from '@/shared/lib/random.functions'
 
 export const MINES_SHAPE: HexShape = hexShape(hexagon(5))
 
-export const MINE_COUNT = 16
+export const MINE_COUNT = 20
 
 export interface MinesState {
   mines: Set<number> | null

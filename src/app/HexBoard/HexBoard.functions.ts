@@ -202,3 +202,47 @@ export function distinct(values: readonly number[], cells: readonly number[]) {
   }
   return true
 }
+
+export function solvesLogically({
+  size,
+  domain,
+  constraints,
+  start,
+}: {
+  size: number
+  domain: readonly number[]
+  constraints: readonly Constraint[]
+  start: readonly number[]
+}): boolean {
+  const of: Constraint[][] = Array.from({ length: size }, () => [])
+  for (const constraint of constraints) {
+    for (const cell of constraint.cells) {
+      of[cell].push(constraint)
+    }
+  }
+  const values = [...start]
+  const fits = (cell: number, value: number) => {
+    values[cell] = value
+    const good = of[cell].every((constraint) => constraint.ok(values))
+    values[cell] = UNKNOWN
+    return good
+  }
+  let progress = true
+  while (progress) {
+    progress = false
+    for (let cell = 0; cell < size; cell++) {
+      if (values[cell] !== UNKNOWN) {
+        continue
+      }
+      const options = domain.filter((value) => fits(cell, value))
+      if (options.length === 0) {
+        return false
+      }
+      if (options.length === 1) {
+        values[cell] = options[0]
+        progress = true
+      }
+    }
+  }
+  return values.every((value) => value !== UNKNOWN)
+}

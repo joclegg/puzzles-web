@@ -5,6 +5,7 @@ import {
   hexShape,
   lines,
   solutions,
+  solvesLogically,
 } from '@/app/HexBoard/HexBoard.functions'
 import type { Constraint, HexShape } from '@/app/HexBoard/HexBoard.types'
 import { createRandom, newSeed } from '@/shared/lib/random.functions'
@@ -17,35 +18,37 @@ const TONES = [TONE_RED, TONE_BLUE, TONE_YELLOW]
 
 export const TWO_TONE_SHAPE: HexShape = hexShape(hexagon(3))
 
-const CONSTRAINTS: Constraint[] = lines(TWO_TONE_SHAPE).map(({ cells }) => {
-  const cap = Math.ceil(cells.length / 3)
-  const floor = Math.floor(cells.length / 3)
-  return {
-    cells,
-    ok: (values) => {
-      const counts = [0, 0, 0, 0]
-      for (let i = 0; i < cells.length; i++) {
-        const value = values[cells[i]]
-        counts[value]++
-        if (
-          value !== UNKNOWN &&
-          i >= 2 &&
-          values[cells[i - 1]] === value &&
-          values[cells[i - 2]] === value
-        ) {
-          return false
+const CONSTRAINTS: Constraint[] = lines(TWO_TONE_SHAPE).map(
+  ({ cells }) => {
+    const cap = Math.ceil(cells.length / 3)
+    const floor = Math.floor(cells.length / 3)
+    return {
+      cells,
+      ok: (values) => {
+        const counts = [0, 0, 0, 0]
+        for (let i = 0; i < cells.length; i++) {
+          const value = values[cells[i]]
+          counts[value]++
+          if (
+            value !== UNKNOWN &&
+            i >= 2 &&
+            values[cells[i - 1]] === value &&
+            values[cells[i - 2]] === value
+          ) {
+            return false
+          }
         }
-      }
-      const short = TONES.reduce(
-        (sum, tone) => sum + Math.max(0, floor - counts[tone]),
-        0,
-      )
-      return (
-        TONES.every((tone) => counts[tone] <= cap) && short <= counts[UNKNOWN]
-      )
-    },
-  }
-})
+        const short = TONES.reduce(
+          (sum, tone) => sum + Math.max(0, floor - counts[tone]),
+          0,
+        )
+        return (
+          TONES.every((tone) => counts[tone] <= cap) && short <= counts[UNKNOWN]
+        )
+      },
+    }
+  },
+)
 
 export interface TwoTonePuzzle {
   solution: number[]
@@ -76,17 +79,15 @@ export function generateTwoTone(): TwoTonePuzzle {
   const kept = dig({
     items: solution.map((_, cell) => cell),
     random,
-    minimum: 12,
     unique: (kept) =>
-      solutions({
+      solvesLogically({
         size,
         domain,
         constraints: CONSTRAINTS,
         start: solution.map((value, cell) =>
           kept.has(cell) ? value : UNKNOWN,
         ),
-        limit: 2,
-      }).length === 1,
+      }),
   })
   return {
     solution,

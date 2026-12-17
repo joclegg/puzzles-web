@@ -4,7 +4,7 @@ import {
   hexagon,
   hexShape,
   ray,
-  solutions,
+  solvesLogically,
 } from '@/app/HexBoard/HexBoard.functions'
 import type { Constraint, HexShape } from '@/app/HexBoard/HexBoard.types'
 import {
@@ -93,10 +93,7 @@ export function generateSightlines(): SightlinesPuzzle {
       const constraints = [...kept]
         .filter((cell) => solution[cell] === BLUE)
         .map((cell) => numberConstraint(cell, seenFrom(solution, cell)))
-      return (
-        solutions({ size, domain: [BLUE, RED], constraints, start, limit: 2 })
-          .length === 1
-      )
+      return solvesLogically({ size, domain: [BLUE, RED], constraints, start })
     },
   })
   return {
