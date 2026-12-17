@@ -1,6 +1,7 @@
 import { Flag, NotebookPen, Pickaxe, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 
+import { MinesNotesLayer } from '@/app/MinesNotesLayer/MinesNotesLayer'
 import {
   INPUT_METHOD,
   INPUT_METHODS,
@@ -20,10 +21,7 @@ import {
   undo,
 } from '@/games/mines/engine/mines.functions'
 import type { Level, MinesGame } from '@/games/mines/engine/mines.types'
-import {
-  generateBoard,
-  neighbours,
-} from '@/games/mines/engine/minesBoard.functions'
+import { generateBoard } from '@/games/mines/engine/minesBoard.functions'
 import { MinesBoard } from '@/games/mines/ui/MinesBoard/MinesBoard'
 import { createRandom } from '@/shared/lib/random.functions'
 import { routeHash } from '@/shared/lib/route.functions'
@@ -46,8 +44,8 @@ export function MinesLabView({ method }: { method: string }) {
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null)
   const [noting, setNoting] = useState(false)
   const [colour, setColour] = useState(0)
-  const [marks, setMarks] = useState<ReadonlyMap<number, number>>(new Map())
-  const [cages, setCages] = useState<ReadonlyMap<number, number>>(new Map())
+  const [marks, setMarks] = useState<ReadonlySet<string>>(new Set())
+  const [cages, setCages] = useState<ReadonlySet<string>>(new Set())
 
   const lost = isLost(game)
   const solved = isSolved(game)
@@ -76,18 +74,23 @@ export function MinesLabView({ method }: { method: string }) {
     setGame(fresh(next))
     setPicked(null)
     setMenuAt(null)
-    setMarks(new Map())
-    setCages(new Map())
+    setMarks(new Set())
+    setCages(new Set())
   }
 
   function onNote(cell: number) {
+    const key = `${colour}:${cell}`
     if (isNumber(cell)) {
-      const next = new Map(marks)
-      if (marks.get(cell) === colour) {
-        next.delete(cell)
-        setCages(new Map([...cages].filter(([, it]) => it !== colour)))
+      const next = new Set(marks)
+      if (marks.has(key)) {
+        next.delete(key)
+        if (![...next].some((it) => it.startsWith(`${colour}:`))) {
+          setCages(
+            new Set([...cages].filter((it) => !it.startsWith(`${colour}:`))),
+          )
+        }
       } else {
-        next.set(cell, colour)
+        next.add(key)
       }
       setMarks(next)
       return
@@ -95,38 +98,13 @@ export function MinesLabView({ method }: { method: string }) {
     if (game.opened[cell]) {
       return
     }
-    const next = new Map(cages)
-    if (cages.get(cell) === colour) {
-      next.delete(cell)
+    const next = new Set(cages)
+    if (cages.has(key)) {
+      next.delete(key)
     } else {
-      next.set(cell, colour)
+      next.add(key)
     }
     setCages(next)
-  }
-
-  function noteClass(cell: number) {
-    const mark = marks.get(cell)
-    if (mark !== undefined) {
-      return cn(NOTE_COLOURS[mark].tint, 'ring-2 ring-inset ring-foreground/40')
-    }
-    const cage = cages.get(cell)
-    if (cage === undefined) {
-      return undefined
-    }
-    const { columns } = game.board
-    const around = new Set(neighbours({ ...game.board, cell }))
-    function same(other: number) {
-      return around.has(other) && cages.get(other) === cage
-    }
-    const column = cell % columns
-    return cn(
-      'border-dashed border-0',
-      NOTE_COLOURS[cage].edge,
-      !same(cell - columns) && 'border-t-[3px]',
-      !same(cell + columns) && 'border-b-[3px]',
-      (column === 0 || !same(cell - 1)) && 'border-l-[3px]',
-      (column === columns - 1 || !same(cell + 1)) && 'border-r-[3px]',
-    )
   }
 
   function onTap(cell: number) {
@@ -138,7 +116,8 @@ export function MinesLabView({ method }: { method: string }) {
       onNote(cell)
       return
     }
-    if (id === INPUT_METHOD.ONE_FLAG && picked !== null) {
+    const armed = id === INPUT_METHOD.ONE_FLAG || id === INPUT_METHOD.NEXT_FLAG
+    if (armed && picked !== null) {
       const targets = flagTargets({ game, cell: picked })
       setPicked(null)
       if (targets.includes(cell)) {
@@ -154,11 +133,11 @@ export function MinesLabView({ method }: { method: string }) {
       if (!isNumber(cell)) {
         return
       }
-      if (
-        id === INPUT_METHOD.ONE_FLAG &&
-        flagTargets({ game, cell }).length > 0
-      ) {
+      if (armed && flagTargets({ game, cell }).length > 0) {
         setPicked(cell)
+        return
+      }
+      if (id === INPUT_METHOD.NEXT_FLAG) {
         return
       }
       doOpen(cell)
@@ -207,7 +186,9 @@ export function MinesLabView({ method }: { method: string }) {
       ? []
       : current.id === INPUT_METHOD.ONE_FLAG
         ? flagTargets({ game, cell: picked })
-        : [picked]
+        : current.id === INPUT_METHOD.NEXT_FLAG
+          ? []
+          : [picked]
 
   return (
     <MenuScreen accent={MENU_ACCENT.MINES}>
@@ -275,10 +256,16 @@ export function MinesLabView({ method }: { method: string }) {
             flagTargets={highlighted}
             onOpen={onTap}
             onFlag={onHold}
-            cellClass={
-              current.id === INPUT_METHOD.NOTES ? noteClass : undefined
-            }
           />
+          {current.id === INPUT_METHOD.NOTES && (
+            <MinesNotesLayer
+              columns={game.board.columns}
+              cells={game.board.mines.length}
+              level={level}
+              marks={marks}
+              cages={cages}
+            />
+          )}
           {menuAt && picked !== null && (
             <div
               className="absolute z-20 flex -translate-x-1/2 gap-1 rounded-full bg-background p-1 shadow-lg ring-1 ring-border"

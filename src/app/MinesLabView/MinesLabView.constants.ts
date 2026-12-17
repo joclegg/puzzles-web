@@ -5,6 +5,7 @@ export const INPUT_METHOD = {
   CLEAR: 'clear',
   ONE_FLAG: 'one-flag',
   NOTES: 'notes',
+  NEXT_FLAG: 'next-flag',
 } as const
 
 export const INPUT_METHODS = [
@@ -34,9 +35,14 @@ export const INPUT_METHODS = [
     help: 'Tap opens. Tap a number to light up its hidden squares, then tap one to flag it. A fully flagged number clears the rest.',
   },
   {
+    id: INPUT_METHOD.NEXT_FLAG,
+    label: '7 · Number, then flag',
+    help: 'Tap opens. Tap a number, and your next tap flags a square next to it. A number with all its flags does nothing.',
+  },
+  {
     id: INPUT_METHOD.NOTES,
     label: '6 · Notes',
-    help: 'Tap opens, long press flags. Turn on notes, pick a colour, tap a number to mark it, then tap hidden squares to cage them. Tap a marked number again to clear it.',
+    help: 'Tap opens, long press flags. Turn on notes, pick a colour, tap a number to mark it, then tap hidden squares to cage them. Cages can overlap, and a square or number can hold several colours. Tap a marked number again to clear it.',
   },
 ] as const
 
