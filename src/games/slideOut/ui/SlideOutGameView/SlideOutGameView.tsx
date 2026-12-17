@@ -126,6 +126,16 @@ export function SlideOutGameView({ id }: { id: string }) {
     }
   }
 
+  function onRestart() {
+    if (!game || solved) {
+      return
+    }
+    const next = restart(game)
+    setGame(next)
+    setHints(0)
+    persist({ next, hintCount: 0 })
+  }
+
   function onReveal() {
     if (!game) {
       return
@@ -196,7 +206,7 @@ export function SlideOutGameView({ id }: { id: string }) {
             items={[
               {
                 label: 'Restart this puzzle',
-                onClick: () => !solved && move(restart),
+                onClick: onRestart,
               },
               {
                 label: 'New puzzle',

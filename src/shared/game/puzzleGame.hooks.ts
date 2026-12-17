@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useGameTimer } from '@/shared/game/gameTimer.hooks'
 import {
   losePuzzle,
+  restartPuzzle,
   retryPuzzle,
   revealPuzzle,
   solvePuzzle,
@@ -165,7 +166,6 @@ export function usePuzzleGames({
       from,
       id: crypto.randomUUID(),
       changes,
-      now: Date.now(),
     })
     setGames(() => created.games)
     openGame(created.game)
@@ -243,6 +243,12 @@ export function usePuzzleGames({
     trimLater()
   }
 
+  function restart({ id, changes }: { id: string; changes: string }) {
+    setGames((all) =>
+      restartPuzzle({ games: all, id, changes, now: Date.now() }),
+    )
+  }
+
   function reveal({
     id,
     elapsedMs,
@@ -267,6 +273,7 @@ export function usePuzzleGames({
     saveProgress,
     finish,
     lose,
+    restart,
     reveal,
   }
 }

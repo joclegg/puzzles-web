@@ -79,13 +79,29 @@ export function lossesBefore({
   game,
 }: {
   games: SavedPuzzle[]
-  game: { id: string; puzzleId: string }
+  game: { id: string; puzzleId: string; startedAt: number }
 }): number {
-  return games.filter(
-    (other) =>
-      other.puzzleId === game.puzzleId &&
-      other.id !== game.id &&
-      other.status === PUZZLE_STATUS.LOST,
+  return lossesSince({
+    losses: games.filter(
+      (other) =>
+        other.puzzleId === game.puzzleId && other.status === PUZZLE_STATUS.LOST,
+    ),
+    game,
+  })
+}
+
+export function lossesSince({
+  losses,
+  game,
+}: {
+  losses: readonly { id: string; finishedAt: number | null }[]
+  game: { id: string; startedAt: number }
+}): number {
+  return losses.filter(
+    (loss) =>
+      loss.id !== game.id &&
+      loss.finishedAt !== null &&
+      loss.finishedAt >= game.startedAt,
   ).length
 }
 
@@ -93,25 +109,40 @@ export function puzzleHistoryDetail(game: SavedPuzzle): string {
   return `${PUZZLE_STATUS_LABEL[game.status]} · ${game.hints} hints`
 }
 
-export function retryPuzzle({
+export function restartPuzzle({
   games,
-  from,
   id,
   changes,
   now,
 }: {
   games: SavedPuzzle[]
-  from: SavedPuzzle
   id: string
   changes: string
   now: number
+}): SavedPuzzle[] {
+  return updatePuzzle({
+    games,
+    id,
+    patch: { changes, hints: 0, mistakes: 0, startedAt: now },
+  })
+}
+
+export function retryPuzzle({
+  games,
+  from,
+  id,
+  changes,
+}: {
+  games: SavedPuzzle[]
+  from: SavedPuzzle
+  id: string
+  changes: string
 }): { games: SavedPuzzle[]; game: SavedPuzzle } {
   const game: SavedPuzzle = {
     ...from,
     id,
     changes,
     status: PUZZLE_STATUS.IN_PROGRESS,
-    startedAt: now,
     finishedAt: null,
   }
   return { games: [...games, game], game }

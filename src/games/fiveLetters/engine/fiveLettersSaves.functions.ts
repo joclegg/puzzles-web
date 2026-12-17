@@ -1,4 +1,5 @@
 import type { DailyResult } from '@/shared/game/dailyMedal.types'
+import { lossesSince } from '@/shared/game/puzzleSaves.functions'
 import { MAX_GUESSES } from '@/games/fiveLetters/engine/fiveLetters.constants'
 import { dayNumber } from '@/games/fiveLetters/engine/fiveLetters.functions'
 import {
@@ -86,12 +87,13 @@ export function lossesBefore({
   game: SavedGame
 }): number {
   const key = retryKey(game.wordId)
-  return games.filter(
-    (other) =>
-      other.id !== game.id &&
-      retryKey(other.wordId) === key &&
-      other.status === GAME_STATUS.LOST,
-  ).length
+  return lossesSince({
+    losses: games.filter(
+      (other) =>
+        retryKey(other.wordId) === key && other.status === GAME_STATUS.LOST,
+    ),
+    game,
+  })
 }
 
 export function retriesFor({
@@ -103,27 +105,25 @@ export function retriesFor({
 }): number {
   const slot = slotOf(wordId)
   const mine = games.filter((game) => slotOf(game.wordId) === slot)
-  const losses = mine.filter((game) => game.status === GAME_STATUS.LOST).length
-  const won = mine.some((game) => game.status === GAME_STATUS.WON)
-  return won ? losses : Math.max(0, losses - 1)
+  const lost = mine.filter((game) => game.status === GAME_STATUS.LOST)
+  const last =
+    mine.find((game) => game.status === GAME_STATUS.WON) ?? lost.at(-1)
+  return last === undefined ? 0 : lossesSince({ losses: lost, game: last })
 }
 
 export function retryGame({
   games,
   from,
   id,
-  now,
 }: {
   games: SavedGame[]
   from: SavedGame
   id: string
-  now: number
 }): { games: SavedGame[]; game: SavedGame } {
   const game: SavedGame = {
     ...from,
     id,
     status: GAME_STATUS.IN_PROGRESS,
-    startedAt: now,
     finishedAt: null,
   }
   return { games: [...games, game], game }

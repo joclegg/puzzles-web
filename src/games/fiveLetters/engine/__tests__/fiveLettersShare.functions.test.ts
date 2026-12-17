@@ -45,6 +45,7 @@ describe('fiveLettersDailiesShare', () => {
       name: 'Five Letters',
       games: [
         game({
+          id: 'lost',
           wordId: 'daily_2026-11-20',
           guesses: ['crane'],
           status: GAME_STATUS.LOST,
@@ -56,6 +57,28 @@ describe('fiveLettersDailiesShare', () => {
     })
 
     expect(text.split('\n')[1]).toMatch(/^Five Letters #\d+ 2\/6 · 1 retry$/u)
+  })
+
+  it('counts no retry for a win started afresh after the loss', () => {
+    const text = fiveLettersDailiesShare({
+      name: 'Five Letters',
+      games: [
+        game({
+          id: 'lost',
+          wordId: 'daily_2026-11-20',
+          guesses: ['crane'],
+          status: GAME_STATUS.LOST,
+        }),
+        {
+          ...game({ wordId: 'daily_2026-11-20', guesses: ['crane', 'plate'] }),
+          startedAt: 1,
+        },
+      ],
+      date: '2026-11-20',
+      dayOf: () => '2026-11-20',
+    })
+
+    expect(text.split('\n')[1]).toMatch(/^Five Letters #\d+ 2\/6$/u)
   })
 })
 
@@ -70,16 +93,18 @@ describe('fiveLettersRecordsShare', () => {
 })
 
 function game({
+  id,
   wordId,
   guesses,
   status = GAME_STATUS.WON,
 }: {
+  id?: string
   wordId: string
   guesses: string[]
   status?: GameStatus
 }): SavedGame {
   return {
-    id: wordId,
+    id: id ?? wordId,
     wordId,
     answer: 'plate',
     guesses,

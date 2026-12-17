@@ -210,13 +210,13 @@ export function MinesGameView({ id }: { id: string }) {
   }
 
   function onRestart() {
-    if (!game || over) {
+    if (!saved || !game || over) {
       return
     }
     const next = newGame(game.board)
     setGame(next)
     setHints(0)
-    persist({ next, hintCount: 0 })
+    saves.restart({ id: saved.id, changes: encodeMoves(next.moves) })
   }
 
   const shareDate = dailyDate(saved.puzzleId)

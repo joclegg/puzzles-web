@@ -157,15 +157,15 @@ export function CodeBreakerGameView({ id }: { id: string }) {
   }
 
   function onRestart() {
-    if (!game || over) {
+    if (!saved || !game || over) {
       return
     }
-    const next = { ...newGame(game.puzzle), extraGuesses: game.extraGuesses }
+    const next = newGame(game.puzzle)
     setSelectedSlot(undefined)
     setPendingColour(undefined)
     setGame(next)
     setHints(0)
-    persist({ next, hintCount: 0 })
+    saves.restart({ id: saved.id, changes: encodeProgress(next) })
   }
 
   const left = guessLimit(game) - game.guesses.length
