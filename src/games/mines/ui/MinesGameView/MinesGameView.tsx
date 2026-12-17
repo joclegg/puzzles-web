@@ -13,7 +13,6 @@ import {
   isLost,
   isSolved,
   newGame,
-  numberAt,
   open,
   progressPercent,
   replay,
@@ -21,6 +20,7 @@ import {
   undo,
   withHint,
 } from '@/games/mines/engine/mines.functions'
+import { NO_NOTES, toggleNote } from '@/games/mines/engine/minesNotes.functions'
 import { useMinesGames } from '@/games/mines/engine/mines.hooks'
 import type { MinesGame } from '@/games/mines/engine/mines.types'
 import { decodeBoard } from '@/games/mines/engine/minesBoard.functions'
@@ -116,8 +116,7 @@ export function MinesGameView({ id }: { id: string }) {
   const [mineShown, setMineShown] = useState(false)
   const [noting, setNoting] = useState(false)
   const [noteColour, setNoteColour] = useState(0)
-  const [marks, setMarks] = useState<ReadonlySet<string>>(new Set())
-  const [cages, setCages] = useState<ReadonlySet<string>>(new Set())
+  const [notes, setNotes] = useState(NO_NOTES)
 
   const canZoom = !!saved && levelOf(saved) !== LEVEL.EASY
   const { boardArea, resetPinch, suppressCellAction } = useBoardPinch({
@@ -163,34 +162,9 @@ export function MinesGameView({ id }: { id: string }) {
   const notesOn = settings.notes && noting
 
   function onNote(cell: number) {
-    if (!game) {
-      return
+    if (game) {
+      setNotes(toggleNote({ notes, game, colour: noteColour, cell }))
     }
-    const key = `${noteColour}:${cell}`
-    const prefix = `${noteColour}:`
-    if (game.opened[cell] && numberAt({ game, cell }) > 0) {
-      const next = new Set(marks)
-      if (marks.has(key)) {
-        next.delete(key)
-        if (![...next].some((it) => it.startsWith(prefix))) {
-          setCages(new Set([...cages].filter((it) => !it.startsWith(prefix))))
-        }
-      } else {
-        next.add(key)
-      }
-      setMarks(next)
-      return
-    }
-    if (game.opened[cell]) {
-      return
-    }
-    const next = new Set(cages)
-    if (cages.has(key)) {
-      next.delete(key)
-    } else {
-      next.add(key)
-    }
-    setCages(next)
   }
 
   function onHold(cell: number) {
@@ -423,8 +397,8 @@ export function MinesGameView({ id }: { id: string }) {
             cells={game.board.mines.length}
             level={level}
             zoomed={zoomed}
-            marks={marks}
-            cages={cages}
+            marks={notes.marks}
+            cages={notes.cages}
           />
         )}
       </div>
