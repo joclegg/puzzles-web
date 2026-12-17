@@ -16,6 +16,7 @@ export function MinesBoard({
   flagTargets,
   onOpen,
   onFlag,
+  cellClass,
 }: {
   game: MinesGame
   level: Level
@@ -24,6 +25,7 @@ export function MinesBoard({
   flagTargets: readonly number[]
   onOpen: (cell: number) => void
   onFlag: (cell: number) => void
+  cellClass?: (cell: number) => string | undefined
 }) {
   const hinted = new Set([...(game.hint?.cells ?? []), ...flagTargets])
   return (
@@ -48,7 +50,10 @@ export function MinesBoard({
           number={numberAt({ game, cell })}
           showMine={showMines || game.exploded === cell}
           hinted={hinted.has(cell)}
-          className={zoomed ? ZOOMED_CELL_CLASS : CELL_CLASS[level]}
+          className={cn(
+            zoomed ? ZOOMED_CELL_CLASS : CELL_CLASS[level],
+            cellClass?.(cell),
+          )}
           onOpen={() => onOpen(cell)}
           onFlag={() => onFlag(cell)}
         />

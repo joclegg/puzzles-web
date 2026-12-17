@@ -31,3 +31,4 @@ dist-ssr
 
 # Default output of scripts/solitaireBank.mjs
 /puzzles-data/
+dist-mines-lab
