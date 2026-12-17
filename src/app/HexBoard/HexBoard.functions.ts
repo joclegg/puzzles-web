@@ -26,6 +26,16 @@ export function hexagon(radius: number): Hex[] {
   return cells
 }
 
+export function block(width: number, height: number): Hex[] {
+  const cells: Hex[] = []
+  for (let r = 0; r < height; r++) {
+    for (let col = 0; col < width; col++) {
+      cells.push({ q: col - Math.floor(r / 2), r })
+    }
+  }
+  return cells
+}
+
 export function distance({ q, r }: Hex) {
   return (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2
 }

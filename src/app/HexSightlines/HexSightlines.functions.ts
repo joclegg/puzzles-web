@@ -1,7 +1,7 @@
 import { HEX_DIRECTIONS, UNKNOWN } from '@/app/HexBoard/HexBoard.constants'
 import {
   dig,
-  hexagon,
+  block,
   hexShape,
   ray,
   solvesLogically,
@@ -16,7 +16,7 @@ import {
 export const BLUE = 1
 export const RED = 2
 
-export const SIGHTLINES_SHAPE: HexShape = hexShape(hexagon(5))
+export const SIGHTLINES_SHAPE: HexShape = hexShape(block(7, 12))
 
 export interface SightlinesPuzzle {
   solution: number[]

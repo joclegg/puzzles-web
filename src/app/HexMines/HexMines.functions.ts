@@ -1,14 +1,10 @@
-import {
-  hexagon,
-  hexShape,
-  neighbours,
-} from '@/app/HexBoard/HexBoard.functions'
+import { block, hexShape, neighbours } from '@/app/HexBoard/HexBoard.functions'
 import type { HexShape } from '@/app/HexBoard/HexBoard.types'
 import { createRandom, newSeed, shuffled } from '@/shared/lib/random.functions'
 
-export const MINES_SHAPE: HexShape = hexShape(hexagon(6))
+export const MINES_SHAPE: HexShape = hexShape(block(7, 13))
 
-export const MINE_COUNT = 28
+export const MINE_COUNT = 20
 
 export interface MinesState {
   mines: Set<number> | null

@@ -2,11 +2,11 @@ import { UNKNOWN } from '@/app/HexBoard/HexBoard.constants'
 import {
   cellAt,
   dig,
-  distance,
   distinct,
-  hexagon,
+  block,
   hexShape,
   lines,
+  neighbours,
   pixel,
   solutions,
   solvesLogically,
@@ -15,12 +15,25 @@ import {
 import type { Constraint, HexShape } from '@/app/HexBoard/HexBoard.types'
 import { createRandom, newSeed } from '@/shared/lib/random.functions'
 
-export const KAKURO_SHAPE: HexShape = hexShape(hexagon(5))
+export const KAKURO_SHAPE: HexShape = hexShape(block(8, 13))
 
-export const IS_WHITE: boolean[] = KAKURO_SHAPE.cells.map((hex) => {
-  const away = distance(hex)
-  return away > 0 && away < 5
-})
+export const IS_WHITE: boolean[] = whiteCells()
+
+function whiteCells(): boolean[] {
+  const white = KAKURO_SHAPE.cells.map(
+    (_, cell) => neighbours(KAKURO_SHAPE, cell).length === 6,
+  )
+  for (;;) {
+    const runs = lines(KAKURO_SHAPE, (cell) => white[cell]).map(
+      (line) => line.cells,
+    )
+    const bad = runs.find((cells) => cells.length === 1 || cells.length > 9)
+    if (!bad) {
+      return white
+    }
+    white[bad.length === 1 ? bad[0] : bad[Math.floor(bad.length / 2)]] = false
+  }
+}
 
 export interface Run {
   cells: number[]
