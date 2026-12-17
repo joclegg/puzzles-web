@@ -77,7 +77,6 @@ export function useFiveLettersGames() {
       games: readStored<SavedGame[]>({ key: GAMES_KEY, fallback: [] }),
       from,
       id: crypto.randomUUID(),
-      now: Date.now(),
     })
     setGames(() => created.games)
     openGame(created.game)

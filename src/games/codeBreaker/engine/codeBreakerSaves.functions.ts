@@ -17,6 +17,7 @@ import {
 import {
   dailyDate,
   dailyPuzzleResults,
+  lossesSince,
 } from '@/shared/game/puzzleSaves.functions'
 import {
   LEVEL_LABEL,
@@ -48,10 +49,10 @@ export function codeBreakerDailiesShare({
     if (!saved) {
       return dailyLine({ label: title, ms: null })
     }
-    const losses = attempts.filter(
-      (game) => game.status === PUZZLE_STATUS.LOST,
-    ).length
-    const retries = saved.status === PUZZLE_STATUS.SOLVED ? losses : losses - 1
+    const retries = lossesSince({
+      losses: attempts.filter((game) => game.status === PUZZLE_STATUS.LOST),
+      game: saved,
+    })
     const [head, ...grid] = shareText({
       game: replay({
         puzzle: decodePuzzle(saved.puzzle),

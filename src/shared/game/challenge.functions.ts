@@ -190,7 +190,10 @@ export function finishedDailies({
         hints: numberOr(save.hints),
         mistakes: numberOr(save.mistakes),
         retries: losses.filter(
-          (loss) => loss.id === puzzleId.toLowerCase() && loss.at < finishedAt,
+          (loss) =>
+            loss.id === puzzleId.toLowerCase() &&
+            loss.at < finishedAt &&
+            (started === null || loss.at >= started),
         ).length,
         finishedAt,
       },

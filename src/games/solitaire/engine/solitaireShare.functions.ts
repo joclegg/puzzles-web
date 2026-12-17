@@ -6,6 +6,7 @@ import {
   retriesText,
   streakSummary,
 } from '@/shared/game/share.functions'
+import { lossesSince } from '@/shared/game/puzzleSaves.functions'
 import { formatDuration } from '@/shared/lib/format.functions'
 import { DRAW_MODE } from '@/games/solitaire/engine/solitaire.constants'
 import {
@@ -31,7 +32,13 @@ export function solitaireDailiesShare({
 }): string {
   const mine = games.filter((game) => game.dealId === `${DAILY_PREFIX}${date}`)
   const won = mine.find((game) => game.status === DEAL_STATUS.WON)
-  const losses = mine.filter((game) => game.status === DEAL_STATUS.LOST).length
+  const losses =
+    won === undefined
+      ? 0
+      : lossesSince({
+          losses: mine.filter((game) => game.status === DEAL_STATUS.LOST),
+          game: won,
+        })
   return dailiesShareText({
     name,
     date,

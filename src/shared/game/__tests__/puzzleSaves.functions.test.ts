@@ -7,6 +7,7 @@ import {
   dailyPuzzleId,
   inProgressPuzzles,
   lossesBefore,
+  restartPuzzle,
   retryPuzzle,
   puzzleHistoryDetail,
   sizeStats,
@@ -62,6 +63,7 @@ describe('retryPuzzle', () => {
       changes: 'o1,o2',
       elapsedMs: 5_000,
       status: PUZZLE_STATUS.LOST,
+      finishedAt: 8,
     }
 
     const retried = retryPuzzle({
@@ -69,7 +71,6 @@ describe('retryPuzzle', () => {
       from: lost,
       id: 'next',
       changes: 'o1',
-      now: 9,
     })
 
     expect(retried.game).toMatchObject({
@@ -78,11 +79,45 @@ describe('retryPuzzle', () => {
       changes: 'o1',
       elapsedMs: 5_000,
       status: PUZZLE_STATUS.IN_PROGRESS,
-      startedAt: 9,
+      startedAt: 1,
       finishedAt: null,
     })
     expect(lossesBefore({ games: retried.games, game: retried.game })).toBe(1)
     expect(lossesBefore({ games: retried.games, game: lost })).toBe(0)
+  })
+})
+
+describe('restartPuzzle', () => {
+  it('stops counting earlier losses and clears the hints and mistakes', () => {
+    const daily = dailyPuzzleId({ date: '2026-10-25', size: 6 })
+    const started = start({ games: [], id: daily, size: 6, now: 1 })
+    const lost = {
+      ...started.game,
+      status: PUZZLE_STATUS.LOST,
+      finishedAt: 8,
+    }
+    const retried = retryPuzzle({
+      games: [lost],
+      from: { ...lost, hints: 2, mistakes: 1 },
+      id: 'next',
+      changes: 'o1',
+    })
+
+    const games = restartPuzzle({
+      games: retried.games,
+      id: 'next',
+      changes: '',
+      now: 9,
+    })
+    const restarted = games.find((game) => game.id === 'next')
+
+    expect(restarted).toMatchObject({
+      changes: '',
+      hints: 0,
+      mistakes: 0,
+      startedAt: 9,
+    })
+    expect(restarted && lossesBefore({ games, game: restarted })).toBe(0)
   })
 })
 

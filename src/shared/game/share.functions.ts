@@ -6,6 +6,7 @@ import { PUZZLE_STATUS } from '@/shared/game/puzzleSaves.constants'
 import {
   dailyDate,
   dailyPuzzleResults,
+  lossesSince,
 } from '@/shared/game/puzzleSaves.functions'
 import type { SavedPuzzle } from '@/shared/game/puzzleSaves.types'
 import {
@@ -136,10 +137,13 @@ export function puzzleDailiesShare<T extends number | string>({
       const puzzleId = options.dailyId({ date, value })
       const label = options.label(value)
       const daily = solved.find((game) => game.puzzleId === puzzleId)
-      const losses = games.filter(
+      const lost = games.filter(
         (game) =>
           game.puzzleId === puzzleId && game.status === PUZZLE_STATUS.LOST,
-      ).length
+      )
+      const last = daily ?? lost.at(-1)
+      const losses =
+        last === undefined ? 0 : lossesSince({ losses: lost, game: last })
       const failed =
         daily === undefined ? failedLine?.(puzzleId, label) : undefined
       return failed === undefined
@@ -150,7 +154,7 @@ export function puzzleDailiesShare<T extends number | string>({
             moves: moves && daily ? (daily.moveCount ?? 0) : undefined,
             retries: losses,
           })
-        : `${failed}${retriesText(losses - 1)}`
+        : `${failed}${retriesText(losses)}`
     })
     .join('\n')
   return dailiesShareText({
