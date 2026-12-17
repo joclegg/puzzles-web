@@ -6,9 +6,9 @@ import {
 import type { HexShape } from '@/app/HexBoard/HexBoard.types'
 import { createRandom, newSeed, shuffled } from '@/shared/lib/random.functions'
 
-export const MINES_SHAPE: HexShape = hexShape(hexagon(5))
+export const MINES_SHAPE: HexShape = hexShape(hexagon(6))
 
-export const MINE_COUNT = 20
+export const MINE_COUNT = 28
 
 export interface MinesState {
   mines: Set<number> | null

@@ -16,7 +16,7 @@ import {
 export const BLUE = 1
 export const RED = 2
 
-export const SIGHTLINES_SHAPE: HexShape = hexShape(hexagon(3))
+export const SIGHTLINES_SHAPE: HexShape = hexShape(hexagon(5))
 
 export interface SightlinesPuzzle {
   solution: number[]
@@ -73,7 +73,7 @@ export function generateSightlines(): SightlinesPuzzle {
       solution[lonely] = RED
       continue
     }
-    const crowded = blues.find((cell) => seenFrom(solution, cell) > 7)
+    const crowded = blues.find((cell) => seenFrom(solution, cell) > 11)
     if (crowded === undefined) {
       break
     }

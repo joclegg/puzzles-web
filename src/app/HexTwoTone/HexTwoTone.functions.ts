@@ -16,7 +16,7 @@ export const TONE_YELLOW = 3
 
 const TONES = [TONE_RED, TONE_BLUE, TONE_YELLOW]
 
-export const TWO_TONE_SHAPE: HexShape = hexShape(hexagon(3))
+export const TWO_TONE_SHAPE: HexShape = hexShape(hexagon(5))
 
 const CONSTRAINTS: Constraint[] = lines(TWO_TONE_SHAPE).map(
   ({ cells }) => {

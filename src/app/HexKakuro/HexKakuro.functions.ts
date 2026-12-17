@@ -15,11 +15,11 @@ import {
 import type { Constraint, HexShape } from '@/app/HexBoard/HexBoard.types'
 import { createRandom, newSeed } from '@/shared/lib/random.functions'
 
-export const KAKURO_SHAPE: HexShape = hexShape(hexagon(3))
+export const KAKURO_SHAPE: HexShape = hexShape(hexagon(5))
 
 export const IS_WHITE: boolean[] = KAKURO_SHAPE.cells.map((hex) => {
   const away = distance(hex)
-  return away > 0 && away < 3
+  return away > 0 && away < 5
 })
 
 export interface Run {
