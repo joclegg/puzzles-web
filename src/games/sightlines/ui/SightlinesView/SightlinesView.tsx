@@ -9,7 +9,7 @@ import {
   puzzleHistoryDetail,
   sizeStats,
 } from '@/shared/game/puzzleSaves.functions'
-import { sizeLabel } from '@/shared/game/puzzleTitle.functions'
+import { sightlinesSizeLabel } from '@/games/sightlines/engine/sightlines.functions'
 import { SightlinesGameView } from '@/games/sightlines/ui/SightlinesGameView/SightlinesGameView'
 import { PuzzleHomeView } from '@/shared/screens/PuzzleHomeView/PuzzleHomeView'
 import { TITLE } from '@/games/sightlines/engine/sightlinesSaves.constants'
@@ -40,7 +40,7 @@ export function SightlinesView({ screen, id }: { screen: string; id: string }) {
       >
         <SizeStatsTable
           stats={sizeStats({ games, sizes: SIZES })}
-          label={sizeLabel}
+          label={sightlinesSizeLabel}
         />
       </PuzzleStatsView>
     )

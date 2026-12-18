@@ -5,8 +5,10 @@ import {
 } from '@/shared/lib/random.functions'
 import type { Random } from '@/shared/lib/random.types'
 import {
-  DIRECTIONS,
   DOT,
+  HEX_COLUMNS,
+  HEX_ROWS,
+  HEX_SIZE,
   RED_CHANCE,
 } from '@/games/sightlines/engine/sightlines.constants'
 import type { Grid, Puzzle } from '@/games/sightlines/engine/sightlines.types'
@@ -16,6 +18,7 @@ import {
   seen,
   seenAll,
   withDot,
+  directionsOf,
 } from '@/games/sightlines/engine/sightlinesGrid.functions'
 import { givensOf } from '@/games/sightlines/engine/sightlinesPuzzle.functions'
 import { solveLogically } from '@/games/sightlines/engine/sightlinesSolver.functions'
@@ -28,7 +31,13 @@ export function generatePuzzle({
   seed: bigint
 }): Puzzle {
   const random = createRandom(seed)
-  const solution = makeSolution({ size, random })
+  const hex = size === HEX_SIZE
+  const solution = makeSolution({
+    columns: hex ? HEX_COLUMNS : size,
+    rows: hex ? HEX_ROWS : size,
+    hex,
+    random,
+  })
   const cells = Array.from({ length: solution.dots.length }, (_, i) => i)
   let numbers = new Map(
     cells
@@ -56,10 +65,21 @@ export function generatePuzzle({
   return { solution, numbers, walls }
 }
 
-function makeSolution({ size, random }: { size: number; random: Random }) {
+function makeSolution({
+  columns,
+  rows,
+  hex,
+  random,
+}: {
+  columns: number
+  rows: number
+  hex: boolean
+  random: Random
+}) {
   let grid: Grid = {
-    size,
-    dots: Array.from({ length: size * size }, () =>
+    size: columns,
+    hex,
+    dots: Array.from({ length: columns * rows }, () =>
       random.nextDouble() < RED_CHANCE ? DOT.RED : DOT.BLUE,
     ).join(''),
   }
@@ -72,12 +92,12 @@ function makeSolution({ size, random }: { size: number; random: Random }) {
       grid = withDot({ grid, cell: lonely, dot: DOT.RED })
       continue
     }
-    const crowded = blues.find((cell) => seenAll({ grid, cell }) > size)
+    const crowded = blues.find((cell) => seenAll({ grid, cell }) > columns)
     if (crowded === undefined) {
       return grid
     }
     const current = grid
-    const inView = DIRECTIONS.flatMap((direction) =>
+    const inView = directionsOf(current).flatMap((direction) =>
       ray({ grid: current, cell: crowded, direction }).slice(
         0,
         seen({ grid: current, cell: crowded, direction }),

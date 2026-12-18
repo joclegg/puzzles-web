@@ -1,5 +1,6 @@
 import {
   DOT,
+  HEX_SHAPE,
   RADIX,
   WALL,
 } from '@/games/sightlines/engine/sightlines.constants'
@@ -39,7 +40,11 @@ export function decodePuzzle(text: string): Puzzle {
     }
   })
   return {
-    solution: parseGrid({ size: Number(size), text: solution }),
+    solution: parseGrid({
+      size: parseInt(size),
+      text: solution,
+      hex: size.endsWith(HEX_SHAPE),
+    }),
     numbers,
     walls,
   }
@@ -55,7 +60,8 @@ export function encodePuzzle(puzzle: Puzzle): string {
           : '.',
     )
     .join('')
-  return `${puzzle.solution.size};${clues};${puzzle.solution.dots}`
+  const shape = puzzle.solution.hex ? HEX_SHAPE : ''
+  return `${puzzle.solution.size}${shape};${clues};${puzzle.solution.dots}`
 }
 
 export function givensOf(puzzle: Puzzle): Grid {
@@ -68,7 +74,7 @@ export function givensOf(puzzle: Puzzle): Grid {
           : DOT.EMPTY,
     )
     .join('')
-  return { size: puzzle.solution.size, dots }
+  return { ...puzzle.solution, dots }
 }
 
 export function isGiven({ puzzle, cell }: { puzzle: Puzzle; cell: number }) {

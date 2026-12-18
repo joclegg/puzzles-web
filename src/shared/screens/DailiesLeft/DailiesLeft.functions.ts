@@ -12,7 +12,10 @@ import {
 } from '@/shared/game/puzzleSaves.constants'
 import { dailyPuzzleId } from '@/shared/game/puzzleSaves.functions'
 import { GAME_ROUTE } from '@/shared/lib/route.constants'
-import { SIZES as SIGHTLINES_SIZES } from '@/games/sightlines/engine/sightlines.constants'
+import {
+  HEX_SIZE as SIGHTLINES_HEX_SIZE,
+  SIZES as SIGHTLINES_SIZES,
+} from '@/games/sightlines/engine/sightlines.constants'
 import { LEVELS as SLIDE_OUT_LEVELS } from '@/games/slideOut/engine/slideOut.constants'
 import {
   DAILY_PREFIX as SOLITAIRE_DAILY_PREFIX,
@@ -104,7 +107,7 @@ export function dailiesLeft({
     }).map((size) => ({
       route: GAME_ROUTE.SIGHTLINES,
       play: String(size),
-      label: `${size}×${size}`,
+      label: size === SIGHTLINES_HEX_SIZE ? 'Hex' : `${size}×${size}`,
     })),
     ...(wordDone
       ? []
