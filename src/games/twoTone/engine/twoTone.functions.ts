@@ -1,6 +1,10 @@
+import { sizeLabel } from '@/shared/game/puzzleTitle.functions'
 import {
+  HEX_NEXT_TILE,
+  HEX_SIZE,
   HINT_KIND,
   NEXT_TILE,
+  REASON,
   REASON_MESSAGE,
   TILE,
 } from '@/games/twoTone/engine/twoTone.constants'
@@ -17,6 +21,7 @@ import {
   tileAt,
   withTile,
 } from '@/games/twoTone/engine/twoToneGrid.functions'
+import { hexBroken, hexNext } from '@/games/twoTone/engine/twoToneHex.functions'
 import { nextDeduction } from '@/games/twoTone/engine/twoToneSolver.functions'
 
 export function decodeChanges(text: string): Change[] {
@@ -35,7 +40,7 @@ export function encodeChanges(changes: Change[]): string {
 }
 
 export function gameBrokenCells(game: TwoToneGame): Set<number> {
-  return brokenCells(game.grid)
+  return game.grid.hex ? hexBroken(game.grid) : brokenCells(game.grid)
 }
 
 export function hintMessage(hint: Hint): string {
@@ -127,7 +132,15 @@ export function replay({
 }
 
 export function tap({ game, cell }: { game: TwoToneGame; cell: number }) {
-  return setTile({ game, cell, change: (current) => NEXT_TILE[current] })
+  return setTile({
+    game,
+    cell,
+    change: (current) => (game.grid.hex ? HEX_NEXT_TILE : NEXT_TILE)[current],
+  })
+}
+
+export function twoToneSizeLabel(size: number): string {
+  return size === HEX_SIZE ? 'Hex' : sizeLabel(size)
 }
 
 export function undo(game: TwoToneGame): TwoToneGame {
@@ -156,6 +169,26 @@ export function withHint(game: TwoToneGame): TwoToneGame {
     return {
       ...game,
       hint: { kind: HINT_KIND.MISTAKE, cells: mistakes, deduction: null },
+    }
+  }
+  if (game.grid.hex) {
+    const next = hexNext(game.grid)
+    return {
+      ...game,
+      hint:
+        next === null
+          ? null
+          : {
+              kind: HINT_KIND.NEXT,
+              cells: [next.cell],
+              deduction: {
+                cells: [next.cell],
+                tile: next.tile as Tile,
+                reason: REASON.HEX,
+                line: { isRow: true, index: 0 },
+                twin: null,
+              },
+            },
     }
   }
   const deduction = nextDeduction(game.grid)

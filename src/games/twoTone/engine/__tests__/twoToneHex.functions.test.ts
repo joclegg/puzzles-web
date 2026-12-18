@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest'
+import {
+  decodePuzzle,
+  encodePuzzle,
+} from '@/games/twoTone/engine/twoToneGenerator.functions'
+import {
+  generateHexPuzzle,
+  hexBroken,
+  hexLines,
+} from '@/games/twoTone/engine/twoToneHex.functions'
+
+const HEX_FIXED =
+  '..YRRB..YY..B....BBY..R....RB.R.BY....R.B.....R....R.........Y.Y..B......B.Y.B....Y.'
+
+describe('hex two tone', () => {
+  it('has lines along three directions covering every cell three times', () => {
+    const grid = { size: 7, tiles: '.'.repeat(84), hex: true }
+    const lines = hexLines(grid)
+    expect(lines.flat()).toHaveLength(84 * 3)
+    expect(lines[0]).toEqual([0, 1, 2, 3, 4, 5, 6])
+  })
+
+  it('makes a full board that breaks no rule', () => {
+    const puzzle = generateHexPuzzle(1n)
+    expect(puzzle.solution.tiles).toHaveLength(84)
+    expect(hexBroken(puzzle.solution).size).toBe(0)
+    expect(puzzle.givens.tiles).toBe(HEX_FIXED)
+    expect(decodePuzzle(encodePuzzle(puzzle))).toEqual(puzzle)
+  })
+})

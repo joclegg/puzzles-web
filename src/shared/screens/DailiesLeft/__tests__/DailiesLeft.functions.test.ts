@@ -46,6 +46,7 @@ describe('dailiesLeft', () => {
       ['8×8', '8'],
       ['10×10', '10'],
       ['12×12', '12'],
+      ['Hex', '7'],
     ])
   })
 
@@ -64,7 +65,7 @@ describe('dailiesLeft', () => {
       },
     })
 
-    expect(left.map((daily) => daily.play)).toEqual(['6', '8', '10', '12'])
+    expect(left.map((daily) => daily.play)).toEqual(['6', '8', '10', '12', '7'])
   })
 
   it('given one sudoku level solved when listing a mode then only that mode’s other levels are left', () => {
