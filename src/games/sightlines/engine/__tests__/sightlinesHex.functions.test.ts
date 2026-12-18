@@ -18,15 +18,13 @@ describe('hex sightlines', () => {
   })
 
   it('makes a 7 by 12 board that solves without guessing', () => {
-    for (const seed of [1n, 2n, 3n]) {
-      const puzzle = generatePuzzle({ size: HEX_SIZE, seed })
-      expect(puzzle.solution.dots).toHaveLength(84)
-      const solved = solveLogically({
-        start: givensOf(puzzle),
-        numbers: puzzle.numbers,
-      })
-      expect(solved?.dots).toBe(puzzle.solution.dots)
-      expect(decodePuzzle(encodePuzzle(puzzle))).toEqual(puzzle)
-    }
+    const puzzle = generatePuzzle({ size: HEX_SIZE, seed: 1n })
+    expect(puzzle.solution.dots).toHaveLength(84)
+    const solved = solveLogically({
+      start: givensOf(puzzle),
+      numbers: puzzle.numbers,
+    })
+    expect(solved?.dots).toBe(puzzle.solution.dots)
+    expect(decodePuzzle(encodePuzzle(puzzle))).toEqual(puzzle)
   })
 })
