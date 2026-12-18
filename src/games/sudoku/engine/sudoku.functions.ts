@@ -609,12 +609,7 @@ function sharesHouse({
   a: number
   b: number
 }) {
-  const grid = game.puzzle.grid
-  return (
-    grid.rowOf[a] === grid.rowOf[b] ||
-    grid.colOf[a] === grid.colOf[b] ||
-    grid.boxOf[a] === grid.boxOf[b]
-  )
+  return game.puzzle.grid.peers[a].includes(b)
 }
 
 function snapshot({

@@ -20,6 +20,7 @@ import {
   cageSides,
   cageSumCells,
 } from '@/games/sudoku/ui/SudokuBoard/SudokuBoard.functions'
+import { SudokuHexBoard } from '@/games/sudoku/ui/SudokuHexBoard/SudokuHexBoard'
 
 export function SudokuBoard({
   game,
@@ -34,6 +35,16 @@ export function SudokuBoard({
 }) {
   const { puzzle } = game
   const grid = puzzle.grid
+  if (grid.slots.length > 0) {
+    return (
+      <SudokuHexBoard
+        game={game}
+        greyGivenCells={greyGivenCells}
+        boldPlacedDigits={boldPlacedDigits}
+        onCell={onCell}
+      />
+    )
+  }
   const sums = cageSumCells(puzzle)
   const noteDigit = noteHighlightDigit(game)
   const clashes = game.rejected?.clashes ?? new Set<number>()

@@ -38,7 +38,9 @@ export interface Grid {
   cols: number[][]
   boxes: number[][]
   houses: number[][]
+  housesOf: number[][]
   peers: number[][]
+  slots: number[][]
 }
 
 export type Highlight = (typeof HIGHLIGHT)[keyof typeof HIGHLIGHT]
