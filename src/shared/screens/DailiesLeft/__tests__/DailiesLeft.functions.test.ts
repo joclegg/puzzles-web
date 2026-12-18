@@ -93,6 +93,7 @@ describe('dailiesLeft', () => {
       'classic_easy',
       'classic_medium',
       'classic_expert',
+      'classic_hex',
     ])
   })
 

@@ -19,9 +19,12 @@ export const DIFFICULTY = {
   HARD: 'hard',
   EXPERT: 'expert',
   EVIL: 'evil',
+  HEX: 'hex',
 } as const
 
-export const DIFFICULTY_ORDER: readonly Difficulty[] = Object.values(DIFFICULTY)
+export const DIFFICULTY_ORDER: readonly Difficulty[] = Object.values(
+  DIFFICULTY,
+).filter((difficulty) => difficulty !== DIFFICULTY.HEX)
 
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   [DIFFICULTY.FAST]: 'Fast',
@@ -31,6 +34,7 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   [DIFFICULTY.HARD]: 'Hard',
   [DIFFICULTY.EXPERT]: 'Expert',
   [DIFFICULTY.EVIL]: 'Evil',
+  [DIFFICULTY.HEX]: 'Hex',
 }
 
 export const GAME_MODE = {
@@ -52,6 +56,7 @@ export const LEVELS: Record<GameMode, readonly Difficulty[]> = {
     DIFFICULTY.MEDIUM,
     DIFFICULTY.HARD,
     DIFFICULTY.EXPERT,
+    DIFFICULTY.HEX,
   ],
   [GAME_MODE.KILLER]: DIFFICULTY_ORDER,
 }
@@ -110,6 +115,10 @@ export const DEFAULT_OPTIONS: PlayOptions = {
 export const STANDARD_GRID: Grid = makeGrid({ size: 9, boxRows: 3, boxCols: 3 })
 
 export const FAST_GRID: Grid = makeGrid({ size: 6, boxRows: 2, boxCols: 3 })
+
+export const HEX_GRID: Grid = makeHexGrid()
+
+export const HEX_FILL_BUDGET = 2000
 
 export const DAILY_SEED_STRIDE = 31n
 
@@ -232,6 +241,12 @@ function makeGrid({
     cols,
     boxes,
     houses: [...rows, ...cols, ...boxes],
+    housesOf: all.map((cell) => [
+      rowOf[cell],
+      size + colOf[cell],
+      2 * size + boxOf[cell],
+    ]),
+    slots: [],
     peers: all.map((cell) =>
       all.filter(
         (other) =>
@@ -262,4 +277,104 @@ export const ENTRY_PROBLEM_MESSAGE: Record<EntryProblem, string> = {
   [ENTRY_PROBLEM.MULTIPLE_SOLUTIONS]: 'This puzzle has more than one answer.',
   [ENTRY_PROBLEM.TOO_HARD_TO_CHECK]:
     'Checking this puzzle would take too long.',
+}
+
+function indexIn({ lists, cells }: { lists: number[][]; cells: number }) {
+  const result = Array.from({ length: cells }, () => 0)
+  lists.forEach((list, index) => list.forEach((cell) => (result[cell] = index)))
+  return result
+}
+
+function keyOf({ q, r }: { q: number; r: number }) {
+  return `${q},${r}`
+}
+
+function makeHexGrid(): Grid {
+  const centres = [
+    [0, 0],
+    [2, 1],
+    [-1, 3],
+    [-3, 2],
+    [-2, -1],
+    [1, -3],
+    [3, -2],
+  ]
+  const around = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+    [1, -1],
+    [-1, 1],
+  ]
+  const flowers = centres.map(([q, r]) => [
+    [q, r],
+    ...around.map(([dq, dr]) => [q + dq, r + dr]),
+  ])
+  const hexes = flowers.flat().toSorted((a, b) => a[1] - b[1] || a[0] - b[0])
+  const cellOf = new Map(hexes.map(([q, r], cell) => [keyOf({ q, r }), cell]))
+  const top = hexes[0][1]
+  const offsetCol = hexes.map(([q, r]) => q + Math.floor((r - top) / 2))
+  const left = Math.min(...offsetCol)
+  const rowCount = hexes[hexes.length - 1][1] - top + 1
+  const colCount = Math.max(...offsetCol) - left + 1
+  const slots = Array.from({ length: rowCount }, () =>
+    Array.from({ length: colCount }, () => -1),
+  )
+  hexes.forEach(([, r], cell) => {
+    slots[r - top][offsetCol[cell] - left] = cell
+  })
+  const [rows, cols, slants] = [
+    [1, 0],
+    [0, 1],
+    [-1, 1],
+  ].map(([dq, dr]) =>
+    hexes
+      .filter(([q, r]) => !cellOf.has(keyOf({ q: q - dq, r: r - dr })))
+      .map(([q, r]) => {
+        const line: number[] = []
+        for (
+          let [cq, cr] = [q, r];
+          cellOf.has(keyOf({ q: cq, r: cr }));
+          cq += dq, cr += dr
+        ) {
+          line.push(cellOf.get(keyOf({ q: cq, r: cr }))!)
+        }
+        return line
+      }),
+  )
+  const boxes = flowers.map((flower) =>
+    flower
+      .map(([q, r]) => cellOf.get(keyOf({ q, r }))!)
+      .toSorted((a, b) => a - b),
+  )
+  const houses = [...rows, ...cols, ...slants, ...boxes].filter(
+    (house) => house.length > 1,
+  )
+  const all = hexes.map((_, cell) => cell)
+  return {
+    size: 7,
+    boxRows: 0,
+    boxCols: 0,
+    cells: hexes.length,
+    allDigits: 0b11111110,
+    rowOf: indexIn({ lists: rows, cells: hexes.length }),
+    colOf: indexIn({ lists: cols, cells: hexes.length }),
+    boxOf: indexIn({ lists: boxes, cells: hexes.length }),
+    rows,
+    cols,
+    boxes,
+    houses,
+    housesOf: all.map((cell) =>
+      houses.flatMap((house, index) => (house.includes(cell) ? [index] : [])),
+    ),
+    slots,
+    peers: all.map((cell) =>
+      all.filter(
+        (other) =>
+          other !== cell &&
+          houses.some((house) => house.includes(cell) && house.includes(other)),
+      ),
+    ),
+  }
 }
