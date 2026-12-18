@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   DAILY_SEED_SPREAD,
-  SIZES,
+  SQUARE_SIZES,
 } from '@/games/twoTone/engine/twoTone.constants'
 import {
   decodePuzzle,
@@ -33,7 +33,7 @@ const EXPECTED: Record<number, string> = {
 }
 
 describe('generatePuzzle', { timeout: 10_000 }, () => {
-  it.each(SIZES)(
+  it.each(SQUARE_SIZES)(
     'makes a %i grid that follows every rule and logic alone solves',
     (size) => {
       const puzzle = generatePuzzle({ size, seed: BigInt(size) })
@@ -44,17 +44,20 @@ describe('generatePuzzle', { timeout: 10_000 }, () => {
     },
   )
 
-  it.each(SIZES)('makes the fixed %i grid for its seed', (size) => {
+  it.each(SQUARE_SIZES)('makes the fixed %i grid for its seed', (size) => {
     const puzzle = generatePuzzle({ size, seed: BigInt(size) })
 
     expect(encodePuzzle(puzzle)).toBe(EXPECTED[size])
   })
 
-  it.each(SIZES)('makes the fixed legacy %i grid for its seed', (size) => {
-    const puzzle = generatePuzzle({ size, seed: BigInt(size), legacy: true })
+  it.each(SQUARE_SIZES)(
+    'makes the fixed legacy %i grid for its seed',
+    (size) => {
+      const puzzle = generatePuzzle({ size, seed: BigInt(size), legacy: true })
 
-    expect(encodePuzzle(puzzle)).toBe(EXPECTED_LEGACY[size])
-  })
+      expect(encodePuzzle(puzzle)).toBe(EXPECTED_LEGACY[size])
+    },
+  )
 
   it('makes the fixed daily puzzle for a date', () => {
     const seed = BigInt(epochDay('2026-12-12')) * DAILY_SEED_SPREAD + 12n

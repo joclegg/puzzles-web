@@ -12,11 +12,26 @@ export const GRID_COLUMNS_CLASS: Record<number, string> = {
 export const TILE_CLASS: Record<Tile, string> = {
   [TILE.RED]: 'bg-tt-red border-b-tt-red-edge',
   [TILE.BLUE]: 'bg-tt-blue border-b-tt-blue-edge',
+  [TILE.YELLOW]: 'bg-tt-yellow border-b-tt-yellow-edge',
   [TILE.EMPTY]: 'bg-tt-empty border-b-tt-empty',
 }
 
 export const TILE_NAME: Record<Tile, string> = {
   [TILE.RED]: 'red',
   [TILE.BLUE]: 'blue',
+  [TILE.YELLOW]: 'yellow',
   [TILE.EMPTY]: 'empty',
 }
+
+export const HEX_BOARD_CLASS =
+  'flex w-full max-w-md flex-col lg:max-w-[min(100%,calc((100dvh-16rem)*0.62))]'
+
+export const HEX_ROW_CLASS =
+  'flex w-[calc(100%*14/15)] -mt-[calc(100%*2/15*0.2113)] first:mt-0'
+
+export const HEX_SHIFT_CLASS = 'ml-[calc(100%/15)]'
+
+export const HEX_CELL_CLASS = 'flex-1 px-[1%]'
+
+export const HEX_TILE_CLASS =
+  'relative aspect-[0.866] w-full border-b-0 [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]'

@@ -9,7 +9,7 @@ import {
   puzzleHistoryDetail,
   sizeStats,
 } from '@/shared/game/puzzleSaves.functions'
-import { sizeLabel } from '@/shared/game/puzzleTitle.functions'
+import { twoToneSizeLabel } from '@/games/twoTone/engine/twoTone.functions'
 import { TwoToneGameView } from '@/games/twoTone/ui/TwoToneGameView/TwoToneGameView'
 import { PuzzleHomeView } from '@/shared/screens/PuzzleHomeView/PuzzleHomeView'
 import { TITLE } from '@/games/twoTone/engine/twoToneSaves.constants'
@@ -40,7 +40,7 @@ export function TwoToneView({ screen, id }: { screen: string; id: string }) {
       >
         <SizeStatsTable
           stats={sizeStats({ games, sizes: SIZES })}
-          label={sizeLabel}
+          label={twoToneSizeLabel}
         />
       </PuzzleStatsView>
     )

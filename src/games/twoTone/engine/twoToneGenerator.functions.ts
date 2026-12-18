@@ -1,6 +1,13 @@
 import { createRandom, shuffled } from '@/shared/lib/random.functions'
 import type { Random } from '@/shared/lib/random.types'
-import { COLOURS, RUN, TILE } from '@/games/twoTone/engine/twoTone.constants'
+import {
+  COLOURS,
+  HEX_SHAPE,
+  HEX_SIZE,
+  RUN,
+  TILE,
+} from '@/games/twoTone/engine/twoTone.constants'
+import { generateHexPuzzle } from '@/games/twoTone/engine/twoToneHex.functions'
 import type { Grid, Line, Puzzle } from '@/games/twoTone/engine/twoTone.types'
 import {
   countOf,
@@ -15,14 +22,16 @@ import { solveLogically } from '@/games/twoTone/engine/twoToneSolver.functions'
 
 export function decodePuzzle(text: string): Puzzle {
   const [size, givens, solution] = text.split(';')
+  const hex = size.endsWith(HEX_SHAPE)
   return {
-    givens: parseGrid({ size: Number(size), text: givens }),
-    solution: parseGrid({ size: Number(size), text: solution }),
+    givens: parseGrid({ size: parseInt(size), text: givens, hex }),
+    solution: parseGrid({ size: parseInt(size), text: solution, hex }),
   }
 }
 
 export function encodePuzzle(puzzle: Puzzle): string {
-  return `${puzzle.givens.size};${puzzle.givens.tiles};${puzzle.solution.tiles}`
+  const shape = puzzle.givens.hex ? HEX_SHAPE : ''
+  return `${puzzle.givens.size}${shape};${puzzle.givens.tiles};${puzzle.solution.tiles}`
 }
 
 export function generatePuzzle({
@@ -34,6 +43,9 @@ export function generatePuzzle({
   seed: bigint
   legacy?: boolean
 }): Puzzle {
+  if (size === HEX_SIZE) {
+    return generateHexPuzzle(seed)
+  }
   const random = createRandom(seed)
   const solution = fill({ grid: emptyGrid(size), cell: 0, random, legacy })
   if (solution === null) {

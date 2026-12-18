@@ -29,7 +29,10 @@ import {
   dailySudokuId,
 } from '@/games/sudoku/engine/sudokuBank.functions'
 import { SUDOKU_STATUS } from '@/games/sudoku/engine/sudokuSaves.constants'
-import { SIZES as TWO_TONE_SIZES } from '@/games/twoTone/engine/twoTone.constants'
+import {
+  HEX_SIZE as TWO_TONE_HEX_SIZE,
+  SIZES as TWO_TONE_SIZES,
+} from '@/games/twoTone/engine/twoTone.constants'
 import { LEVELS as WORD_WHEEL_LEVELS } from '@/games/wordWheel/engine/wordWheel.constants'
 import type {
   DailyLeft,
@@ -95,7 +98,7 @@ export function dailiesLeft({
     }).map((size) => ({
       route: GAME_ROUTE.TWO_TONE,
       play: String(size),
-      label: `${size}×${size}`,
+      label: size === TWO_TONE_HEX_SIZE ? 'Hex' : `${size}×${size}`,
     })),
     ...unsolvedSizes({
       games: saves.sightlines,

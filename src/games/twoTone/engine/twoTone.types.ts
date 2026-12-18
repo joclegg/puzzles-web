@@ -21,6 +21,7 @@ export interface Deduction {
 export interface Grid {
   size: number
   tiles: string
+  hex?: boolean
 }
 
 export interface Hint {
