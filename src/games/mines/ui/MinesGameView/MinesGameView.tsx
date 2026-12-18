@@ -388,6 +388,11 @@ export function MinesGameView({ id }: { id: string }) {
           level={level}
           showMines={(lost && mineShown) || shown || solved}
           zoomed={zoomed}
+          flagTargets={
+            flagFrom === null || !settings.flagHighlight
+              ? []
+              : flagTargets({ game, cell: flagFrom })
+          }
           onOpen={onOpen}
           onFlag={onHold}
         />
