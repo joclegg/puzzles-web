@@ -121,23 +121,13 @@ function deduce({
 }
 
 function nearby({ board, cell }: { board: Board; cell: number }): number[] {
-  const row = Math.floor(cell / board.columns)
-  const column = cell % board.columns
-  const result: number[] = []
-  for (let dr = -2; dr <= 2; dr++) {
-    for (let dc = -2; dc <= 2; dc++) {
-      const r = row + dr
-      const c = column + dc
-      if (
-        (dr !== 0 || dc !== 0) &&
-        r >= 0 &&
-        r < board.rows &&
-        c >= 0 &&
-        c < board.columns
-      ) {
-        result.push(r * board.columns + c)
-      }
+  const result = new Set<number>()
+  for (const next of neighbours({ ...board, cell })) {
+    result.add(next)
+    for (const far of neighbours({ ...board, cell: next })) {
+      result.add(far)
     }
   }
-  return result
+  result.delete(cell)
+  return [...result]
 }
