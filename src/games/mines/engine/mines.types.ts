@@ -9,6 +9,7 @@ export interface Board {
   rows: number
   start: number
   mines: boolean[]
+  hex?: boolean
 }
 
 export interface Hint {
@@ -40,4 +41,5 @@ export interface Size {
   columns: number
   rows: number
   mines: number
+  hex?: boolean
 }

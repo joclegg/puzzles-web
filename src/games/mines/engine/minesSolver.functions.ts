@@ -121,6 +121,21 @@ function deduce({
 }
 
 function nearby({ board, cell }: { board: Board; cell: number }): number[] {
+  if (!board.hex) {
+    return squareNearby({ board, cell })
+  }
+  const result = new Set<number>()
+  for (const next of neighbours({ ...board, cell })) {
+    result.add(next)
+    for (const far of neighbours({ ...board, cell: next })) {
+      result.add(far)
+    }
+  }
+  result.delete(cell)
+  return [...result]
+}
+
+function squareNearby({ board, cell }: { board: Board; cell: number }) {
   const row = Math.floor(cell / board.columns)
   const column = cell % board.columns
   const result: number[] = []

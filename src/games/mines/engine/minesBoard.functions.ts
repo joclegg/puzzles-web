@@ -1,10 +1,11 @@
 import type { Board, Size } from '@/games/mines/engine/mines.types'
+import { HEX_SHAPE, HEX_STEPS } from '@/games/mines/engine/mines.constants'
 import { solves } from '@/games/mines/engine/minesSolver.functions'
 import { shuffled } from '@/shared/lib/random.functions'
 import type { Random } from '@/shared/lib/random.types'
 
 export function decodeBoard(text: string): Board {
-  const [columns, rows, start, mines = ''] = text.split(' ')
+  const [columns, rows, start, mines = '', shape = ''] = text.split(' ')
   const cells = Number(columns) * Number(rows)
   const placed = new Set(
     mines
@@ -17,12 +18,19 @@ export function decodeBoard(text: string): Board {
     rows: Number(rows),
     start: Number(start),
     mines: Array.from({ length: cells }, (_, cell) => placed.has(cell)),
+    ...(shape === HEX_SHAPE ? { hex: true } : {}),
   }
 }
 
 export function encodeBoard(board: Board): string {
   const mines = board.mines.flatMap((mine, cell) => (mine ? [cell] : []))
-  return [board.columns, board.rows, board.start, mines.join('.')].join(' ')
+  return [
+    board.columns,
+    board.rows,
+    board.start,
+    mines.join('.'),
+    ...(board.hex ? [HEX_SHAPE] : []),
+  ].join(' ')
 }
 
 export function generateBoard({
@@ -34,7 +42,11 @@ export function generateBoard({
 }): Board {
   const cells = size.columns * size.rows
   const start = random.nextIntBelow(cells)
-  const shape = { columns: size.columns, rows: size.rows }
+  const shape = {
+    columns: size.columns,
+    rows: size.rows,
+    ...(size.hex ? { hex: true } : {}),
+  }
   const clear = new Set([start, ...neighbours({ ...shape, cell: start })])
   const candidates = Array.from({ length: cells }, (_, cell) => cell).filter(
     (cell) => !clear.has(cell),
@@ -62,14 +74,27 @@ export function neighbours({
   columns,
   rows,
   cell,
+  hex = false,
 }: {
   columns: number
   rows: number
   cell: number
+  hex?: boolean
 }): number[] {
   const row = Math.floor(cell / columns)
   const column = cell % columns
   const result: number[] = []
+  if (hex) {
+    const shift = row % 2
+    for (const [dr, dc] of HEX_STEPS) {
+      const r = row + dr
+      const c = column + dc + (dr === 0 ? 0 : shift)
+      if (r >= 0 && r < rows && c >= 0 && c < columns) {
+        result.push(r * columns + c)
+      }
+    }
+    return result
+  }
   for (let dr = -1; dr <= 1; dr++) {
     for (let dc = -1; dc <= 1; dc++) {
       const r = row + dr
