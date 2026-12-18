@@ -116,7 +116,13 @@ describe('brokenRuns', () => {
     })
 
     expect(brokenRuns(game).filter((run) => run.isAcross)).toEqual([
-      { cells: [4, 5], sum: 3, isAcross: true, clueCell: 3 },
+      {
+        cells: [4, 5],
+        sum: 3,
+        isAcross: true,
+        direction: 'across',
+        clueCell: 3,
+      },
     ])
   })
 })
