@@ -1,3 +1,5 @@
+import { sizeLabel } from '@/shared/game/puzzleTitle.functions'
+import { HEX_SIZE } from '@/games/kakuro/engine/kakuro.constants'
 import {
   INPUT_MODE,
   MISTAKE_CHECK,
@@ -44,7 +46,7 @@ export function combinationLines({
   order?: CombinationOrder
 }): CombinationLine[] {
   return selectedCombinations(game).map(({ run, masks, placed }) => ({
-    label: `${run.isAcross ? 'Across' : 'Down'} ${run.sum} in ${run.cells.length}`,
+    label: `${run.direction.charAt(0).toUpperCase()}${run.direction.slice(1)} ${run.sum} in ${run.cells.length}`,
     options: combinationOptions({ masks, placed, order }),
   }))
 }
@@ -108,6 +110,10 @@ export function isSolved(game: KakuroGame): boolean {
   return game.values.every(
     (value, cell) => value === game.puzzle.solution[cell],
   )
+}
+
+export function kakuroSizeLabel(size: number): string {
+  return size === HEX_SIZE ? 'Hex' : sizeLabel(size)
 }
 
 export function mark(game: KakuroGame): KakuroGame {

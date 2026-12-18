@@ -1,6 +1,7 @@
 import type {
   INPUT_MODE,
   MISTAKE_CHECK,
+  RUN_DIRECTION,
 } from '@/games/kakuro/engine/kakuro.constants'
 
 export interface Change {
@@ -50,11 +51,16 @@ export interface Puzzle {
   runsOf: Map<number, Run[]>
   acrossClues: Map<number, number>
   downClues: Map<number, number>
+  slantClues: Map<number, number>
+  hex?: boolean
 }
 
 export interface Run {
   cells: number[]
   sum: number
   isAcross: boolean
+  direction: RunDirection
   clueCell: number
 }
+
+export type RunDirection = (typeof RUN_DIRECTION)[keyof typeof RUN_DIRECTION]

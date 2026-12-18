@@ -1,6 +1,13 @@
 import { dailyIndex, randomIndex } from '@/shared/bank/bank.functions'
 import { fetchBankLines } from '@/shared/bank/bank.hooks'
-import { FIRST_DAY } from '@/games/kakuro/engine/kakuro.constants'
+import {
+  DAILY_SEED_SPREAD,
+  FIRST_DAY,
+  HEX_SIZE,
+} from '@/games/kakuro/engine/kakuro.constants'
+import { generateHexPuzzle } from '@/games/kakuro/engine/kakuroHex.functions'
+import { encodePuzzle } from '@/games/kakuro/engine/kakuroPuzzle.functions'
+import { epochDay } from '@/shared/lib/date.functions'
 import { GAMES_KEY } from '@/games/kakuro/engine/kakuroSaves.constants'
 import { usePuzzleGames } from '@/shared/game/puzzleGame.hooks'
 import { dailyPuzzleId } from '@/shared/game/puzzleSaves.functions'
@@ -11,6 +18,15 @@ export function useKakuroGames() {
   const saves = usePuzzleGames({ key: GAMES_KEY, route: GAME_ROUTE.KAKURO })
 
   async function startRandom(size: number) {
+    if (size === HEX_SIZE) {
+      const seed = newSeed()
+      saves.startAndOpen({
+        id: `random_${seed}`,
+        size,
+        puzzle: encodePuzzle(generateHexPuzzle(seed)),
+      })
+      return
+    }
     const lines = await fetchBankLines(`kakuro/${size}.txt`)
     const index = randomIndex({ count: lines.length, seed: newSeed() })
     saves.startAndOpen({
@@ -23,6 +39,15 @@ export function useKakuroGames() {
   async function openDaily({ date, size }: { date: string; size: number }) {
     const id = dailyPuzzleId({ date, size })
     if (saves.openExisting(id)) {
+      return
+    }
+    if (size === HEX_SIZE) {
+      const seed = BigInt(epochDay(date)) * DAILY_SEED_SPREAD + BigInt(size)
+      saves.startAndOpen({
+        id,
+        size,
+        puzzle: encodePuzzle(generateHexPuzzle(seed)),
+      })
       return
     }
     const lines = await fetchBankLines(`kakuro/${size}.txt`)

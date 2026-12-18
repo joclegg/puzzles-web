@@ -5,7 +5,10 @@ import { GAME_STATUS } from '@/games/fiveLetters/engine/fiveLettersSaves.constan
 import { dailyId } from '@/games/fiveLetters/engine/fiveLettersSaves.functions'
 import { SIZES as CROSSWORD_SIZES } from '@/games/crossword/engine/crossword.constants'
 import { crosswordSizeLabel } from '@/games/crossword/engine/crosswordSaves.functions'
-import { SIZES as KAKURO_SIZES } from '@/games/kakuro/engine/kakuro.constants'
+import {
+  HEX_SIZE as KAKURO_HEX_SIZE,
+  SIZES as KAKURO_SIZES,
+} from '@/games/kakuro/engine/kakuro.constants'
 import {
   DAILY_PREFIX,
   PUZZLE_STATUS,
@@ -119,7 +122,7 @@ export function dailiesLeft({
       (size) => ({
         route: GAME_ROUTE.KAKURO,
         play: String(size),
-        label: `${size}×${size}`,
+        label: size === KAKURO_HEX_SIZE ? 'Hex' : `${size}×${size}`,
       }),
     ),
     ...unsolvedLevels({

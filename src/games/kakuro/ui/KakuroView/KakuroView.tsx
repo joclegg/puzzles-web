@@ -9,7 +9,7 @@ import {
   puzzleHistoryDetail,
   sizeStats,
 } from '@/shared/game/puzzleSaves.functions'
-import { sizeLabel } from '@/shared/game/puzzleTitle.functions'
+import { kakuroSizeLabel } from '@/games/kakuro/engine/kakuro.functions'
 import { KakuroGameView } from '@/games/kakuro/ui/KakuroGameView/KakuroGameView'
 import { PuzzleHomeView } from '@/shared/screens/PuzzleHomeView/PuzzleHomeView'
 import { TITLE } from '@/games/kakuro/engine/kakuroSaves.constants'
@@ -40,7 +40,7 @@ export function KakuroView({ screen, id }: { screen: string; id: string }) {
       >
         <SizeStatsTable
           stats={sizeStats({ games, sizes: SIZES })}
-          label={sizeLabel}
+          label={kakuroSizeLabel}
         />
       </PuzzleStatsView>
     )

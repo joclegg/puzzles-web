@@ -15,10 +15,34 @@ describe('createPuzzle', () => {
     })
 
     expect(puzzle.runs).toEqual([
-      { cells: [4, 5], sum: 3, isAcross: true, clueCell: 3 },
-      { cells: [7, 8], sum: 7, isAcross: true, clueCell: 6 },
-      { cells: [4, 7], sum: 4, isAcross: false, clueCell: 1 },
-      { cells: [5, 8], sum: 6, isAcross: false, clueCell: 2 },
+      {
+        cells: [4, 5],
+        sum: 3,
+        isAcross: true,
+        direction: 'across',
+        clueCell: 3,
+      },
+      {
+        cells: [7, 8],
+        sum: 7,
+        isAcross: true,
+        direction: 'across',
+        clueCell: 6,
+      },
+      {
+        cells: [4, 7],
+        sum: 4,
+        isAcross: false,
+        direction: 'down',
+        clueCell: 1,
+      },
+      {
+        cells: [5, 8],
+        sum: 6,
+        isAcross: false,
+        direction: 'down',
+        clueCell: 2,
+      },
     ])
   })
 })
