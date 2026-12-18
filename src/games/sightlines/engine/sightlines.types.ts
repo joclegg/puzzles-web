@@ -27,6 +27,7 @@ export type Dot = (typeof DOT)[keyof typeof DOT]
 export interface Grid {
   size: number
   dots: string
+  hex?: boolean
 }
 
 export interface Hint {

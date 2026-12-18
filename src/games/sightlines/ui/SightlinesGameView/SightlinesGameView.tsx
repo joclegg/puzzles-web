@@ -10,7 +10,6 @@ import { ArrowLeftRight, Lightbulb, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { usePuzzleGame } from '@/shared/game/puzzleGame.hooks'
-import { puzzleTitle } from '@/shared/game/puzzleTitle.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { navigate } from '@/shared/lib/route.hooks'
 import { useStoredState } from '@/shared/storage/storage.hooks'
@@ -27,6 +26,7 @@ import {
   tap,
   undo,
   withHint,
+  sightlinesSizeLabel,
 } from '@/games/sightlines/engine/sightlines.functions'
 import { useSightlinesGames } from '@/games/sightlines/engine/sightlines.hooks'
 import type {
@@ -187,7 +187,10 @@ export function SightlinesGameView({ id }: { id: string }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center gap-3 px-4 pb-6">
       <div className="w-full">
-        <ScreenHeader title={puzzleTitle(saved)} back={[GAME_ROUTE.SIGHTLINES]}>
+        <ScreenHeader
+          title={OPTIONS.title(saved)}
+          back={[GAME_ROUTE.SIGHTLINES]}
+        >
           <Button
             size={BUTTON_SIZE.ICON}
             aria-label="Undo the last tap"
@@ -286,6 +289,7 @@ export function SightlinesGameView({ id }: { id: string }) {
       <SightlinesBoard
         size={game.grid.size}
         dots={game.grid.dots}
+        hex={game.grid.hex}
         numbers={game.puzzle.numbers}
         walls={game.puzzle.walls}
         seen={
@@ -332,7 +336,7 @@ export function SightlinesGameView({ id }: { id: string }) {
           puzzleId: saved.puzzleId,
           dayOf: (ms) => todayIso(new Date(ms)),
         })}
-        newLabel={`${saved.size}×${saved.size}`}
+        newLabel={sightlinesSizeLabel(saved.size)}
         onNew={() => saves.startRandom(saved.size)}
         newBest={result?.newBest ?? false}
         stats={[

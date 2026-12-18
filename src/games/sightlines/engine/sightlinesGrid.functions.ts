@@ -1,9 +1,17 @@
-import { DIRECTIONS, DOT } from '@/games/sightlines/engine/sightlines.constants'
+import {
+  DIRECTIONS,
+  DOT,
+  HEX_DIRECTIONS,
+} from '@/games/sightlines/engine/sightlines.constants'
 import type {
   Direction,
   Dot,
   Grid,
 } from '@/games/sightlines/engine/sightlines.types'
+
+export function directionsOf(grid: Grid): readonly Direction[] {
+  return grid.hex ? HEX_DIRECTIONS : DIRECTIONS
+}
 
 export function dotAt({ grid, cell }: { grid: Grid; cell: number }): Dot {
   return grid.dots[cell] as Dot
@@ -13,8 +21,16 @@ export function isFull(grid: Grid): boolean {
   return !grid.dots.includes(DOT.EMPTY)
 }
 
-export function parseGrid({ size, text }: { size: number; text: string }) {
-  return { size, dots: text.replace(/\s/g, '') }
+export function parseGrid({
+  size,
+  text,
+  hex = false,
+}: {
+  size: number
+  text: string
+  hex?: boolean
+}): Grid {
+  return { size, dots: text.replace(/\s/g, ''), hex }
 }
 
 export function ray({
@@ -26,6 +42,9 @@ export function ray({
   cell: number
   direction: Direction
 }): number[] {
+  if (grid.hex) {
+    return hexRay({ grid, cell, direction })
+  }
   const cells: number[] = []
   let row = Math.floor(cell / grid.size) + direction.rowStep
   let col = (cell % grid.size) + direction.colStep
@@ -68,14 +87,14 @@ export function seen({
 }
 
 export function seenAll({ grid, cell }: { grid: Grid; cell: number }) {
-  return DIRECTIONS.reduce(
+  return directionsOf(grid).reduce(
     (sum, direction) => sum + seen({ grid, cell, direction }),
     0,
   )
 }
 
 export function totalReach({ grid, cell }: { grid: Grid; cell: number }) {
-  return DIRECTIONS.reduce(
+  return directionsOf(grid).reduce(
     (sum, direction) => sum + reach({ grid, cell, direction }),
     0,
   )
@@ -91,7 +110,7 @@ export function withDot({
   dot: Dot
 }): Grid {
   return {
-    size: grid.size,
+    ...grid,
     dots: grid.dots.slice(0, cell) + dot + grid.dots.slice(cell + 1),
   }
 }
@@ -105,4 +124,28 @@ function countWhile({
 }): number {
   const stop = cells.findIndex((cell) => !keep(cell))
   return stop === -1 ? cells.length : stop
+}
+
+function hexRay({
+  grid,
+  cell,
+  direction,
+}: {
+  grid: Grid
+  cell: number
+  direction: Direction
+}): number[] {
+  const rows = grid.dots.length / grid.size
+  const cells: number[] = []
+  let row = Math.floor(cell / grid.size)
+  let axial = (cell % grid.size) - Math.floor(row / 2)
+  for (;;) {
+    row += direction.rowStep
+    axial += direction.colStep
+    const col = axial + Math.floor(row / 2)
+    if (row < 0 || row >= rows || col < 0 || col >= grid.size) {
+      return cells
+    }
+    cells.push(row * grid.size + col)
+  }
 }

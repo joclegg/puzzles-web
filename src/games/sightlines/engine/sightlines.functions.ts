@@ -1,6 +1,7 @@
+import { sizeLabel } from '@/shared/game/puzzleTitle.functions'
 import {
-  DIRECTIONS,
   DOT,
+  HEX_SIZE,
   HINT_KIND,
   NEXT_DOT,
   REASON_MESSAGE,
@@ -16,6 +17,7 @@ import {
   dotAt,
   ray,
   withDot,
+  directionsOf,
 } from '@/games/sightlines/engine/sightlinesGrid.functions'
 import {
   givensOf,
@@ -106,6 +108,10 @@ export function replay({
   return { puzzle, grid, changes, hint: null }
 }
 
+export function sightlinesSizeLabel(size: number): string {
+  return size === HEX_SIZE ? 'Hex' : sizeLabel(size)
+}
+
 export function tap({ game, cell }: { game: SightlinesGame; cell: number }) {
   return setDot({ game, cell, change: (current) => NEXT_DOT[current] })
 }
@@ -144,7 +150,7 @@ export function withHint(game: SightlinesGame): SightlinesGame {
     return { ...game, hint: null }
   }
   const sight = [
-    ...DIRECTIONS.flatMap((direction) =>
+    ...directionsOf(game.grid).flatMap((direction) =>
       ray({ grid: game.grid, cell: deduction.source, direction }),
     ),
     deduction.source,

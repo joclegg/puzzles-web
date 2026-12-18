@@ -16,13 +16,30 @@ export const NEXT_DOT: Record<Dot, Dot> = {
   [DOT.RED]: DOT.EMPTY,
 }
 
-export const SIZES = [4, 5, 6, 7, 8, 9]
+export const HEX_SIZE = 10
+
+export const HEX_COLUMNS = 7
+
+export const HEX_ROWS = 12
+
+export const HEX_SHAPE = 'h'
+
+export const SIZES = [4, 5, 6, 7, 8, 9, HEX_SIZE]
 
 export const DIRECTIONS: readonly Direction[] = [
   { rowStep: -1, colStep: 0 },
   { rowStep: 1, colStep: 0 },
   { rowStep: 0, colStep: -1 },
   { rowStep: 0, colStep: 1 },
+]
+
+export const HEX_DIRECTIONS: readonly Direction[] = [
+  { rowStep: 0, colStep: 1 },
+  { rowStep: 0, colStep: -1 },
+  { rowStep: 1, colStep: 0 },
+  { rowStep: -1, colStep: 0 },
+  { rowStep: -1, colStep: 1 },
+  { rowStep: 1, colStep: -1 },
 ]
 
 export const RED_CHANCE = 0.3
