@@ -7,7 +7,11 @@ import {
   typeLetter,
   undo,
 } from '@/games/crossword/engine/crossword.functions'
-import type { CrosswordGame } from '@/games/crossword/engine/crossword.types'
+import { DIRECTION } from '@/games/crossword/engine/crossword.constants'
+import type {
+  CrosswordGame,
+  Direction,
+} from '@/games/crossword/engine/crossword.types'
 import { findHint } from '@/games/crossword/engine/crosswordHint.functions'
 import { createPuzzle } from '@/games/crossword/engine/crosswordPuzzle.functions'
 
@@ -17,9 +21,15 @@ function withEntries(entries: string): CrosswordGame {
   return { ...newGame({ puzzle: SMALL }), entries: [...entries] }
 }
 
-function wordOf({ number, isAcross }: { number: number; isAcross: boolean }) {
+function wordOf({
+  number,
+  direction,
+}: {
+  number: number
+  direction: Direction
+}) {
   const word = SMALL.words.find(
-    (it) => it.number === number && it.isAcross === isAcross,
+    (it) => it.number === number && it.direction === direction,
   )
   if (word === undefined) {
     throw new Error('missing word')
@@ -47,7 +57,7 @@ describe('findHint', () => {
   it('points at the first empty cell of the current word', () => {
     const game = selectWord({
       game: withEntries('C..O#....'),
-      word: wordOf({ number: 3, isAcross: true }),
+      word: wordOf({ number: 3, direction: DIRECTION.ACROSS }),
     })
 
     expect(findHint(game)).toEqual({
@@ -61,7 +71,7 @@ describe('findHint', () => {
     const game = {
       ...withEntries('CATO#.W..'),
       selected: 0,
-      isAcross: true,
+      direction: DIRECTION.ACROSS,
     }
 
     expect(findHint(game)?.cell).toBe(7)
@@ -71,7 +81,7 @@ describe('findHint', () => {
     const game = {
       ...withEntries('C.TO#OWIP'),
       selected: 2,
-      isAcross: false,
+      direction: DIRECTION.DOWN,
     }
 
     expect(findHint(game)?.cell).toBe(1)

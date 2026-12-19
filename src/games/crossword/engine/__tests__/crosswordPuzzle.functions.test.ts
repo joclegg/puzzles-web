@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
+import { DIRECTION } from '@/games/crossword/engine/crossword.constants'
 import {
   clueLabel,
   createPuzzle,
   decodePuzzle,
   parseClues,
 } from '@/games/crossword/engine/crosswordPuzzle.functions'
+
+const HEX = 'h4;T#UP#PAL#A###C#ASKPEEK#CS###R#IA#E####KNEW##F#NE##DUE#S##RAGS'
 
 const SMALL =
   '11;SIDLE#FIFTHO#O#X#O#E#YBEE#AUSTEREE###M#T#L#NRATE#RETINA##W#J#R#N##PREFAB#UGLYL#L#B#H###OAFFABLE#WOKZ#T#E#R#A#EABHOR#BAGEL'
@@ -50,10 +53,20 @@ describe('createPuzzle', () => {
     const puzzle = createPuzzle({ size: 3, solution: [...'CATO#OWIP'] })
 
     expect(puzzle.words).toEqual([
-      { number: 1, isAcross: true, cells: [0, 1, 2], answer: 'CAT' },
-      { number: 3, isAcross: true, cells: [6, 7, 8], answer: 'WIP' },
-      { number: 1, isAcross: false, cells: [0, 3, 6], answer: 'COW' },
-      { number: 2, isAcross: false, cells: [2, 5, 8], answer: 'TOP' },
+      {
+        number: 1,
+        direction: DIRECTION.ACROSS,
+        cells: [0, 1, 2],
+        answer: 'CAT',
+      },
+      {
+        number: 3,
+        direction: DIRECTION.ACROSS,
+        cells: [6, 7, 8],
+        answer: 'WIP',
+      },
+      { number: 1, direction: DIRECTION.DOWN, cells: [0, 3, 6], answer: 'COW' },
+      { number: 2, direction: DIRECTION.DOWN, cells: [2, 5, 8], answer: 'TOP' },
     ])
     expect([...puzzle.numbers]).toEqual([
       [0, 1],
@@ -80,6 +93,49 @@ describe('decodePuzzle', () => {
     const answers = decodePuzzle(SMALL).words.map((word) => word.answer)
 
     expect(answers.filter((answer) => !SMALL_CLUES.has(answer))).toEqual([])
+  })
+})
+
+describe('hex puzzles', () => {
+  it('reads a hex line and finds its words in three directions', () => {
+    const puzzle = decodePuzzle(HEX)
+
+    expect(puzzle.isHex).toBe(true)
+    expect(puzzle.size).toBe(4)
+    expect(puzzle.solution).toHaveLength(61)
+    expect(puzzle.words.map((word) => word.answer)).toEqual([
+      'PAL',
+      'ASK',
+      'PEEK',
+      'KNEW',
+      'DUE',
+      'RAGS',
+      'TACKINESS',
+      'PASSE',
+      'FUR',
+      'ULCER',
+      'SCANNER',
+    ])
+  })
+
+  it('reads each word along its own line of hexes', () => {
+    const words = decodePuzzle(HEX).words
+
+    expect(words.find((word) => word.answer === 'TACKINESS')).toEqual({
+      number: 1,
+      direction: DIRECTION.DOWN,
+      cells: [0, 6, 13, 21, 30, 39, 47, 54, 60],
+      answer: 'TACKINESS',
+    })
+    expect(words.find((word) => word.answer === 'SCANNER')?.direction).toBe(
+      DIRECTION.DOWN_LEFT,
+    )
+  })
+
+  it('does not count two touching letters as a word', () => {
+    const words = decodePuzzle(HEX).words
+
+    expect(words.every((word) => word.cells.length >= 3)).toBe(true)
   })
 })
 

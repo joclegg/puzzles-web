@@ -22,10 +22,18 @@ import {
   undo,
   wrongCells,
 } from '@/games/crossword/engine/crossword.functions'
+import { DIRECTION } from '@/games/crossword/engine/crossword.constants'
 import type { CrosswordGame } from '@/games/crossword/engine/crossword.types'
-import { createPuzzle } from '@/games/crossword/engine/crosswordPuzzle.functions'
+import {
+  createPuzzle,
+  decodePuzzle,
+} from '@/games/crossword/engine/crosswordPuzzle.functions'
 
 const SMALL = createPuzzle({ size: 3, solution: [...'CATO#OWIP'] })
+
+const HEX = decodePuzzle(
+  'h4;T#UP#PAL#A###C#ASKPEEK#CS###R#IA#E####KNEW##F#NE##DUE#S##RAGS',
+)
 
 function keys({ game, presses }: { game: CrosswordGame; presses: string[] }) {
   return presses.reduce(
@@ -39,7 +47,7 @@ describe('typing', () => {
     const game = newGame({ puzzle: SMALL })
 
     expect(game.selected).toBe(0)
-    expect(game.isAcross).toBe(true)
+    expect(game.direction).toBe(DIRECTION.ACROSS)
   })
 
   it('puts an uppercase letter in the cell and moves along the word', () => {
@@ -57,7 +65,7 @@ describe('typing', () => {
 
     expect(encodeEntries(game)).toBe('CAT.#....')
     expect(game.selected).toBe(6)
-    expect(game.isAcross).toBe(true)
+    expect(game.direction).toBe(DIRECTION.ACROSS)
   })
 
   it('skips filled cells of the word', () => {
@@ -194,7 +202,7 @@ describe('backspace', () => {
     const game = backspace(filled)
 
     expect(game.selected).toBe(2)
-    expect(game.isAcross).toBe(true)
+    expect(game.direction).toBe(DIRECTION.ACROSS)
     expect(encodeEntries(game)).toBe('CA..#....')
   })
 
@@ -202,7 +210,7 @@ describe('backspace', () => {
     const game = backspace(newGame({ puzzle: SMALL }))
 
     expect(game.selected).toBe(8)
-    expect(game.isAcross).toBe(false)
+    expect(game.direction).toBe(DIRECTION.DOWN)
   })
 
   it('never needs two presses for one letter', () => {
@@ -225,14 +233,14 @@ describe('selection', () => {
   it('toggles direction when the selected cell is tapped again', () => {
     const game = tapCell({ game: newGame({ puzzle: SMALL }), cell: 0 })
 
-    expect(game.isAcross).toBe(false)
+    expect(game.direction).toBe(DIRECTION.DOWN)
     expect(currentWord(game).answer).toBe('COW')
   })
 
   it('uses the only direction a cell has', () => {
     const game = tapCell({ game: newGame({ puzzle: SMALL }), cell: 3 })
 
-    expect(game.isAcross).toBe(false)
+    expect(game.direction).toBe(DIRECTION.DOWN)
   })
 
   it('ignores blocks', () => {
@@ -250,7 +258,7 @@ describe('selection', () => {
     const moved = moveArrow({ game: turned, isAcross: false, step: 1 })
 
     expect(turned.selected).toBe(0)
-    expect(turned.isAcross).toBe(false)
+    expect(turned.direction).toBe(DIRECTION.DOWN)
     expect(moved.selected).toBe(3)
   })
 
@@ -266,7 +274,7 @@ describe('selection', () => {
   it('toggles direction with Space', () => {
     const game = keys({ game: newGame({ puzzle: SMALL }), presses: [' '] })
 
-    expect(game.isAcross).toBe(false)
+    expect(game.direction).toBe(DIRECTION.DOWN)
   })
 
   it('moves through the clues with Tab and Shift+Tab, wrapping', () => {
@@ -284,6 +292,44 @@ describe('selection', () => {
     })
 
     expect(game.selected).toBe(2)
+  })
+})
+
+describe('hex selection', () => {
+  it('cycles through all three directions on a cell in three words', () => {
+    const start = tapCell({ game: newGame({ puzzle: HEX }), cell: 39 })
+    const second = tapCell({ game: start, cell: 39 })
+    const third = tapCell({ game: second, cell: 39 })
+    const fourth = tapCell({ game: third, cell: 39 })
+
+    expect(currentWord(start).answer).toBe('KNEW')
+    expect(currentWord(second).answer).toBe('TACKINESS')
+    expect(currentWord(third).answer).toBe('SCANNER')
+    expect(currentWord(fourth).answer).toBe('KNEW')
+  })
+
+  it('moves down the current diagonal with the up and down arrows', () => {
+    const game = selectWord({
+      game: newGame({ puzzle: HEX }),
+      word: HEX.words[9],
+    })
+
+    expect(game.selected).toBe(2)
+    expect(pressKey({ game, key: 'ArrowDown' })?.selected).toBe(7)
+  })
+
+  it('types along a down-left word', () => {
+    const game = selectWord({
+      game: newGame({ puzzle: HEX }),
+      word: HEX.words[9],
+    })
+    const typed = [...'ULC'].reduce(
+      (state, letter) => typeLetter({ game: state, letter }),
+      game,
+    )
+
+    expect(typed.selected).toBe(20)
+    expect(currentWord(typed).answer).toBe('ULCER')
   })
 })
 
@@ -306,7 +352,7 @@ describe('mobile input', () => {
   it('reads a typed space as a direction toggle', () => {
     const game = applyInput({ game: newGame({ puzzle: SMALL }), value: '  ' })
 
-    expect(game.isAcross).toBe(false)
+    expect(game.direction).toBe(DIRECTION.DOWN)
   })
 })
 
