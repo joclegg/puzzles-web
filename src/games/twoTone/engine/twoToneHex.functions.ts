@@ -7,8 +7,15 @@ import {
   HEX_STEPS,
   RUN,
   TILE,
+  WHY,
 } from '@/games/twoTone/engine/twoTone.constants'
-import type { Grid, Puzzle } from '@/games/twoTone/engine/twoTone.types'
+import type {
+  Grid,
+  Puzzle,
+  RuledOut,
+  Tile,
+  Why,
+} from '@/games/twoTone/engine/twoTone.types'
 
 export function generateHexPuzzle({
   size,
@@ -128,6 +135,38 @@ export function hexNext(grid: Grid): { cell: number; tile: string } | null {
     }
   }
   return null
+}
+
+export function hexRuledOut({
+  grid,
+  cell,
+  answer,
+}: {
+  grid: Grid
+  cell: number
+  answer: Tile
+}): RuledOut[] {
+  const linesOf = linesByCell({
+    lines: hexLines(grid),
+    cells: grid.tiles.length,
+  })
+  const result: RuledOut[] = []
+  for (const colour of HEX_COLOURS) {
+    if (colour === answer) {
+      continue
+    }
+    const tiles =
+      grid.tiles.slice(0, cell) + colour + grid.tiles.slice(cell + 1)
+    const line = linesOf[cell].find((it) => !hexLineOk({ tiles, line: it }))
+    if (line !== undefined) {
+      result.push({
+        tile: colour,
+        why: whyOf({ tiles, line, cell, colour }),
+        line,
+      })
+    }
+  }
+  return result
 }
 
 function cellAt({
@@ -252,4 +291,31 @@ function solveHex({
     }
   }
   return current.includes(TILE.EMPTY) ? null : current
+}
+
+function whyOf({
+  tiles,
+  line,
+  cell,
+  colour,
+}: {
+  tiles: string
+  line: number[]
+  cell: number
+  colour: Tile
+}): Why {
+  const at = line.indexOf(cell)
+  for (
+    let start = Math.max(0, at - RUN + 1);
+    start <= Math.min(at, line.length - RUN);
+    start++
+  ) {
+    if (line.slice(start, start + RUN).every((it) => tiles[it] === colour)) {
+      return WHY.RUN
+    }
+  }
+  const cap = Math.ceil(line.length / HEX_COLOURS.length)
+  return line.filter((it) => tiles[it] === colour).length > cap
+    ? WHY.MANY
+    : WHY.ROOM
 }
