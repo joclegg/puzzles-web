@@ -7,6 +7,7 @@ import type {
   InputMode,
   MistakeCheck,
   PlayOptions,
+  SquareMode,
 } from '@/games/sudoku/engine/sudoku.types'
 
 export const NO_CAGE = -1
@@ -40,13 +41,57 @@ export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
 export const GAME_MODE = {
   CLASSIC: 'classic',
   KILLER: 'killer',
+  HEX: 'hex',
+  KILLER_HEX: 'killerHex',
 } as const
 
 export const GAME_MODES: readonly GameMode[] = Object.values(GAME_MODE)
 
+export const SQUARE_MODES: readonly SquareMode[] = [
+  GAME_MODE.CLASSIC,
+  GAME_MODE.KILLER,
+]
+
+export const SETTINGS_MODE: Record<GameMode, SquareMode> = {
+  [GAME_MODE.CLASSIC]: GAME_MODE.CLASSIC,
+  [GAME_MODE.KILLER]: GAME_MODE.KILLER,
+  [GAME_MODE.HEX]: GAME_MODE.CLASSIC,
+  [GAME_MODE.KILLER_HEX]: GAME_MODE.KILLER,
+}
+
 export const GAME_MODE_LABEL: Record<GameMode, string> = {
   [GAME_MODE.CLASSIC]: 'Classic',
   [GAME_MODE.KILLER]: 'Killer',
+  [GAME_MODE.HEX]: 'Hex',
+  [GAME_MODE.KILLER_HEX]: 'Killer hex',
+}
+
+export const HEX_LEVELS: readonly Difficulty[] = [
+  DIFFICULTY.EASY,
+  DIFFICULTY.MEDIUM,
+  DIFFICULTY.HARD,
+]
+
+export const HEX_EXTRA_GIVENS: Record<Difficulty, number> = {
+  [DIFFICULTY.FAST]: 0,
+  [DIFFICULTY.BEGINNER]: 0,
+  [DIFFICULTY.EASY]: 10,
+  [DIFFICULTY.MEDIUM]: 4,
+  [DIFFICULTY.HARD]: 0,
+  [DIFFICULTY.EXPERT]: 0,
+  [DIFFICULTY.EVIL]: 0,
+  [DIFFICULTY.HEX]: 0,
+}
+
+export const HEX_CAGE_SIZE: Record<Difficulty, number> = {
+  [DIFFICULTY.FAST]: 2,
+  [DIFFICULTY.BEGINNER]: 2,
+  [DIFFICULTY.EASY]: 2,
+  [DIFFICULTY.MEDIUM]: 3,
+  [DIFFICULTY.HARD]: 4,
+  [DIFFICULTY.EXPERT]: 4,
+  [DIFFICULTY.EVIL]: 4,
+  [DIFFICULTY.HEX]: 4,
 }
 
 export const LEVELS: Record<GameMode, readonly Difficulty[]> = {
@@ -56,9 +101,10 @@ export const LEVELS: Record<GameMode, readonly Difficulty[]> = {
     DIFFICULTY.MEDIUM,
     DIFFICULTY.HARD,
     DIFFICULTY.EXPERT,
-    DIFFICULTY.HEX,
   ],
   [GAME_MODE.KILLER]: DIFFICULTY_ORDER,
+  [GAME_MODE.HEX]: HEX_LEVELS,
+  [GAME_MODE.KILLER_HEX]: HEX_LEVELS,
 }
 
 export const INPUT_MODE = {
@@ -117,6 +163,8 @@ export const STANDARD_GRID: Grid = makeGrid({ size: 9, boxRows: 3, boxCols: 3 })
 export const FAST_GRID: Grid = makeGrid({ size: 6, boxRows: 2, boxCols: 3 })
 
 export const HEX_GRID: Grid = makeHexGrid()
+
+export const HEX_ADJACENT: number[][] = hexAdjacent(HEX_GRID)
 
 export const HEX_FILL_BUDGET = 2000
 
@@ -277,6 +325,20 @@ export const ENTRY_PROBLEM_MESSAGE: Record<EntryProblem, string> = {
   [ENTRY_PROBLEM.MULTIPLE_SOLUTIONS]: 'This puzzle has more than one answer.',
   [ENTRY_PROBLEM.TOO_HARD_TO_CHECK]:
     'Checking this puzzle would take too long.',
+}
+
+function hexAdjacent(grid: Grid): number[][] {
+  const result: number[][] = Array.from({ length: grid.cells }, () => [])
+  for (const line of grid.houses.slice(
+    0,
+    grid.houses.length - grid.boxes.length,
+  )) {
+    line.slice(1).forEach((cell, index) => {
+      result[cell].push(line[index])
+      result[line[index]].push(cell)
+    })
+  }
+  return result.map((cells) => cells.toSorted((a, b) => a - b))
 }
 
 function indexIn({ lists, cells }: { lists: number[][]; cells: number }) {

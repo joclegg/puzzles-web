@@ -109,7 +109,7 @@ export function SudokuHomeView({ play }: { play?: string }) {
       definition={DEFINITION}
       title={TITLE}
       icon={<SudokuIcon />}
-      tagline="Classic and killer, from 6x6 to evil"
+      tagline="Classic, killer and hex, from 6x6 to evil"
       dailyResults={dailyResults(games)}
       dailyTotal={GAME_MODES.flatMap((each) => LEVELS[each]).length}
       statsLabel="Best times"

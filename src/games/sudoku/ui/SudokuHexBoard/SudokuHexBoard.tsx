@@ -15,6 +15,7 @@ import {
   HEX_SHIFT_CLASS,
   HEX_TILE_CLASS,
 } from '@/games/sudoku/ui/SudokuHexBoard/SudokuHexBoard.constants'
+import { hexOutline } from '@/games/sudoku/ui/SudokuHexBoard/SudokuHexBoard.functions'
 
 export function SudokuHexBoard({
   game,
@@ -31,13 +32,39 @@ export function SudokuHexBoard({
   const noteDigit = noteHighlightDigit(game)
   const clashes = game.rejected?.clashes ?? new Set<number>()
   const digits = Array.from({ length: grid.size }, (_, i) => i + 1)
+  const puzzle = game.puzzle
+  const outline = hexOutline({ grid, cageIndexByCell: puzzle.cageIndexByCell })
+  const sumCells = new Map(
+    puzzle.cages.map((cage, index) => [Math.min(...cage.cells), index]),
+  )
 
   return (
     <div
       role="grid"
       aria-label="Board"
-      className="@container flex w-full max-w-md flex-col lg:max-w-[min(100%,calc(100dvh-16rem))]"
+      className="@container relative flex w-full max-w-md flex-col lg:max-w-[min(100%,calc(100dvh-16rem))]"
     >
+      <svg
+        aria-hidden
+        viewBox={`0 0 ${outline.width} ${outline.height}`}
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 z-10 size-full"
+      >
+        <path
+          d={outline.cages}
+          fill="none"
+          strokeDasharray="4 3"
+          vectorEffect="non-scaling-stroke"
+          className="stroke-sd-cage stroke-[1.5]"
+        />
+        <path
+          d={outline.flowers}
+          fill="none"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          className="stroke-sd-thick stroke-[2.5]"
+        />
+      </svg>
       {grid.slots.map((slots, row) => (
         <div
           key={row}
@@ -56,11 +83,15 @@ export function SudokuHexBoard({
             const given = isGiven({ game, cell })
             const wrong = isWrong({ game, cell }) || clashes.has(cell)
             const highlight = highlightOf({ game, cell })
+            const sumCage = sumCells.get(cell)
             const label = [
               `Flower ${grid.boxOf[cell] + 1} cell ${grid.boxes[grid.boxOf[cell]].indexOf(cell) + 1}`,
               value !== 0 ? String(value) : 'empty',
               given ? 'given' : null,
               wrong ? 'wrong' : null,
+              sumCage !== undefined
+                ? `cage ${puzzle.cages[sumCage].sum}`
+                : null,
             ]
               .filter(Boolean)
               .join(', ')
@@ -86,6 +117,14 @@ export function SudokuHexBoard({
                     'text-sd-highlighted-note',
                 )}
               >
+                {sumCage !== undefined && (
+                  <span
+                    aria-hidden
+                    className="absolute top-[22%] left-[18%] text-[2.2cqw] leading-none font-semibold text-sd-cage-sum"
+                  >
+                    {puzzle.cages[sumCage].sum}
+                  </span>
+                )}
                 {value !== 0 ? (
                   value
                 ) : game.notes[cell] !== 0 ? (

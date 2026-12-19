@@ -1,18 +1,33 @@
 import { createRandom, shuffled } from '@/shared/lib/random.functions'
 import type { Random } from '@/shared/lib/random.types'
 import {
+  GAME_MODE,
+  HEX_ADJACENT,
+  HEX_CAGE_SIZE,
+  HEX_EXTRA_GIVENS,
   HEX_FILL_BUDGET,
   HEX_GRID,
 } from '@/games/sudoku/engine/sudoku.constants'
+import { countSolutions } from '@/games/sudoku/engine/sudokuSolver.functions'
 import {
   bitCount,
   createPuzzle,
   digitBit,
   singleDigit,
 } from '@/games/sudoku/engine/sudokuPuzzle.functions'
-import type { Puzzle } from '@/games/sudoku/engine/sudoku.types'
+import type {
+  Difficulty,
+  GameMode,
+  Puzzle,
+} from '@/games/sudoku/engine/sudoku.types'
 
-export function generateHexPuzzle(seed: bigint): Puzzle {
+export function generateHexPuzzle({
+  seed,
+  difficulty,
+}: {
+  seed: bigint
+  difficulty: Difficulty
+}): Puzzle {
   const random = createRandom(seed)
   const solution = fillHex(random)
   const givens = [...solution]
@@ -25,7 +40,81 @@ export function generateHexPuzzle(seed: bigint): Puzzle {
       givens[cell] = solution[cell]
     }
   }
+  const empty = givens.flatMap((value, cell) => (value === 0 ? [cell] : []))
+  for (const cell of shuffled({ items: empty, random }).slice(
+    0,
+    HEX_EXTRA_GIVENS[difficulty],
+  )) {
+    givens[cell] = solution[cell]
+  }
   return createPuzzle({ givens, solution })
+}
+
+export function generateKillerHexPuzzle({
+  seed,
+  difficulty,
+}: {
+  seed: bigint
+  difficulty: Difficulty
+}): Puzzle {
+  const random = createRandom(seed)
+  const solution = fillHex(random)
+  const cells = solution.map((_, index) => index)
+  const cageOf = cells.map(() => -1)
+  const groups: number[][] = []
+  for (const start of shuffled({ items: cells, random })) {
+    if (cageOf[start] !== -1) {
+      continue
+    }
+    const group = [start]
+    cageOf[start] = groups.length
+    while (group.length < HEX_CAGE_SIZE[difficulty]) {
+      const options = [...new Set(group.flatMap((cell) => HEX_ADJACENT[cell]))]
+        .filter(
+          (cell) =>
+            cageOf[cell] === -1 &&
+            group.every((member) => solution[member] !== solution[cell]),
+        )
+        .toSorted((a, b) => a - b)
+      if (options.length === 0) {
+        break
+      }
+      const pick = options[random.nextIntBelow(options.length)]
+      group.push(pick)
+      cageOf[pick] = groups.length
+    }
+    groups.push(group)
+  }
+  const cages = groups.map((group) => ({
+    cells: group.toSorted((a, b) => a - b),
+    sum: group.reduce((total, cell) => total + solution[cell], 0),
+  }))
+  const givens = cells.map(() => 0)
+  for (const cell of shuffled({ items: cells, random })) {
+    if (countSolutions({ givens, cages }) === 1) {
+      break
+    }
+    givens[cell] = solution[cell]
+  }
+  return createPuzzle({ givens, solution, cages })
+}
+
+export function hexPuzzle({
+  mode,
+  difficulty,
+  seed,
+}: {
+  mode: GameMode
+  difficulty: Difficulty
+  seed: bigint
+}): Puzzle | null {
+  if (mode === GAME_MODE.HEX) {
+    return generateHexPuzzle({ seed, difficulty })
+  }
+  if (mode === GAME_MODE.KILLER_HEX) {
+    return generateKillerHexPuzzle({ seed, difficulty })
+  }
+  return null
 }
 
 export function solvesBySingles(givens: readonly number[]): boolean {
