@@ -173,7 +173,7 @@ describe('playLabel', () => {
   })
 
   it('names the hex dailies Hex', () => {
-    expect(playLabel({ route: 'sudoku', play: 'killerHex_easy' })).toBe(
+    expect(playLabel({ route: 'sudoku', play: 'killer_hex_easy' })).toBe(
       'Killer hex easy',
     )
     expect(playLabel({ route: 'two-tone', play: '9' })).toBe('Hex hard')

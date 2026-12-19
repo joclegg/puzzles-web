@@ -104,11 +104,7 @@ export function playLabel({
   if (hex !== undefined) {
     return hex
   }
-  const words = play
-    .split('_')
-    .join(' ')
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .toLowerCase()
+  const words = play.split('_').join(' ')
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 

@@ -108,7 +108,9 @@ export function comparisonText({
 export function dailyPlay(
   puzzleId: string,
 ): { date: string; play: string } | null {
-  const sudoku = /^daily_([a-zA-Z]+_[a-z]+):(\d{4}-\d{2}-\d{2})$/.exec(puzzleId)
+  const sudoku = /^daily_([a-z]+(?:_[a-z]+)+):(\d{4}-\d{2}-\d{2})$/.exec(
+    puzzleId,
+  )
   if (sudoku) {
     return { date: sudoku[2], play: sudoku[1] }
   }

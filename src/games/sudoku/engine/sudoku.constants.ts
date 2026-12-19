@@ -45,6 +45,13 @@ export const GAME_MODE = {
   KILLER_HEX: 'killerHex',
 } as const
 
+export const DAILY_SLUG: Record<GameMode, string> = {
+  [GAME_MODE.CLASSIC]: 'classic',
+  [GAME_MODE.KILLER]: 'killer',
+  [GAME_MODE.HEX]: 'hex',
+  [GAME_MODE.KILLER_HEX]: 'killer_hex',
+}
+
 export const GAME_MODES: readonly GameMode[] = Object.values(GAME_MODE)
 
 export const SQUARE_MODES: readonly SquareMode[] = [
