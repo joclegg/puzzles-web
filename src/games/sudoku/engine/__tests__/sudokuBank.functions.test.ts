@@ -51,6 +51,25 @@ describe('daily ids', () => {
     ])
   })
 
+  it.each([
+    [GAME_MODE.HEX, 'daily_hex_easy:2026-10-25'],
+    [GAME_MODE.KILLER_HEX, 'daily_killer_hex_easy:2026-10-25'],
+  ])(
+    'names a %s daily as Android and iOS do, and reads it back',
+    (mode, expected) => {
+      const id = dailySudokuId({
+        mode,
+        difficulty: DIFFICULTY.EASY,
+        date: '2026-10-25',
+      })
+
+      expect([id, parseDailyId(id)]).toEqual([
+        expected,
+        { mode, date: '2026-10-25' },
+      ])
+    },
+  )
+
   it('still reads the older id with no level', () => {
     expect(parseDailyId('daily_classic:2026-10-25')).toEqual({
       mode: GAME_MODE.CLASSIC,

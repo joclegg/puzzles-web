@@ -7,7 +7,11 @@ import {
 import type { FinishedDaily } from '@/shared/game/challenge.types'
 import { LAUNCHER_ROUTE } from '@/shared/lib/route.constants'
 import { hashParams, routeHash } from '@/shared/lib/route.functions'
-import { BOARD_PARAM, PLAY_ORDER } from '@/shared/sync/friends.constants'
+import {
+  BOARD_PARAM,
+  HEX_PLAY_LABEL,
+  PLAY_ORDER,
+} from '@/shared/sync/friends.constants'
 import type {
   FriendTime,
   LeaderboardRow,
@@ -76,7 +80,7 @@ export function leaderboardTabs({
   return [...byPlay.entries()]
     .map(([play, times]) => ({
       play,
-      label: playLabel(play),
+      label: playLabel({ route, play }),
       times: rankTimes({ route, times }),
     }))
     .sort(
@@ -89,7 +93,17 @@ export function leaderboardTabs({
     )
 }
 
-export function playLabel(play: string): string {
+export function playLabel({
+  route,
+  play,
+}: {
+  route: string
+  play: string
+}): string {
+  const hex = HEX_PLAY_LABEL[route]?.[play]
+  if (hex !== undefined) {
+    return hex
+  }
   const words = play.split('_').join(' ')
   return words.charAt(0).toUpperCase() + words.slice(1)
 }

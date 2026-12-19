@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   alternativeNames,
+  hexGameName,
   oopsquaresText,
   renameGameText,
 } from '@/shared/game/alternativeNames.functions'
@@ -60,5 +61,13 @@ describe('oopsquaresText', () => {
     expect(oopsquaresText('Home')).toBe('Noop')
     expect(oopsquaresText('Flag mode')).toBe('Oopsquare mode')
     expect(oopsquaresText('Show the mines')).toBe('Show the oopsquares')
+  })
+})
+
+describe('hexGameName', () => {
+  it('puts Hex before the alternative name', () => {
+    expect(
+      hexGameName({ name: 'Two Tone', names: { 'Two Tone': 'Blocks' } }),
+    ).toBe('Hex Blocks')
   })
 })

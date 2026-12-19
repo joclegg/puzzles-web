@@ -24,7 +24,9 @@ export function ScreenHeader({
     <header className="flex items-center gap-2 py-2">
       <BackButton to={back} />
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-xl font-semibold">{gameText(title)}</h1>
+        <h1 className="truncate text-[clamp(1rem,4.2vw,1.25rem)] font-semibold">
+          {gameText(title)}
+        </h1>
         {parts.length > 0 && (
           <p className="text-xs text-muted-foreground">
             {parts.map((part, index) => (

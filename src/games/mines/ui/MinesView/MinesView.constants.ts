@@ -28,6 +28,7 @@ export const MODES: readonly PuzzleMode<Level>[] = [
   },
   {
     name: 'Hex',
+    hex: true,
     values: HEX_LEVELS,
     label: (value) => MODE_LEVEL_LABEL[value],
   },

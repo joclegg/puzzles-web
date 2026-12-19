@@ -15,6 +15,7 @@ import {
   GAME_MODE,
   GAME_MODE_LABEL,
   GAME_MODES,
+  HEX_MODES,
   LEVELS,
 } from '@/games/sudoku/engine/sudoku.constants'
 import { useSudokuGames } from '@/games/sudoku/engine/sudoku.hooks'
@@ -44,6 +45,7 @@ import { MenuTile } from '@/shared/screens/MenuTile/MenuTile'
 import { SudokuIcon } from '@/games/sudoku/ui/SudokuIcon/SudokuIcon'
 import { HomeScreen } from '@/shared/screens/HomeScreen/HomeScreen'
 import { gameDefinition } from '@/shared/game/game.functions'
+import { useHexGameName } from '@/shared/game/alternativeNames.hooks'
 
 const DEFINITION = gameDefinition(GAME_ROUTE.SUDOKU)
 
@@ -54,6 +56,7 @@ export function SudokuHomeView({ play }: { play?: string }) {
     fallback: GAME_MODE.CLASSIC,
   })
   const [resumeChoice, setResumeChoice] = useState<SavedSudoku | null>(null)
+  const hexName = useHexGameName()
   const bank = useBankLoader()
   const loading = bank.status === BANK_LOAD.LOADING
   const today = todayIso()
@@ -107,7 +110,7 @@ export function SudokuHomeView({ play }: { play?: string }) {
   return (
     <HomeScreen
       definition={DEFINITION}
-      title={TITLE}
+      title={(HEX_MODES.includes(mode) && hexName(TITLE)) || TITLE}
       icon={<SudokuIcon />}
       tagline="Classic, killer and hex, from 6x6 to evil"
       dailyResults={dailyResults(games)}

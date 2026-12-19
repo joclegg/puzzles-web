@@ -35,6 +35,11 @@ export function MinesNotesLayer({
         const first = NOTE_COLOURS.findIndex((_, colour) =>
           marks.has(`${colour}:${cell}`),
         )
+        const present = NOTE_COLOURS.flatMap((_, colour) =>
+          marks.has(`${colour}:${cell}`) || cages.has(`${colour}:${cell}`)
+            ? [colour]
+            : [],
+        )
         return (
           <div
             key={cell}
@@ -44,7 +49,7 @@ export function MinesNotesLayer({
             )}
           >
             {NOTE_COLOURS.map((it, colour) => {
-              const inset = { inset: `${colour * 3}px` }
+              const inset = { inset: `${present.indexOf(colour) * 3}px` }
               if (marks.has(`${colour}:${cell}`)) {
                 return (
                   <div

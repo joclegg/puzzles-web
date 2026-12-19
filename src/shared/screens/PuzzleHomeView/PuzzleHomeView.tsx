@@ -9,6 +9,7 @@ import type {
   PuzzleOptions,
 } from '@/shared/game/game.types'
 import { useStoredState } from '@/shared/storage/storage.hooks'
+import { useHexGameName } from '@/shared/game/alternativeNames.hooks'
 import { OptionGroup } from '@/shared/ui/OptionGroup/OptionGroup'
 import { PUZZLE_STATUS } from '@/shared/game/puzzleSaves.constants'
 import {
@@ -69,6 +70,7 @@ export function PuzzleHomeView<T extends number | string>({
     fallback: modes?.[0]?.name ?? '',
   })
   const mode = modes?.find((each) => each.name === modeName) ?? modes?.[0]
+  const hexName = useHexGameName()
   const values = mode?.values ?? options.values
   const label = mode?.label ?? options.label
   const bank = useBankLoader()
@@ -116,7 +118,7 @@ export function PuzzleHomeView<T extends number | string>({
   return (
     <HomeScreen
       definition={definition}
-      title={title}
+      title={(mode?.hex && hexName(title)) || (mode?.title ?? title)}
       icon={icon}
       tagline={tagline}
       dailyResults={dailyPuzzleResults(games)}

@@ -96,6 +96,10 @@ describe('dailyPlay', () => {
       date: '2026-12-12',
       play: 'classic_easy',
     })
+    expect(dailyPlay('daily_killer_hex_hard:2026-12-12')).toEqual({
+      date: '2026-12-12',
+      play: 'killer_hex_hard',
+    })
     expect(dailyPlay('daily_2026-12-12_8')).toEqual({
       date: '2026-12-12',
       play: '8',

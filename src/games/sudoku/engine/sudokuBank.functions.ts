@@ -1,6 +1,7 @@
 import { epochDay } from '@/shared/lib/date.functions'
 import { createRandom, newSeed } from '@/shared/lib/random.functions'
 import {
+  DAILY_SLUG,
   BANK_SIZE,
   DAILY_MODE_STRIDE,
   DAILY_SEED_STRIDE,
@@ -45,7 +46,7 @@ export function dailySudokuId({
   difficulty: Difficulty
   date: string
 }) {
-  return `daily_${mode}_${difficulty}:${date}`
+  return `daily_${DAILY_SLUG[mode]}_${difficulty}:${date}`
 }
 
 export function nextUnplayedIndex({
@@ -72,8 +73,15 @@ export function nextUnplayedIndex({
 export function parseDailyId(
   id: string,
 ): { mode: GameMode; date: string } | null {
-  const match = /^daily_(classic|killer)(?:_[a-z]+)?:(\d{4}-\d{2}-\d{2})$/.exec(
-    id,
+  const match =
+    /^daily_(classic|killer_hex|killer|hex)(?:_[a-z]+)?:(\d{4}-\d{2}-\d{2})$/.exec(
+      id,
+    )
+  if (match === null) {
+    return null
+  }
+  const mode = (Object.keys(DAILY_SLUG) as GameMode[]).find(
+    (each) => DAILY_SLUG[each] === match[1],
   )
-  return match === null ? null : { mode: match[1] as GameMode, date: match[2] }
+  return mode === undefined ? null : { mode, date: match[2] }
 }
