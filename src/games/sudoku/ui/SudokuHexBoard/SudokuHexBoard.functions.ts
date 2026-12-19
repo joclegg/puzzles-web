@@ -10,6 +10,7 @@ export function hexOutline({
   const height = 1 / Math.cos(Math.PI / 6)
   const flowers: string[] = []
   const cages: string[] = []
+  const thin: string[] = []
   grid.slots.forEach((slots, row) => {
     const shift = row % 2
     slots.forEach((cell, col) => {
@@ -42,8 +43,11 @@ export function hexOutline({
         const path = `M${from[0].toFixed(3)} ${from[1].toFixed(3)}L${to[0].toFixed(3)} ${to[1].toFixed(3)}`
         if (other === -1 || grid.boxOf[other] !== grid.boxOf[cell]) {
           flowers.push(path)
-        } else if (cageIndexByCell[other] !== cageIndexByCell[cell]) {
-          cages.push(path)
+        } else {
+          thin.push(path)
+          if (cageIndexByCell[other] !== cageIndexByCell[cell]) {
+            cages.push(path)
+          }
         }
       })
     })
@@ -53,6 +57,7 @@ export function hexOutline({
     height: ((grid.slots.length - 1) * 0.75 + 1) * height,
     flowers: flowers.join(''),
     cages: cages.join(''),
+    thin: thin.join(''),
   }
 }
 

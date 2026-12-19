@@ -51,6 +51,12 @@ export function SudokuHexBoard({
         className="pointer-events-none absolute inset-0 z-10 size-full"
       >
         <path
+          d={outline.thin}
+          fill="none"
+          vectorEffect="non-scaling-stroke"
+          className="stroke-sd-thin stroke-1"
+        />
+        <path
           d={outline.cages}
           fill="none"
           strokeDasharray="4 3"
@@ -62,7 +68,7 @@ export function SudokuHexBoard({
           fill="none"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
-          className="stroke-sd-thick stroke-[2.5]"
+          className="stroke-sd-thick stroke-2"
         />
       </svg>
       {grid.slots.map((slots, row) => (
@@ -105,9 +111,7 @@ export function SudokuHexBoard({
                 onClick={() => onCell(cell)}
                 className={cn(
                   HEX_TILE_CLASS,
-                  grid.boxOf[cell] % 2 === 0
-                    ? 'bg-sd-background'
-                    : 'bg-sd-given',
+                  'bg-sd-background',
                   given && greyGivenCells && 'font-semibold',
                   HIGHLIGHT_CLASS[highlight],
                   wrong && 'text-sd-wrong',
