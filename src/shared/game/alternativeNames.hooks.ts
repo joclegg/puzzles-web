@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 import {
   alternativeNames,
+  hexGameName,
   oopsquaresText,
   renameGameText,
 } from '@/shared/game/alternativeNames.functions'
@@ -25,6 +26,12 @@ export function useGameText() {
   const enabled = useAlternativeNames()
   return (text: string) =>
     enabled ? renameGameText({ text, names: SESSION_NAMES }) : text
+}
+
+export function useHexGameName() {
+  const enabled = useAlternativeNames()
+  return (name: string) =>
+    enabled ? hexGameName({ name, names: SESSION_NAMES }) : null
 }
 
 export function useMinesText() {

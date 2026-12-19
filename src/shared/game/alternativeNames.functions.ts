@@ -28,6 +28,16 @@ export function alternativeNames(random: Random): Record<string, string> {
   }
 }
 
+export function hexGameName({
+  name,
+  names,
+}: {
+  name: string
+  names: Record<string, string>
+}): string {
+  return `Hex ${names[name] ?? name}`
+}
+
 export function renameGameText({
   text,
   names,

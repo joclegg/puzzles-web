@@ -23,6 +23,7 @@ export interface PuzzleMode<T extends number | string> {
   values: readonly T[]
   label: (value: T) => string
   dailyGridClass?: string
+  hex?: boolean
   title?: string
 }
 
