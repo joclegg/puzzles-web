@@ -10,7 +10,7 @@ import { ArrowLeftRight, Lightbulb, Undo2, CircleDot } from 'lucide-react'
 import { useState } from 'react'
 
 import { usePuzzleGame } from '@/shared/game/puzzleGame.hooks'
-import { puzzleTitle } from '@/shared/game/puzzleTitle.functions'
+import { twoToneSizeLabel } from '@/games/twoTone/engine/twoTone.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { navigate } from '@/shared/lib/route.hooks'
 import { useStoredState } from '@/shared/storage/storage.hooks'
@@ -183,7 +183,7 @@ export function TwoToneGameView({ id }: { id: string }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center gap-3 px-4 pb-6">
       <div className="w-full">
-        <ScreenHeader title={puzzleTitle(saved)} back={[GAME_ROUTE.TWO_TONE]}>
+        <ScreenHeader title={OPTIONS.title(saved)} back={[GAME_ROUTE.TWO_TONE]}>
           <Button
             size={BUTTON_SIZE.ICON}
             aria-label="Undo the last tap"
@@ -291,6 +291,7 @@ export function TwoToneGameView({ id }: { id: string }) {
       <TwoToneBoard
         size={game.puzzle.givens.size}
         tiles={game.grid.tiles}
+        hex={game.grid.hex}
         givens={game.puzzle.givens.tiles}
         showGivens={showGivens}
         broken={settings.markBrokenRules ? gameBrokenCells(game) : new Set()}
@@ -300,7 +301,11 @@ export function TwoToneGameView({ id }: { id: string }) {
         onTile={onTile}
       />
       {settings.inputMode === INPUT_MODE.PICK_COLOUR && (
-        <TwoToneColourPicker colour={colour} onColour={setColour} />
+        <TwoToneColourPicker
+          colour={colour}
+          hex={game.grid.hex}
+          onColour={setColour}
+        />
       )}
       {hint && (
         <p className="text-center" role="status">
@@ -324,7 +329,7 @@ export function TwoToneGameView({ id }: { id: string }) {
           puzzleId: saved.puzzleId,
           dayOf: (ms) => todayIso(new Date(ms)),
         })}
-        newLabel={`${saved.size}×${saved.size}`}
+        newLabel={twoToneSizeLabel(saved.size)}
         onNew={() => saves.startRandom(saved.size)}
         newBest={result?.newBest ?? false}
         stats={[

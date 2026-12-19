@@ -4,23 +4,53 @@ export const TILE = {
   EMPTY: '.',
   RED: 'R',
   BLUE: 'B',
+  YELLOW: 'Y',
 } as const
 
 export const OTHER_TILE: Record<Tile, Tile> = {
   [TILE.EMPTY]: TILE.EMPTY,
   [TILE.RED]: TILE.BLUE,
   [TILE.BLUE]: TILE.RED,
+  [TILE.YELLOW]: TILE.YELLOW,
 }
 
 export const NEXT_TILE: Record<Tile, Tile> = {
   [TILE.EMPTY]: TILE.RED,
   [TILE.RED]: TILE.BLUE,
   [TILE.BLUE]: TILE.EMPTY,
+  [TILE.YELLOW]: TILE.EMPTY,
 }
 
 export const COLOURS: readonly Tile[] = [TILE.RED, TILE.BLUE]
 
-export const SIZES = [4, 6, 8, 10, 12]
+export const HEX_COLOURS: readonly Tile[] = [TILE.RED, TILE.BLUE, TILE.YELLOW]
+
+export const HEX_NEXT_TILE: Record<Tile, Tile> = {
+  [TILE.EMPTY]: TILE.RED,
+  [TILE.RED]: TILE.BLUE,
+  [TILE.BLUE]: TILE.YELLOW,
+  [TILE.YELLOW]: TILE.EMPTY,
+}
+
+export const HEX_SIZE = 7
+
+export const HEX_COLUMNS = 7
+
+export const HEX_ROWS = 12
+
+export const HEX_SHAPE = 'h'
+
+export const HEX_FILL_BUDGET = 1000
+
+export const HEX_STEPS = [
+  { row: 0, axial: 1 },
+  { row: 1, axial: 0 },
+  { row: 1, axial: -1 },
+]
+
+export const SQUARE_SIZES = [4, 6, 8, 10, 12]
+
+export const SIZES = [...SQUARE_SIZES, HEX_SIZE]
 
 export const RUN = 3
 
@@ -29,6 +59,7 @@ export const REASON = {
   GAP: 'gap',
   BALANCE: 'balance',
   UNIQUE: 'unique',
+  HEX: 'hex',
 } as const
 
 export const REASON_MESSAGE: Record<Reason, (line: string) => string> = {
@@ -38,6 +69,8 @@ export const REASON_MESSAGE: Record<Reason, (line: string) => string> = {
     `A gap between two tiles of the same colour in this ${line} must be the other colour.`,
   [REASON.BALANCE]: (line) =>
     `This ${line} already has half its tiles in one colour, so the rest are the other colour.`,
+  [REASON.HEX]: () =>
+    'Only one colour fits here without breaking a rule along one of its lines.',
   [REASON.UNIQUE]: (line) =>
     `Filling this ${line} one way would copy another ${line}, so it goes the other way.`,
 }

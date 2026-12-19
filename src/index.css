@@ -144,6 +144,8 @@
   --color-tt-red-edge: var(--tt-red-edge);
   --color-tt-blue: var(--tt-blue);
   --color-tt-blue-edge: var(--tt-blue-edge);
+  --color-tt-yellow: var(--tt-yellow);
+  --color-tt-yellow-edge: var(--tt-yellow-edge);
   --color-tt-broken: var(--tt-broken);
   --color-tt-hint-line: var(--tt-hint-line);
   --color-tt-hint-target: var(--tt-hint-target);
@@ -314,6 +316,8 @@
   --tt-red-edge: #b54a30;
   --tt-blue: #34a7c8;
   --tt-blue-edge: #2785a0;
+  --tt-yellow: #e8b931;
+  --tt-yellow-edge: #b88f1c;
   --tt-broken: #14181f;
   --tt-hint-line: #e5f0fe;
   --tt-hint-target: #1565d8;
@@ -488,6 +492,8 @@
   --tt-red-edge: #a6432c;
   --tt-blue: #2e9ebe;
   --tt-blue-edge: #227a93;
+  --tt-yellow: #d9ab2a;
+  --tt-yellow-edge: #a8821b;
   --tt-broken: #f1f3f6;
   --tt-hint-line: #1a2b40;
   --tt-hint-target: #7db5ff;

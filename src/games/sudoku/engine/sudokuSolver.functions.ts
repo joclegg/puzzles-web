@@ -104,9 +104,7 @@ export function solveGrid({
 function createSolver({ givens, cages }: { givens: number[]; cages: Cage[] }) {
   const grid = gridFor(givens.length)
   const values = Array.from({ length: grid.cells }, () => 0)
-  const rowUsed = Array.from({ length: grid.size }, () => 0)
-  const colUsed = Array.from({ length: grid.size }, () => 0)
-  const boxUsed = Array.from({ length: grid.size }, () => 0)
+  const houseUsed = grid.houses.map(() => 0)
   const cageOf = Array.from({ length: grid.cells }, () => NO_CAGE)
   const cageUsed = cages.map(() => 0)
   const cageRemaining = cages.map((cage) => cage.sum)
@@ -114,13 +112,11 @@ function createSolver({ givens, cages }: { givens: number[]; cages: Cage[] }) {
   let stepsLeft = 0
 
   function candidates(cell: number): number {
-    let mask =
-      grid.allDigits &
-      ~(
-        rowUsed[grid.rowOf[cell]] |
-        colUsed[grid.colOf[cell]] |
-        boxUsed[grid.boxOf[cell]]
-      )
+    let used = 0
+    for (const house of grid.housesOf[cell]) {
+      used |= houseUsed[house]
+    }
+    let mask = grid.allDigits & ~used
     const cage = cageOf[cell]
     if (cage !== NO_CAGE) {
       let allowed = 0
@@ -141,9 +137,9 @@ function createSolver({ givens, cages }: { givens: number[]; cages: Cage[] }) {
   function place({ cell, digit }: { cell: number; digit: number }) {
     const bit = digitBit(digit)
     values[cell] = digit
-    rowUsed[grid.rowOf[cell]] |= bit
-    colUsed[grid.colOf[cell]] |= bit
-    boxUsed[grid.boxOf[cell]] |= bit
+    for (const house of grid.housesOf[cell]) {
+      houseUsed[house] |= bit
+    }
     const cage = cageOf[cell]
     if (cage !== NO_CAGE) {
       cageUsed[cage] |= bit
@@ -155,9 +151,9 @@ function createSolver({ givens, cages }: { givens: number[]; cages: Cage[] }) {
   function unplace({ cell, digit }: { cell: number; digit: number }) {
     const bit = ~digitBit(digit)
     values[cell] = 0
-    rowUsed[grid.rowOf[cell]] &= bit
-    colUsed[grid.colOf[cell]] &= bit
-    boxUsed[grid.boxOf[cell]] &= bit
+    for (const house of grid.housesOf[cell]) {
+      houseUsed[house] &= bit
+    }
     const cage = cageOf[cell]
     if (cage !== NO_CAGE) {
       cageUsed[cage] &= bit

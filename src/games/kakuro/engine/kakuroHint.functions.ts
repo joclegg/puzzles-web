@@ -76,10 +76,7 @@ export function findHint(game: KakuroGame): KakuroHint | null {
     }
   }
   const runs = (puzzle.runsOf.get(cell) ?? [])
-    .map(
-      (run) =>
-        `${run.isAcross ? 'across' : 'down'} run (${run.sum} in ${run.cells.length})`,
-    )
+    .map((run) => `${run.direction} run (${run.sum} in ${run.cells.length})`)
     .join(' and ')
   return {
     cell,
@@ -194,7 +191,7 @@ function runAllowed({ game, cell }: { game: KakuroGame; cell: number }) {
 }
 
 function runName(run: Run) {
-  return `${run.sum} in ${run.cells.length} ${run.isAcross ? 'across' : 'down'}`
+  return `${run.sum} in ${run.cells.length} ${run.direction}`
 }
 
 function runNames({ game, cell }: { game: KakuroGame; cell: number }) {

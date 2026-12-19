@@ -1,16 +1,32 @@
-import type { Puzzle, Run } from '@/games/kakuro/engine/kakuro.types'
+import {
+  HEX_SHAPE,
+  RUN_DIRECTION,
+} from '@/games/kakuro/engine/kakuro.constants'
+import type {
+  Puzzle,
+  Run,
+  RunDirection,
+} from '@/games/kakuro/engine/kakuro.types'
+import { hexRuns } from '@/games/kakuro/engine/kakuroHex.functions'
 
 export function createPuzzle({
   size,
   solution,
   givens = new Set(),
+  hex = false,
 }: {
   size: number
   solution: number[]
   givens?: Set<number>
+  hex?: boolean
 }): Puzzle {
   const isWhite = solution.map((digit) => digit !== 0)
-  const runs = findRuns({ size, solution, isWhite })
+  const runs = hex
+    ? hexRuns({ size, isWhite }).map((run) => ({
+        ...run,
+        sum: run.cells.reduce((total, cell) => total + solution[cell], 0),
+      }))
+    : findRuns({ size, solution, isWhite })
   const runsOf = new Map<number, Run[]>()
   for (const run of runs) {
     for (const cell of run.cells) {
@@ -22,21 +38,23 @@ export function createPuzzle({
     solution,
     givens,
     isWhite,
+    ...(hex ? { hex } : {}),
     runs,
     runsOf,
-    acrossClues: new Map(
-      runs.filter((run) => run.isAcross).map((run) => [run.clueCell, run.sum]),
-    ),
-    downClues: new Map(
-      runs.filter((run) => !run.isAcross).map((run) => [run.clueCell, run.sum]),
-    ),
+    acrossClues: cluesOf({ runs, direction: RUN_DIRECTION.ACROSS }),
+    downClues: cluesOf({
+      runs,
+      direction: hex ? RUN_DIRECTION.DOWN_RIGHT : RUN_DIRECTION.DOWN,
+    }),
+    slantClues: cluesOf({ runs, direction: RUN_DIRECTION.DOWN_LEFT }),
   }
 }
 
 export function decodePuzzle(text: string): Puzzle {
   const [size, solution, givens] = text.split(';')
   return createPuzzle({
-    size: Number(size),
+    size: parseInt(size),
+    hex: size.endsWith(HEX_SHAPE),
     solution: [...solution].map(Number),
     givens: new Set(
       givens
@@ -49,7 +67,22 @@ export function decodePuzzle(text: string): Puzzle {
 
 export function encodePuzzle(puzzle: Puzzle): string {
   const givens = [...puzzle.givens].sort((a, b) => a - b).join(',')
-  return `${puzzle.size};${puzzle.solution.join('')};${givens}`
+  const shape = puzzle.hex ? HEX_SHAPE : ''
+  return `${puzzle.size}${shape};${puzzle.solution.join('')};${givens}`
+}
+
+function cluesOf({
+  runs,
+  direction,
+}: {
+  runs: Run[]
+  direction: RunDirection
+}) {
+  return new Map(
+    runs
+      .filter((run) => run.direction === direction)
+      .map((run) => [run.clueCell, run.sum]),
+  )
 }
 
 function findRuns({
@@ -70,6 +103,7 @@ function findRuns({
         cells: run,
         sum: run.reduce((total, cell) => total + solution[cell], 0),
         isAcross,
+        direction: isAcross ? RUN_DIRECTION.ACROSS : RUN_DIRECTION.DOWN,
         clueCell: isAcross ? run[0] - 1 : run[0] - size,
       }))
     }).flat(),

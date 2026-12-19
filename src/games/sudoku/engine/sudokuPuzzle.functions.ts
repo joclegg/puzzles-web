@@ -1,5 +1,6 @@
 import {
   FAST_GRID,
+  HEX_GRID,
   NO_CAGE,
   STANDARD_GRID,
 } from '@/games/sudoku/engine/sudoku.constants'
@@ -68,6 +69,9 @@ export function encodePuzzle(puzzle: Puzzle): string {
 }
 
 export function gridFor(cells: number): Grid {
+  if (cells === HEX_GRID.cells) {
+    return HEX_GRID
+  }
   return cells === FAST_GRID.cells ? FAST_GRID : STANDARD_GRID
 }
 

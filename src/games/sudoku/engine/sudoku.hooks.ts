@@ -3,6 +3,9 @@ import { navigate } from '@/shared/lib/route.hooks'
 import { readStored } from '@/shared/storage/storage.functions'
 import { useStoredState } from '@/shared/storage/storage.hooks'
 import { fetchBank } from '@/shared/bank/bank.hooks'
+import { DIFFICULTY } from '@/games/sudoku/engine/sudoku.constants'
+import { generateHexPuzzle } from '@/games/sudoku/engine/sudokuHex.functions'
+import { encodePuzzle } from '@/games/sudoku/engine/sudokuPuzzle.functions'
 import type { Difficulty, GameMode } from '@/games/sudoku/engine/sudoku.types'
 import {
   bankFile,
@@ -73,7 +76,7 @@ export function useSudokuGames() {
       mode,
       difficulty,
       custom: false,
-      puzzle: await fetchBankLine({ file, index }),
+      puzzle: await puzzleLine({ file, index, difficulty }),
     })
   }
 
@@ -100,9 +103,10 @@ export function useSudokuGames() {
       mode,
       difficulty,
       custom: false,
-      puzzle: await fetchBankLine({
+      puzzle: await puzzleLine({
         file: bankFile({ mode, difficulty }),
         index: dailyIndex({ mode, difficulty, date }),
+        difficulty,
       }),
     })
   }
@@ -145,7 +149,18 @@ export function useSudokuGames() {
   }
 }
 
-async function fetchBankLine({ file, index }: { file: string; index: number }) {
+async function puzzleLine({
+  file,
+  index,
+  difficulty,
+}: {
+  file: string
+  index: number
+  difficulty: Difficulty
+}) {
+  if (difficulty === DIFFICULTY.HEX) {
+    return encodePuzzle(generateHexPuzzle(BigInt(index)))
+  }
   const text = await fetchBank(`sudoku/${file}.txt`)
   return text.split('\n')[index]
 }

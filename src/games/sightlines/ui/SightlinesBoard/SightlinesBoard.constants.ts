@@ -21,3 +21,12 @@ export const DOT_NAME: Record<Dot, string> = {
   [DOT.RED]: 'red',
   [DOT.EMPTY]: 'empty',
 }
+
+export const HEX_BOARD_CLASS =
+  'flex w-full max-w-md flex-col lg:max-w-[min(100%,calc((100dvh-16rem)*0.7))]'
+
+export const HEX_ROW_CLASS = 'flex w-[calc(100%*14/15)]'
+
+export const HEX_SHIFT_CLASS = 'ml-[calc(100%/15)]'
+
+export const HEX_CELL_CLASS = 'flex-1 px-[3%]'

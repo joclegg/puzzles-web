@@ -1,3 +1,4 @@
+import { kakuroSizeLabel } from '@/games/kakuro/engine/kakuro.functions'
 import { DEFINITION } from '@/games/kakuro/definition'
 import { OPTIONS } from '@/games/kakuro/ui/KakuroView/KakuroView.constants'
 import { puzzleWinShare } from '@/shared/game/share.functions'
@@ -52,7 +53,6 @@ import {
 } from '@/games/kakuro/engine/kakuroSaves.constants'
 import type { KakuroSettings } from '@/games/kakuro/engine/kakuroSaves.types'
 import { MISTAKE_CHECK } from '@/games/kakuro/engine/kakuro.constants'
-import { puzzleTitle } from '@/shared/game/puzzleTitle.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
 import { navigate } from '@/shared/lib/route.hooks'
 import { useStoredState } from '@/shared/storage/storage.hooks'
@@ -197,7 +197,7 @@ export function KakuroGameView({ id }: { id: string }) {
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col items-center gap-3 px-3 pb-6">
       <div className="w-full">
         <ScreenHeader
-          title={puzzleTitle(saved)}
+          title={OPTIONS.title(saved)}
           subtitle={[
             settings.showTimer ? <ElapsedTime clock={clock} /> : null,
             settings.showMistakeCount &&
@@ -348,7 +348,7 @@ export function KakuroGameView({ id }: { id: string }) {
           puzzleId: saved.puzzleId,
           dayOf: (ms) => todayIso(new Date(ms)),
         })}
-        newLabel={`${saved.size}×${saved.size}`}
+        newLabel={kakuroSizeLabel(saved.size)}
         onNew={() => saves.startRandom(saved.size)}
         newBest={result?.newBest ?? false}
         stats={[{ label: 'Time', value: formatDuration(elapsedMs()) }]}

@@ -102,8 +102,17 @@ export function linesOf(grid: Grid): Line[] {
   ]).flat()
 }
 
-export function parseGrid({ size, text }: { size: number; text: string }) {
-  return { size, tiles: text.replace(/\s/g, '') }
+export function parseGrid({
+  size,
+  text,
+  hex = false,
+}: {
+  size: number
+  text: string
+  hex?: boolean
+}): Grid {
+  const tiles = text.replace(/\s/g, '')
+  return hex ? { size, tiles, hex } : { size, tiles }
 }
 
 export function sameLine({ a, b }: { a: Line; b: Line }): boolean {
@@ -136,7 +145,7 @@ export function withTile({
   tile: Tile
 }): Grid {
   return {
-    size: grid.size,
+    ...grid,
     tiles: grid.tiles.slice(0, cell) + tile + grid.tiles.slice(cell + 1),
   }
 }

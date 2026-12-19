@@ -1,8 +1,4 @@
-import {
-  DIRECTIONS,
-  DOT,
-  REASON,
-} from '@/games/sightlines/engine/sightlines.constants'
+import { DOT, REASON } from '@/games/sightlines/engine/sightlines.constants'
 import type {
   Deduction,
   Direction,
@@ -16,6 +12,7 @@ import {
   seen,
   seenAll,
   withDot,
+  directionsOf,
 } from '@/games/sightlines/engine/sightlinesGrid.functions'
 
 export function nextDeduction({
@@ -66,7 +63,9 @@ function alone(grid: Grid): Deduction | null {
   for (let cell = 0; cell < grid.dots.length; cell++) {
     if (
       dotAt({ grid, cell }) === DOT.EMPTY &&
-      DIRECTIONS.every((direction) => reach({ grid, cell, direction }) === 0)
+      directionsOf(grid).every(
+        (direction) => reach({ grid, cell, direction }) === 0,
+      )
     ) {
       return { cells: [cell], dot: DOT.RED, reason: REASON.ALONE, source: cell }
     }
@@ -114,11 +113,10 @@ function needs({
   cell: number
   number: number
 }): Deduction | null {
-  for (const direction of DIRECTIONS) {
-    const others = DIRECTIONS.filter((it) => it !== direction).reduce(
-      (sum, it) => sum + reach({ grid, cell, direction: it }),
-      0,
-    )
+  for (const direction of directionsOf(grid)) {
+    const others = directionsOf(grid)
+      .filter((it) => it !== direction)
+      .reduce((sum, it) => sum + reach({ grid, cell, direction: it }), 0)
     if (number - others > seen({ grid, cell, direction })) {
       const end = closingEnd({ grid, cell, direction })
       if (end === null) {
@@ -144,9 +142,9 @@ function satisfied({
   if (!exact || seenAll({ grid, cell }) !== number) {
     return null
   }
-  const ends = DIRECTIONS.map((direction) =>
-    closingEnd({ grid, cell, direction }),
-  ).filter((end) => end !== null)
+  const ends = directionsOf(grid)
+    .map((direction) => closingEnd({ grid, cell, direction }))
+    .filter((end) => end !== null)
   return ends.length > 0
     ? { cells: ends, dot: DOT.RED, reason: REASON.SATISFIED, source: cell }
     : null
@@ -167,7 +165,7 @@ function tooMany({
     return null
   }
   const seenNow = seenAll({ grid, cell })
-  for (const direction of DIRECTIONS) {
+  for (const direction of directionsOf(grid)) {
     const end = closingEnd({ grid, cell, direction })
     if (end === null) {
       continue
