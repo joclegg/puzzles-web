@@ -249,7 +249,9 @@ export function SightlinesGameView({ id }: { id: string }) {
                   : 'Tap a dot to cycle it: blue, red, empty.'}
               </p>
               <p>
-                Blue dots can see other blue dots in their own row and column.
+                {game.grid.hex
+                  ? 'Blue dots can see other blue dots along the three lines through them, in all six directions.'
+                  : 'Blue dots can see other blue dots in their own row and column.'}{' '}
                 Red dots block the view.
               </p>
               <p>A number says how many blue dots that dot can see.</p>

@@ -8,12 +8,15 @@ export const UPLOADED_KEY = 'friends.uploaded'
 export const MY_CODE_KEY = 'friends.myCode'
 export const PLAY_ORDER: readonly string[] = [
   'today',
+  'fast',
   'beginner',
   'easy',
   'medium',
   'hard',
   'expert',
+  'evil',
 ]
+export const HEX_GROUP_WORDS: readonly string[] = ['classic', 'hex']
 export const BOARD_PARAM = {
   GAME: 'g',
   DATE: 'd',

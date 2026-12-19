@@ -316,7 +316,7 @@ export function MinesGameView({ id }: { id: string }) {
               <p>{minesText('Open every cell that is not a mine.')}</p>
               <p>
                 {minesText(
-                  'A number tells you how many of the eight cells around it hide a mine. Flag the cells you know are mines.',
+                  `A number tells you how many of the ${game.board.hex ? 'six' : 'eight'} cells around it hide a mine. Flag the cells you know are mines.`,
                 )}
               </p>
               <p>
