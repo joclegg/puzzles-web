@@ -416,6 +416,7 @@ export function MinesGameView({ id }: { id: string }) {
           colour={noteColour}
           onNoting={setNoting}
           onColour={setNoteColour}
+          onClear={() => setNotes(NO_NOTES)}
         />
       )}
       {settings.showFlagButton && (

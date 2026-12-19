@@ -10,11 +10,13 @@ export function MinesNotesBar({
   colour,
   onNoting,
   onColour,
+  onClear,
 }: {
   noting: boolean
   colour: number
   onNoting: (noting: boolean) => void
   onColour: (colour: number) => void
+  onClear: () => void
 }) {
   return (
     <div className="flex items-center gap-2 rounded-full bg-background p-1.5 shadow-md ring-1 ring-border">
@@ -50,6 +52,13 @@ export function MinesNotesBar({
           }}
         />
       ))}
+      <Button
+        variant={BUTTON_VARIANT.GHOST}
+        className="rounded-full px-3"
+        onClick={onClear}
+      >
+        Clear
+      </Button>
     </div>
   )
 }
