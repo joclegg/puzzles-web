@@ -41,6 +41,10 @@ export function MinesNotesBar({
               : 'opacity-70',
           )}
           onClick={() => {
+            if (noting && colour === index) {
+              onNoting(false)
+              return
+            }
             onColour(index)
             onNoting(true)
           }}

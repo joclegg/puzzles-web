@@ -393,10 +393,13 @@ export function MinesGameView({ id }: { id: string }) {
               ? []
               : flagTargets({ game, cell: flagFrom })
           }
+          selected={flagFrom}
+          marks={settings.notes ? notes.marks : undefined}
+          cages={settings.notes ? notes.cages : undefined}
           onOpen={onOpen}
           onFlag={onHold}
         />
-        {settings.notes && (
+        {settings.notes && !game.board.hex && (
           <MinesNotesLayer
             columns={game.board.columns}
             cells={game.board.mines.length}

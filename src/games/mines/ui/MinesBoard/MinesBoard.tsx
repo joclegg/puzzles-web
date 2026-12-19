@@ -8,7 +8,9 @@ import {
   HEX_SHIFT_CLASS,
   ZOOMED_CELL_CLASS,
 } from '@/games/mines/ui/MinesBoard/MinesBoard.constants'
+import { hexNoteEdges } from '@/games/mines/ui/MinesBoard/MinesBoard.functions'
 import { MinesCell } from '@/games/mines/ui/MinesCell/MinesCell'
+import { NOTE_COLOURS } from '@/games/mines/ui/MinesNotesLayer/MinesNotesLayer.constants'
 import { cn } from '@/shared/lib/utils.functions'
 
 export function MinesBoard({
@@ -17,6 +19,9 @@ export function MinesBoard({
   showMines,
   zoomed,
   flagTargets,
+  selected = null,
+  marks = new Set(),
+  cages = new Set(),
   onOpen,
   onFlag,
 }: {
@@ -25,11 +30,41 @@ export function MinesBoard({
   showMines: boolean
   zoomed: boolean
   flagTargets: readonly number[]
+  selected?: number | null
+  marks?: ReadonlySet<string>
+  cages?: ReadonlySet<string>
   onOpen: (cell: number) => void
   onFlag: (cell: number) => void
 }) {
   const hinted = new Set([...(game.hint?.cells ?? []), ...flagTargets])
   const { columns } = game.board
+  function notesAt(cell: number) {
+    if (!game.board.hex) {
+      return []
+    }
+    const first = NOTE_COLOURS.findIndex((_, colour) =>
+      marks.has(`${colour}:${cell}`),
+    )
+    return NOTE_COLOURS.flatMap((_, colour) => {
+      const mark = marks.has(`${colour}:${cell}`)
+      if (!mark && !cages.has(`${colour}:${cell}`)) {
+        return []
+      }
+      return [
+        {
+          colour,
+          mark,
+          tint: colour === first,
+          edges: hexNoteEdges({
+            columns,
+            rows: game.board.rows,
+            cell,
+            caged: (other) => cages.has(`${colour}:${other}`),
+          }),
+        },
+      ]
+    })
+  }
   function cellAt(cell: number) {
     return (
       <MinesCell
@@ -45,6 +80,8 @@ export function MinesBoard({
         showMine={showMines || game.exploded === cell}
         hinted={hinted.has(cell)}
         hex={game.board.hex}
+        selected={selected === cell}
+        notes={notesAt(cell)}
         className={
           zoomed && !game.board.hex ? ZOOMED_CELL_CLASS : CELL_CLASS[level]
         }

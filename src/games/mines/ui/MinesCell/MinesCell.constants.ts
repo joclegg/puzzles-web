@@ -21,3 +21,14 @@ export const HEX_HINT_LAYER_CLASS = `absolute inset-[14%] ${HEX_CLIP}`
 export const HEX_EDGE_CLASS = 'bg-mn-hidden-edge'
 
 export const HEX_FACE_CLASS = `absolute inset-x-0 top-0 bottom-[10%] bg-mn-hidden ${HEX_CLIP}`
+
+export const HEX_NOTE_POINTS = [
+  [50, 0],
+  [100, 28.87],
+  [100, 86.6],
+  [50, 115.47],
+  [0, 86.6],
+  [0, 28.87],
+] as const
+
+export const HEX_NOTE_CENTRE = [50, 57.735] as const
