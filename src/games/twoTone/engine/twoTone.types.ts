@@ -2,6 +2,7 @@ import type {
   HINT_KIND,
   REASON,
   TILE,
+  WHY,
 } from '@/games/twoTone/engine/twoTone.constants'
 
 export interface Change {
@@ -16,6 +17,7 @@ export interface Deduction {
   reason: Reason
   line: Line
   twin: Line | null
+  ruledOut?: RuledOut[]
 }
 
 export interface Grid {
@@ -44,6 +46,12 @@ export interface Puzzle {
 
 export type Reason = (typeof REASON)[keyof typeof REASON]
 
+export interface RuledOut {
+  tile: Tile
+  why: Why
+  line: number[]
+}
+
 export type Tile = (typeof TILE)[keyof typeof TILE]
 
 export interface TwoToneGame {
@@ -52,3 +60,5 @@ export interface TwoToneGame {
   changes: Change[]
   hint: Hint | null
 }
+
+export type Why = (typeof WHY)[keyof typeof WHY]

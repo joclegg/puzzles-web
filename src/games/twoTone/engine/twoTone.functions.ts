@@ -1,5 +1,6 @@
 import { sizeLabel } from '@/shared/game/puzzleTitle.functions'
 import {
+  COLOUR_NAME,
   HEX_NEXT_TILE,
   HEX_LABEL,
   HINT_KIND,
@@ -7,6 +8,7 @@ import {
   REASON,
   REASON_MESSAGE,
   TILE,
+  WHY_MESSAGE,
 } from '@/games/twoTone/engine/twoTone.constants'
 import type {
   Change,
@@ -21,7 +23,11 @@ import {
   tileAt,
   withTile,
 } from '@/games/twoTone/engine/twoToneGrid.functions'
-import { hexBroken, hexNext } from '@/games/twoTone/engine/twoToneHex.functions'
+import {
+  hexBroken,
+  hexNext,
+  hexRuledOut,
+} from '@/games/twoTone/engine/twoToneHex.functions'
 import { nextDeduction } from '@/games/twoTone/engine/twoToneSolver.functions'
 
 export function decodeChanges(text: string): Change[] {
@@ -50,6 +56,12 @@ export function hintMessage(hint: Hint): string {
       : `These ${hint.cells.length} tiles are the wrong colour.`
   }
   const deduction = hint.deduction!
+  if (deduction.reason === REASON.HEX) {
+    const reasons = (deduction.ruledOut ?? []).map((out) =>
+      WHY_MESSAGE[out.why](COLOUR_NAME[out.tile]),
+    )
+    return `This tile must be ${COLOUR_NAME[deduction.tile]}: ${reasons.join(', and ')}.`
+  }
   return REASON_MESSAGE[deduction.reason](
     deduction.line.isRow ? 'row' : 'column',
   )
@@ -173,6 +185,14 @@ export function withHint(game: TwoToneGame): TwoToneGame {
   }
   if (game.grid.hex) {
     const next = hexNext(game.grid)
+    const ruledOut =
+      next === null
+        ? []
+        : hexRuledOut({
+            grid: game.grid,
+            cell: next.cell,
+            answer: next.tile as Tile,
+          })
     return {
       ...game,
       hint:
@@ -180,13 +200,16 @@ export function withHint(game: TwoToneGame): TwoToneGame {
           ? null
           : {
               kind: HINT_KIND.NEXT,
-              cells: [next.cell],
+              cells: [
+                ...new Set([...ruledOut.flatMap((it) => it.line), next.cell]),
+              ],
               deduction: {
                 cells: [next.cell],
                 tile: next.tile as Tile,
                 reason: REASON.HEX,
                 line: { isRow: true, index: 0 },
                 twin: null,
+                ruledOut,
               },
             },
     }

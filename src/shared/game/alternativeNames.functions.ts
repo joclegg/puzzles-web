@@ -2,9 +2,12 @@ import { shuffled } from '@/shared/lib/random.functions'
 import type { Random } from '@/shared/lib/random.types'
 
 export function alternativeNames(random: Random): Record<string, string> {
-  const [blocks, squares] = shuffled({ items: ['Blocks', 'Squares'], random })
+  const [blocks, squares] = shuffled({
+    items: ['Blocks', 'Squares', 'Hexes'],
+    random,
+  })
   const [numberBlocks, numberSquares] = shuffled({
-    items: ['Number Blocks', 'Number Squares'],
+    items: ['Number Blocks', 'Number Squares', 'Number Hexes'],
     random,
   })
   const [first, second, third] = shuffled({

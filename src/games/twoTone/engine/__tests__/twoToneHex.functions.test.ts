@@ -3,6 +3,8 @@ import {
   HEX_EASY_SIZE,
   HEX_HARD_SIZE,
   HEX_SIZE,
+  TILE,
+  WHY,
 } from '@/games/twoTone/engine/twoTone.constants'
 import {
   decodePuzzle,
@@ -12,6 +14,7 @@ import {
   generateHexPuzzle,
   hexBroken,
   hexLines,
+  hexRuledOut,
 } from '@/games/twoTone/engine/twoToneHex.functions'
 
 const HEX_FIXED =
@@ -40,5 +43,20 @@ describe('hex two tone', () => {
     const puzzle = generateHexPuzzle({ size, seed: 1n })
     expect(puzzle.solution.tiles).toHaveLength(cells)
     expect(hexBroken(puzzle.solution).size).toBe(0)
+  })
+})
+
+describe('hexRuledOut', () => {
+  it.each([
+    { tiles: 'RR...', cell: 2, why: WHY.RUN },
+    { tiles: 'R.R..', cell: 4, why: WHY.MANY },
+  ])('rules red out of $tiles at $cell for $why', ({ tiles, cell, why }) => {
+    const ruledOut = hexRuledOut({
+      grid: { size: 5, tiles, hex: true },
+      cell,
+      answer: TILE.BLUE,
+    })
+
+    expect(ruledOut.map((it) => [it.tile, it.why])).toEqual([[TILE.RED, why]])
   })
 })
