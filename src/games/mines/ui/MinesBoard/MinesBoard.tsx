@@ -64,8 +64,8 @@ export function MinesBoard({
             key={row}
             className={cn(
               HEX_ROW_CLASS,
-              row > 0 && HEX_OVERLAP_CLASS,
-              row % 2 === 1 && HEX_SHIFT_CLASS,
+              row > 0 && HEX_OVERLAP_CLASS[level],
+              row % 2 === 1 && HEX_SHIFT_CLASS[level],
             )}
           >
             {Array.from({ length: columns }, (_, column) =>

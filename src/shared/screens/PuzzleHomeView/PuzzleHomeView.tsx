@@ -3,7 +3,13 @@ import { useEffect, useRef, useState } from 'react'
 
 import { todayIso } from '@/shared/lib/date.functions'
 import { formatDayMonth, formatDuration } from '@/shared/lib/format.functions'
-import type { GameDefinition, PuzzleOptions } from '@/shared/game/game.types'
+import type {
+  GameDefinition,
+  PuzzleMode,
+  PuzzleOptions,
+} from '@/shared/game/game.types'
+import { useStoredState } from '@/shared/storage/storage.hooks'
+import { OptionGroup } from '@/shared/ui/OptionGroup/OptionGroup'
 import { PUZZLE_STATUS } from '@/shared/game/puzzleSaves.constants'
 import {
   dailyPuzzleResults,
@@ -41,6 +47,7 @@ export function PuzzleHomeView<T extends number | string>({
   openGame,
   startRandom,
   openDaily,
+  modes,
 }: {
   definition: GameDefinition
   title: string
@@ -55,7 +62,15 @@ export function PuzzleHomeView<T extends number | string>({
   openGame: (game: SavedPuzzle) => void
   startRandom: (value: T) => Promise<void> | void
   openDaily: (choice: { date: string; value: T }) => Promise<void> | void
+  modes?: readonly PuzzleMode<T>[]
 }) {
+  const [modeName, setModeName] = useStoredState<string>({
+    key: `${definition.id}.homeMode`,
+    fallback: modes?.[0]?.name ?? '',
+  })
+  const mode = modes?.find((each) => each.name === modeName) ?? modes?.[0]
+  const values = mode?.values ?? options.values
+  const label = mode?.label ?? options.label
   const bank = useBankLoader()
   const [resumeChoice, setResumeChoice] = useState<SavedPuzzle | null>(null)
   const today = todayIso()
@@ -113,12 +128,23 @@ export function PuzzleHomeView<T extends number | string>({
           onClick={() => openGame(latest)}
         />
       )}
+      {modes && mode && (
+        <OptionGroup
+          label="Mode"
+          options={modes.map((each) => each.name)}
+          value={mode.name}
+          labels={Object.fromEntries(
+            modes.map((each) => [each.name, each.name]),
+          )}
+          onChange={(next) => setModeName(() => next)}
+        />
+      )}
       <MenuSection title="Today" aside={formatDayMonth(today)}>
         <div className={dailyGridClass}>
-          {options.values.map((value) => (
+          {values.map((value) => (
             <DailyTile
               key={value}
-              label={options.label(value)}
+              label={label(value)}
               ariaLabel={`Daily ${options.label(value)}`}
               done={solvedIds.has(options.dailyId({ date: today, value }))}
               onClick={() => load(() => openDaily({ date: today, value }))}
@@ -133,13 +159,13 @@ export function PuzzleHomeView<T extends number | string>({
       </MenuSection>
       <MenuSection title="New puzzle">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {options.values.map((value, rank) => {
+          {values.map((value, rank) => {
             const saved = savedFor(value)
             return (
               <MenuTile
                 key={value}
-                label={options.label(value)}
-                meter={<LevelDots rank={rank} count={options.values.length} />}
+                label={label(value)}
+                meter={<LevelDots rank={rank} count={values.length} />}
                 detail={
                   saved
                     ? `In progress · ${formatDuration(saved.elapsedMs)}`

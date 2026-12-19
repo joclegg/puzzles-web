@@ -18,6 +18,12 @@ export interface GameViewProps {
   id: string
 }
 
+export interface PuzzleMode<T extends number | string> {
+  name: string
+  values: readonly T[]
+  label: (value: T) => string
+}
+
 export interface PuzzleOptions<T extends number | string> {
   filterName: string
   values: readonly T[]
