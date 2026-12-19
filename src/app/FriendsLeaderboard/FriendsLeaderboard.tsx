@@ -104,9 +104,7 @@ export function FriendsLeaderboard({
       )}
       {tab === null ? (
         <p className="text-muted-foreground">
-          {tabs === null
-            ? 'Loading…'
-            : "No times yet. Solve this game's daily to see your friends' times."}
+          {tabs === null ? 'Loading…' : 'No times yet.'}
         </p>
       ) : (
         <>
@@ -137,11 +135,6 @@ export function FriendsLeaderboard({
               </li>
             ))}
           </ol>
-          {!tab.times.some((time) => time.isMe) && (
-            <p className="text-muted-foreground">
-              Solve this daily to see your friends' times.
-            </p>
-          )}
         </>
       )}
     </section>
