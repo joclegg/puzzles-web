@@ -59,9 +59,9 @@ export function SudokuHexBoard({
         <path
           d={outline.cages}
           fill="none"
-          strokeDasharray="4 3"
+          strokeDasharray="3 3"
           vectorEffect="non-scaling-stroke"
-          className="stroke-sd-cage stroke-[1.5]"
+          className="stroke-sd-cage stroke-1"
         />
         <path
           d={outline.flowers}
@@ -124,7 +124,7 @@ export function SudokuHexBoard({
                 {sumCage !== undefined && (
                   <span
                     aria-hidden
-                    className="absolute top-[22%] left-[18%] text-[2.2cqw] leading-none font-semibold text-sd-cage-sum"
+                    className="absolute top-[24%] left-[24%] text-[2.2cqw] leading-none font-semibold text-sd-cage-sum"
                   >
                     {puzzle.cages[sumCage].sum}
                   </span>

@@ -1,4 +1,5 @@
 import type { Grid } from '@/games/sudoku/engine/sudoku.types'
+import { HEX_CAGE_INSET } from '@/games/sudoku/ui/SudokuHexBoard/SudokuHexBoard.constants'
 
 export function hexOutline({
   grid,
@@ -35,19 +36,24 @@ export function hexOutline({
         slotAt({ grid, row, col: col - 1 }),
         slotAt({ grid, row: row - 1, col: col + shift - 1 }),
       ]
+      const cage = cageIndexByCell[cell] ?? -1
       across.forEach((other, side) => {
+        const [from, to] = [corners[side], corners[(side + 1) % 6]]
+        if (cage !== -1 && (other === -1 || cageIndexByCell[other] !== cage)) {
+          const [a, b] = [from, to].map(([px, py]) => [
+            px + (x - px) * HEX_CAGE_INSET,
+            py + (y - py) * HEX_CAGE_INSET,
+          ])
+          cages.push(segment({ from: a, to: b }))
+        }
         if (other !== -1 && other < cell) {
           return
         }
-        const [from, to] = [corners[side], corners[(side + 1) % 6]]
-        const path = `M${from[0].toFixed(3)} ${from[1].toFixed(3)}L${to[0].toFixed(3)} ${to[1].toFixed(3)}`
+        const path = segment({ from, to })
         if (other === -1 || grid.boxOf[other] !== grid.boxOf[cell]) {
           flowers.push(path)
         } else {
           thin.push(path)
-          if (cageIndexByCell[other] !== cageIndexByCell[cell]) {
-            cages.push(path)
-          }
         }
       })
     })
@@ -63,4 +69,8 @@ export function hexOutline({
 
 function slotAt({ grid, row, col }: { grid: Grid; row: number; col: number }) {
   return grid.slots[row]?.[col] ?? -1
+}
+
+function segment({ from, to }: { from: number[]; to: number[] }) {
+  return `M${from[0].toFixed(3)} ${from[1].toFixed(3)}L${to[0].toFixed(3)} ${to[1].toFixed(3)}`
 }
