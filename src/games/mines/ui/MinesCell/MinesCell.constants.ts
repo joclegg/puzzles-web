@@ -10,3 +10,14 @@ export const NUMBER_CLASS: Record<number, string> = {
 }
 
 export const LONG_PRESS_MS = 400
+
+const HEX_CLIP =
+  '[clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]'
+
+export const HEX_LAYER_CLASS = `absolute inset-[5%] ${HEX_CLIP}`
+
+export const HEX_HINT_LAYER_CLASS = `absolute inset-[14%] ${HEX_CLIP}`
+
+export const HEX_EDGE_CLASS = 'bg-mn-hidden-edge'
+
+export const HEX_FACE_CLASS = `absolute inset-x-0 top-0 bottom-[10%] bg-mn-hidden ${HEX_CLIP}`

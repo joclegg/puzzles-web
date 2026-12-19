@@ -2,6 +2,10 @@ import { Bomb, Flag } from 'lucide-react'
 import { useRef } from 'react'
 
 import {
+  HEX_EDGE_CLASS,
+  HEX_FACE_CLASS,
+  HEX_HINT_LAYER_CLASS,
+  HEX_LAYER_CLASS,
   LONG_PRESS_MS,
   NUMBER_CLASS,
 } from '@/games/mines/ui/MinesCell/MinesCell.constants'
@@ -18,6 +22,7 @@ export function MinesCell({
   number,
   showMine,
   hinted,
+  hex = false,
   className,
   onOpen,
   onFlag,
@@ -32,6 +37,7 @@ export function MinesCell({
   number: number
   showMine: boolean
   hinted: boolean
+  hex?: boolean
   className: string
   onOpen: () => void
   onFlag: () => void
@@ -62,12 +68,15 @@ export function MinesCell({
       aria-label={`Row ${row + 1}, column ${column + 1}, ${state}`}
       className={cn(
         'flex touch-manipulation items-center justify-center font-bold select-none',
-        opened
-          ? 'bg-mn-open ring-1 ring-mn-line ring-inset'
-          : 'rounded-[3px] bg-mn-hidden shadow-[inset_-2px_-2px_0_var(--mn-hidden-edge)]',
-        exploded && 'bg-mn-exploded',
-        flagged && showMine && !mine && 'bg-mn-wrong/40',
-        hinted && 'ring-3 ring-mn-hint ring-inset',
+        hex && 'relative',
+        hex && (hinted ? 'bg-mn-hint' : 'bg-mn-line'),
+        !hex &&
+          (opened
+            ? 'bg-mn-open ring-1 ring-mn-line ring-inset'
+            : 'rounded-[3px] bg-mn-hidden shadow-[inset_-2px_-2px_0_var(--mn-hidden-edge)]'),
+        !hex && exploded && 'bg-mn-exploded',
+        !hex && flagged && showMine && !mine && 'bg-mn-wrong/40',
+        !hex && hinted && 'ring-3 ring-mn-hint ring-inset',
         opened && NUMBER_CLASS[number],
         className,
       )}
@@ -98,12 +107,32 @@ export function MinesCell({
         onOpen()
       }}
     >
-      {opened && number > 0 && number}
+      {hex && (
+        <span
+          aria-hidden
+          className={cn(
+            hinted ? HEX_HINT_LAYER_CLASS : HEX_LAYER_CLASS,
+            opened
+              ? exploded
+                ? 'bg-mn-exploded'
+                : 'bg-mn-open'
+              : flagged && showMine && !mine
+                ? 'bg-mn-wrong'
+                : HEX_EDGE_CLASS,
+          )}
+        >
+          {!opened && <span className={HEX_FACE_CLASS} />}
+        </span>
+      )}
+      {opened && number > 0 && <span className="relative">{number}</span>}
       {!opened && flagged && (
-        <Flag aria-hidden className="size-[60%] fill-mn-flag text-mn-flag" />
+        <Flag
+          aria-hidden
+          className="relative size-[60%] fill-mn-flag text-mn-flag"
+        />
       )}
       {!opened && !flagged && showMine && mine && (
-        <Bomb aria-hidden className="size-[60%] text-mn-mine" />
+        <Bomb aria-hidden className="relative size-[60%] text-mn-mine" />
       )}
     </button>
   )
