@@ -1,5 +1,5 @@
 import { sizeLabel } from '@/shared/game/puzzleTitle.functions'
-import { HEX_SIZE } from '@/games/kakuro/engine/kakuro.constants'
+import { HEX_LABEL } from '@/games/kakuro/engine/kakuro.constants'
 import {
   INPUT_MODE,
   MISTAKE_CHECK,
@@ -113,7 +113,7 @@ export function isSolved(game: KakuroGame): boolean {
 }
 
 export function kakuroSizeLabel(size: number): string {
-  return size === HEX_SIZE ? 'Hex' : sizeLabel(size)
+  return HEX_LABEL[size] ?? sizeLabel(size)
 }
 
 export function mark(game: KakuroGame): KakuroGame {

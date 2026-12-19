@@ -17,7 +17,10 @@ import { KakuroIcon } from '@/games/kakuro/ui/KakuroIcon/KakuroIcon'
 import { KakuroSettingsView } from '@/games/kakuro/ui/KakuroSettingsView/KakuroSettingsView'
 import { PuzzleDailyView } from '@/shared/screens/PuzzleDailyView/PuzzleDailyView'
 import { PuzzleHistoryView } from '@/shared/screens/PuzzleHistoryView/PuzzleHistoryView'
-import { OPTIONS } from '@/games/kakuro/ui/KakuroView/KakuroView.constants'
+import {
+  MODES,
+  OPTIONS,
+} from '@/games/kakuro/ui/KakuroView/KakuroView.constants'
 import { PuzzleStatsView } from '@/shared/screens/PuzzleStatsView/PuzzleStatsView'
 
 const DEFINITION = gameDefinition(GAME_ROUTE.KAKURO)
@@ -75,6 +78,7 @@ export function KakuroView({ screen, id }: { screen: string; id: string }) {
       icon={<KakuroIcon />}
       tagline="Cross sums: runs of different digits that add up"
       options={OPTIONS}
+      modes={MODES}
       dailyGridClass="grid grid-cols-5 gap-2"
       usesBank={true}
       play={screen === SCREEN.PLAY ? id : undefined}

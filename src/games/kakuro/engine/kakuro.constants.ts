@@ -6,6 +6,32 @@ import type {
 
 export const HEX_SIZE = 7
 
+export const HEX_EASY_SIZE = 5
+
+export const HEX_HARD_SIZE = 9
+
+export const HEX_SIZES = [HEX_EASY_SIZE, HEX_SIZE, HEX_HARD_SIZE]
+
+export const HEX_EXTRA_GIVENS: Record<number, number> = {
+  [HEX_EASY_SIZE]: 12,
+  [HEX_SIZE]: 5,
+  [HEX_HARD_SIZE]: 0,
+}
+
+export const HEX_LABEL: Record<number, string> = {
+  [HEX_EASY_SIZE]: 'Hex easy',
+  [HEX_SIZE]: 'Hex medium',
+  [HEX_HARD_SIZE]: 'Hex hard',
+}
+
+export const MODE_HEX_LABEL: Record<number, string> = {
+  [HEX_EASY_SIZE]: 'Easy',
+  [HEX_SIZE]: 'Medium',
+  [HEX_HARD_SIZE]: 'Hard',
+}
+
+export const SQUARE_SIZES = [6, 8, 10, 12]
+
 export const DAILY_SEED_SPREAD = 7919n
 
 export const HEX_COLUMNS = 8
@@ -36,7 +62,7 @@ export const HEX_DIRECTIONS: readonly RunDirection[] = [
   RUN_DIRECTION.DOWN_LEFT,
 ]
 
-export const SIZES = [6, 8, 10, 12, HEX_SIZE]
+export const SIZES = [...SQUARE_SIZES, HEX_SIZE, HEX_EASY_SIZE, HEX_HARD_SIZE]
 
 export const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
