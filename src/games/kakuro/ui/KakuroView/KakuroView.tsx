@@ -79,7 +79,7 @@ export function KakuroView({ screen, id }: { screen: string; id: string }) {
       tagline="Cross sums: runs of different digits that add up"
       options={OPTIONS}
       modes={MODES}
-      dailyGridClass="grid grid-cols-5 gap-2"
+      dailyGridClass="grid grid-cols-3 gap-2"
       usesBank={true}
       play={screen === SCREEN.PLAY ? id : undefined}
       playValue={(value) => Number(value)}

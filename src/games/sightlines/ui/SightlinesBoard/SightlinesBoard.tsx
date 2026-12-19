@@ -9,6 +9,7 @@ import {
   HEX_CELL_CLASS,
   HEX_ROW_CLASS,
   HEX_SHIFT_CLASS,
+  HEX_TEXT_CLASS,
 } from '@/games/sightlines/ui/SightlinesBoard/SightlinesBoard.constants'
 
 export function SightlinesBoard({
@@ -56,7 +57,8 @@ export function SightlinesBoard({
         aria-label={label}
         onClick={() => onDot(cell)}
         className={cn(
-          'relative flex aspect-square w-full items-center justify-center rounded-full border-b-4 text-xl font-bold text-sl-number transition-colors',
+          'relative flex aspect-square w-full items-center justify-center rounded-full border-b-4 font-bold text-sl-number transition-colors',
+          hex ? cn('leading-none', HEX_TEXT_CLASS[size]) : 'text-xl',
           DOT_CLASS[dot],
           dot === DOT.EMPTY &&
             hintLine.has(cell) &&

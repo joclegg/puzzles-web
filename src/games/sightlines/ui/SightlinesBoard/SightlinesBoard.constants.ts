@@ -37,4 +37,10 @@ export const HEX_SHIFT_CLASS: Record<number, string> = {
   9: 'ml-[calc(100%/19)]',
 }
 
-export const HEX_CELL_CLASS = 'flex-1 px-[3%]'
+export const HEX_CELL_CLASS = 'min-w-0 flex-1 p-[2px]'
+
+export const HEX_TEXT_CLASS: Record<number, string> = {
+  5: 'text-xl',
+  7: 'text-lg',
+  9: 'text-base',
+}

@@ -79,7 +79,7 @@ export function SightlinesView({ screen, id }: { screen: string; id: string }) {
       tagline="Blue dots count what they can see"
       options={OPTIONS}
       modes={MODES}
-      dailyGridClass="grid grid-cols-5 gap-2"
+      dailyGridClass="grid grid-cols-3 gap-2"
       usesBank={false}
       play={screen === SCREEN.PLAY ? id : undefined}
       playValue={(value) => Number(value)}

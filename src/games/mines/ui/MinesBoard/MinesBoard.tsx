@@ -44,6 +44,7 @@ export function MinesBoard({
         number={numberAt({ game, cell })}
         showMine={showMines || game.exploded === cell}
         hinted={hinted.has(cell)}
+        hex={game.board.hex}
         className={
           zoomed && !game.board.hex ? ZOOMED_CELL_CLASS : CELL_CLASS[level]
         }
