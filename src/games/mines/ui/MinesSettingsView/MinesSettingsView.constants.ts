@@ -16,6 +16,6 @@ export const TAP_NUMBER = {
 
 export const TAP_NUMBER_LABEL = {
   [TAP_NUMBER.OFF]: 'Off',
-  [TAP_NUMBER.FLAG]: 'Flag, no highlight',
-  [TAP_NUMBER.HIGHLIGHT]: 'Flag, highlighted',
+  [TAP_NUMBER.FLAG]: 'Flag',
+  [TAP_NUMBER.HIGHLIGHT]: 'Highlight',
 } as const
