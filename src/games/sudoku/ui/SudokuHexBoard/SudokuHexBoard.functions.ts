@@ -67,10 +67,10 @@ export function hexOutline({
   }
 }
 
-function slotAt({ grid, row, col }: { grid: Grid; row: number; col: number }) {
-  return grid.slots[row]?.[col] ?? -1
-}
-
 function segment({ from, to }: { from: number[]; to: number[] }) {
   return `M${from[0].toFixed(3)} ${from[1].toFixed(3)}L${to[0].toFixed(3)} ${to[1].toFixed(3)}`
+}
+
+function slotAt({ grid, row, col }: { grid: Grid; row: number; col: number }) {
+  return grid.slots[row]?.[col] ?? -1
 }

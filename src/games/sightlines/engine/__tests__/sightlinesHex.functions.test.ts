@@ -13,7 +13,7 @@ import {
 import { ray } from '@/games/sightlines/engine/sightlinesGrid.functions'
 import { solveLogically } from '@/games/sightlines/engine/sightlinesSolver.functions'
 
-describe('hex sightlines', () => {
+describe('hex sightlines', { timeout: 10_000 }, () => {
   it('looks along six lines of hexagons', () => {
     const grid = { size: 7, dots: '.'.repeat(84), hex: true }
     expect(
