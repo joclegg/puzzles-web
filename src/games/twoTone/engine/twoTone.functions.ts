@@ -1,7 +1,7 @@
 import { sizeLabel } from '@/shared/game/puzzleTitle.functions'
 import {
   HEX_NEXT_TILE,
-  HEX_SIZE,
+  HEX_LABEL,
   HINT_KIND,
   NEXT_TILE,
   REASON,
@@ -140,7 +140,7 @@ export function tap({ game, cell }: { game: TwoToneGame; cell: number }) {
 }
 
 export function twoToneSizeLabel(size: number): string {
-  return size === HEX_SIZE ? 'Hex' : sizeLabel(size)
+  return HEX_LABEL[size] ?? sizeLabel(size)
 }
 
 export function undo(game: TwoToneGame): TwoToneGame {

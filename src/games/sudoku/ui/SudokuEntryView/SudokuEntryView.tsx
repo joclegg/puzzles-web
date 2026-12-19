@@ -7,7 +7,7 @@ import {
   ENTRY_PROBLEM_MESSAGE,
   GAME_MODE,
   GAME_MODE_LABEL,
-  GAME_MODES,
+  SQUARE_MODES,
 } from '@/games/sudoku/engine/sudoku.constants'
 import { conflicts, newGame } from '@/games/sudoku/engine/sudoku.functions'
 import { useSudokuGames } from '@/games/sudoku/engine/sudoku.hooks'
@@ -157,7 +157,7 @@ export function SudokuEntryView() {
       <div className="w-full max-w-md">
         <OptionGroup
           label="Mode"
-          options={GAME_MODES}
+          options={SQUARE_MODES}
           value={mode}
           labels={GAME_MODE_LABEL}
           onChange={(next) => {

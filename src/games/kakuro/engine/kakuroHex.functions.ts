@@ -4,6 +4,7 @@ import {
   DIGITS,
   HEX_COLUMNS,
   HEX_DIRECTIONS,
+  HEX_EXTRA_GIVENS,
   HEX_FILL_BUDGET,
   HEX_LAYOUT,
   HEX_STEPS,
@@ -11,7 +12,13 @@ import {
 import type { Run } from '@/games/kakuro/engine/kakuro.types'
 import { createPuzzle } from '@/games/kakuro/engine/kakuroPuzzle.functions'
 
-export function generateHexPuzzle(seed: bigint) {
+export function generateHexPuzzle({
+  size,
+  seed,
+}: {
+  size: number
+  seed: bigint
+}) {
   const random = createRandom(seed)
   const isWhite = [...HEX_LAYOUT].map((it) => it === '1')
   const runs = hexRuns({ size: HEX_COLUMNS, isWhite })
@@ -43,6 +50,13 @@ export function generateHexPuzzle(seed: bigint) {
     ) {
       givens = fewer
     }
+  }
+  const hidden = whites.filter((cell) => !givens.has(cell))
+  for (const cell of shuffled({ items: hidden, random }).slice(
+    0,
+    HEX_EXTRA_GIVENS[size],
+  )) {
+    givens.add(cell)
   }
   return createPuzzle({
     size: HEX_COLUMNS,

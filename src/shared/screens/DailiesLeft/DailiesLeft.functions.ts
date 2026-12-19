@@ -6,7 +6,7 @@ import { dailyId } from '@/games/fiveLetters/engine/fiveLettersSaves.functions'
 import { SIZES as CROSSWORD_SIZES } from '@/games/crossword/engine/crossword.constants'
 import { crosswordSizeLabel } from '@/games/crossword/engine/crosswordSaves.functions'
 import {
-  HEX_SIZE as KAKURO_HEX_SIZE,
+  HEX_LABEL as KAKURO_HEX_LABEL,
   SIZES as KAKURO_SIZES,
 } from '@/games/kakuro/engine/kakuro.constants'
 import {
@@ -16,7 +16,7 @@ import {
 import { dailyPuzzleId } from '@/shared/game/puzzleSaves.functions'
 import { GAME_ROUTE } from '@/shared/lib/route.constants'
 import {
-  HEX_SIZE as SIGHTLINES_HEX_SIZE,
+  HEX_LABEL as SIGHTLINES_HEX_LABEL,
   SIZES as SIGHTLINES_SIZES,
 } from '@/games/sightlines/engine/sightlines.constants'
 import { LEVELS as SLIDE_OUT_LEVELS } from '@/games/slideOut/engine/slideOut.constants'
@@ -36,7 +36,7 @@ import {
 } from '@/games/sudoku/engine/sudokuBank.functions'
 import { SUDOKU_STATUS } from '@/games/sudoku/engine/sudokuSaves.constants'
 import {
-  HEX_SIZE as TWO_TONE_HEX_SIZE,
+  HEX_LABEL as TWO_TONE_HEX_LABEL,
   SIZES as TWO_TONE_SIZES,
 } from '@/games/twoTone/engine/twoTone.constants'
 import { LEVELS as WORD_WHEEL_LEVELS } from '@/games/wordWheel/engine/wordWheel.constants'
@@ -104,7 +104,7 @@ export function dailiesLeft({
     }).map((size) => ({
       route: GAME_ROUTE.TWO_TONE,
       play: String(size),
-      label: size === TWO_TONE_HEX_SIZE ? 'Hex' : `${size}×${size}`,
+      label: TWO_TONE_HEX_LABEL[size] ?? `${size}×${size}`,
     })),
     ...unsolvedSizes({
       games: saves.sightlines,
@@ -113,7 +113,7 @@ export function dailiesLeft({
     }).map((size) => ({
       route: GAME_ROUTE.SIGHTLINES,
       play: String(size),
-      label: size === SIGHTLINES_HEX_SIZE ? 'Hex' : `${size}×${size}`,
+      label: SIGHTLINES_HEX_LABEL[size] ?? `${size}×${size}`,
     })),
     ...(wordDone
       ? []
@@ -128,7 +128,7 @@ export function dailiesLeft({
       (size) => ({
         route: GAME_ROUTE.KAKURO,
         play: String(size),
-        label: size === KAKURO_HEX_SIZE ? 'Hex' : `${size}×${size}`,
+        label: KAKURO_HEX_LABEL[size] ?? `${size}×${size}`,
       }),
     ),
     ...unsolvedLevels({

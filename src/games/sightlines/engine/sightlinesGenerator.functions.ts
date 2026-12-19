@@ -6,9 +6,7 @@ import {
 import type { Random } from '@/shared/lib/random.types'
 import {
   DOT,
-  HEX_COLUMNS,
-  HEX_ROWS,
-  HEX_SIZE,
+  HEX_DIMENSIONS,
   RED_CHANCE,
 } from '@/games/sightlines/engine/sightlines.constants'
 import type { Grid, Puzzle } from '@/games/sightlines/engine/sightlines.types'
@@ -31,10 +29,11 @@ export function generatePuzzle({
   seed: bigint
 }): Puzzle {
   const random = createRandom(seed)
-  const hex = size === HEX_SIZE
+  const dimensions = HEX_DIMENSIONS[size]
+  const hex = dimensions !== undefined
   const solution = makeSolution({
-    columns: hex ? HEX_COLUMNS : size,
-    rows: hex ? HEX_ROWS : size,
+    columns: dimensions?.columns ?? size,
+    rows: dimensions?.rows ?? size,
     hex,
     random,
   })

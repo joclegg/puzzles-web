@@ -32,8 +32,8 @@ export class SudokuPage {
     ).toBeVisible()
   }
 
-  async chooseMode(name: 'Classic' | 'Killer') {
-    await this.page.getByRole('radio', { name }).click()
+  async chooseMode(name: 'Classic' | 'Killer' | 'Hex' | 'Killer hex') {
+    await this.page.getByRole('radio', { name, exact: true }).click()
   }
 
   async openDaily(level = 'Medium') {

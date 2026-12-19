@@ -10,7 +10,7 @@ import { TITLE } from '@/games/mines/engine/minesSaves.constants'
 import { MinesGameView } from '@/games/mines/ui/MinesGameView/MinesGameView'
 import { MinesIcon } from '@/games/mines/ui/MinesIcon/MinesIcon'
 import { MinesSettingsView } from '@/games/mines/ui/MinesSettingsView/MinesSettingsView'
-import { OPTIONS } from '@/games/mines/ui/MinesView/MinesView.constants'
+import { MODES, OPTIONS } from '@/games/mines/ui/MinesView/MinesView.constants'
 import {
   puzzleHistoryDetail,
   sizeStats,
@@ -87,6 +87,7 @@ export function MinesView({ screen, id }: { screen: string; id: string }) {
         'Clear the board without touching a mine, no guessing needed',
       )}
       options={OPTIONS}
+      modes={MODES}
       dailyGridClass="grid grid-cols-3 gap-2"
       usesBank={false}
       play={screen === SCREEN.PLAY ? id : undefined}

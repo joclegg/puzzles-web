@@ -3,8 +3,8 @@ import { navigate } from '@/shared/lib/route.hooks'
 import { readStored } from '@/shared/storage/storage.functions'
 import { useStoredState } from '@/shared/storage/storage.hooks'
 import { fetchBank } from '@/shared/bank/bank.hooks'
-import { DIFFICULTY } from '@/games/sudoku/engine/sudoku.constants'
-import { generateHexPuzzle } from '@/games/sudoku/engine/sudokuHex.functions'
+import { SETTINGS_MODE } from '@/games/sudoku/engine/sudoku.constants'
+import { hexPuzzle } from '@/games/sudoku/engine/sudokuHex.functions'
 import { encodePuzzle } from '@/games/sudoku/engine/sudokuPuzzle.functions'
 import type { Difficulty, GameMode } from '@/games/sudoku/engine/sudoku.types'
 import {
@@ -51,7 +51,7 @@ export function useSudokuGames() {
       id: crypto.randomUUID(),
       games: readStored<SavedSudoku[]>({ key: GAMES_KEY, fallback: [] }),
       ref,
-      mistakeCheck: settings[ref.mode].mistakeCheck,
+      mistakeCheck: settings[SETTINGS_MODE[ref.mode]].mistakeCheck,
       now: Date.now(),
     })
     setGames(() => created.games)
@@ -76,7 +76,7 @@ export function useSudokuGames() {
       mode,
       difficulty,
       custom: false,
-      puzzle: await puzzleLine({ file, index, difficulty }),
+      puzzle: await puzzleLine({ file, index, mode, difficulty }),
     })
   }
 
@@ -106,6 +106,7 @@ export function useSudokuGames() {
       puzzle: await puzzleLine({
         file: bankFile({ mode, difficulty }),
         index: dailyIndex({ mode, difficulty, date }),
+        mode,
         difficulty,
       }),
     })
@@ -152,14 +153,17 @@ export function useSudokuGames() {
 async function puzzleLine({
   file,
   index,
+  mode,
   difficulty,
 }: {
   file: string
   index: number
+  mode: GameMode
   difficulty: Difficulty
 }) {
-  if (difficulty === DIFFICULTY.HEX) {
-    return encodePuzzle(generateHexPuzzle(BigInt(index)))
+  const hex = hexPuzzle({ mode, difficulty, seed: BigInt(index) })
+  if (hex !== null) {
+    return encodePuzzle(hex)
   }
   const text = await fetchBank(`sudoku/${file}.txt`)
   return text.split('\n')[index]

@@ -3,7 +3,7 @@ import { fetchBankLines } from '@/shared/bank/bank.hooks'
 import {
   DAILY_SEED_SPREAD,
   FIRST_DAY,
-  HEX_SIZE,
+  HEX_EXTRA_GIVENS,
 } from '@/games/kakuro/engine/kakuro.constants'
 import { generateHexPuzzle } from '@/games/kakuro/engine/kakuroHex.functions'
 import { encodePuzzle } from '@/games/kakuro/engine/kakuroPuzzle.functions'
@@ -18,12 +18,12 @@ export function useKakuroGames() {
   const saves = usePuzzleGames({ key: GAMES_KEY, route: GAME_ROUTE.KAKURO })
 
   async function startRandom(size: number) {
-    if (size === HEX_SIZE) {
+    if (size in HEX_EXTRA_GIVENS) {
       const seed = newSeed()
       saves.startAndOpen({
         id: `random_${seed}`,
         size,
-        puzzle: encodePuzzle(generateHexPuzzle(seed)),
+        puzzle: encodePuzzle(generateHexPuzzle({ size, seed })),
       })
       return
     }
@@ -41,12 +41,12 @@ export function useKakuroGames() {
     if (saves.openExisting(id)) {
       return
     }
-    if (size === HEX_SIZE) {
+    if (size in HEX_EXTRA_GIVENS) {
       const seed = BigInt(epochDay(date)) * DAILY_SEED_SPREAD + BigInt(size)
       saves.startAndOpen({
         id,
         size,
-        puzzle: encodePuzzle(generateHexPuzzle(seed)),
+        puzzle: encodePuzzle(generateHexPuzzle({ size, seed })),
       })
       return
     }

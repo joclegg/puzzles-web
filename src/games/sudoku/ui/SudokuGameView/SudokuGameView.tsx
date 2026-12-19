@@ -22,6 +22,7 @@ import { useStoredState } from '@/shared/storage/storage.hooks'
 import {
   DIFFICULTY_LABEL,
   INPUT_MODE,
+  SETTINGS_MODE,
 } from '@/games/sudoku/engine/sudoku.constants'
 import {
   cageCombinations,
@@ -181,7 +182,7 @@ export function SudokuGameView({ id }: { id: string }) {
   }
 
   const dailyOf = parseDailyId(saved.puzzleId)
-  const modeSettings = fromStoredSettings(settings)[saved.mode]
+  const modeSettings = fromStoredSettings(settings)[SETTINGS_MODE[saved.mode]]
   const current: SudokuGame = {
     ...game,
     inputMode: settings.inputMode,

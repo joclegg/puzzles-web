@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { HEX_SIZE } from '@/games/sightlines/engine/sightlines.constants'
+import {
+  HEX_EASY_SIZE,
+  HEX_HARD_SIZE,
+  HEX_SIZE,
+} from '@/games/sightlines/engine/sightlines.constants'
 import { generatePuzzle } from '@/games/sightlines/engine/sightlinesGenerator.functions'
 import {
   decodePuzzle,
@@ -9,7 +13,7 @@ import {
 import { ray } from '@/games/sightlines/engine/sightlinesGrid.functions'
 import { solveLogically } from '@/games/sightlines/engine/sightlinesSolver.functions'
 
-describe('hex sightlines', () => {
+describe('hex sightlines', { timeout: 10_000 }, () => {
   it('looks along six lines of hexagons', () => {
     const grid = { size: 7, dots: '.'.repeat(84), hex: true }
     expect(
@@ -26,5 +30,17 @@ describe('hex sightlines', () => {
     })
     expect(solved?.dots).toBe(puzzle.solution.dots)
     expect(decodePuzzle(encodePuzzle(puzzle))).toEqual(puzzle)
+  })
+
+  it.each([
+    [HEX_EASY_SIZE, 40],
+    [HEX_HARD_SIZE, 126],
+  ])('makes the size %i board with %i cells', (size, cells) => {
+    const puzzle = generatePuzzle({ size, seed: 1n })
+    expect(puzzle.solution.dots).toHaveLength(cells)
+    expect(
+      solveLogically({ start: givensOf(puzzle), numbers: puzzle.numbers })
+        ?.dots,
+    ).toBe(puzzle.solution.dots)
   })
 })

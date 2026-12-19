@@ -84,7 +84,10 @@ export function SightlinesBoard({
           <div
             key={row}
             role="row"
-            className={cn(HEX_ROW_CLASS, row % 2 === 1 && HEX_SHIFT_CLASS)}
+            className={cn(
+              HEX_ROW_CLASS[size],
+              row % 2 === 1 && HEX_SHIFT_CLASS[size],
+            )}
           >
             {columns.map((col) => (
               <div key={col} className={HEX_CELL_CLASS}>

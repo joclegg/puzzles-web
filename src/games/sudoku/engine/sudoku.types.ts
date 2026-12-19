@@ -74,6 +74,8 @@ export interface Rejection {
   clashes: Set<number>
 }
 
+export type SquareMode = (typeof GAME_MODE)['CLASSIC' | 'KILLER']
+
 export interface SudokuGame {
   puzzle: Puzzle
   values: number[]

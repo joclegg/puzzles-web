@@ -3,7 +3,8 @@ import { useStoredState } from '@/shared/storage/storage.hooks'
 import {
   GAME_MODE,
   GAME_MODE_LABEL,
-  GAME_MODES,
+  SETTINGS_MODE,
+  SQUARE_MODES,
   HIGHLIGHT_STYLE,
   HIGHLIGHT_STYLE_LABEL,
   INPUT_MODE,
@@ -11,7 +12,7 @@ import {
   MISTAKE_CHECK,
   MISTAKE_CHECK_LABEL,
 } from '@/games/sudoku/engine/sudoku.constants'
-import type { GameMode } from '@/games/sudoku/engine/sudoku.types'
+import type { SquareMode } from '@/games/sudoku/engine/sudoku.types'
 import {
   DEFAULT_SETTINGS,
   DIGIT_COUNTS,
@@ -41,7 +42,7 @@ export function SudokuSettingsView() {
     fallback: DEFAULT_SETTINGS,
   })
   const settings = fromStoredSettings(stored)
-  const [mode, setMode] = useStoredState<GameMode>({
+  const [mode, setMode] = useStoredState<SquareMode>({
     key: 'sudoku.settingsMode',
     fallback: GAME_MODE.CLASSIC,
   })
@@ -72,10 +73,10 @@ export function SudokuSettingsView() {
       </p>
       <OptionGroup
         label="Settings for"
-        options={GAME_MODES}
+        options={SQUARE_MODES}
         value={mode}
         labels={GAME_MODE_LABEL}
-        onChange={(next) => setMode(() => next)}
+        onChange={(next) => setMode(() => SETTINGS_MODE[next])}
       />
       <h2 className="pt-2 font-semibold text-game">Mistakes</h2>
       <OptionGroup

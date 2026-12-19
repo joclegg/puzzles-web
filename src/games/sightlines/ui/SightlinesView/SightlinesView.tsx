@@ -17,7 +17,10 @@ import { SightlinesIcon } from '@/games/sightlines/ui/SightlinesIcon/SightlinesI
 import { SightlinesSettingsView } from '@/games/sightlines/ui/SightlinesSettingsView/SightlinesSettingsView'
 import { PuzzleDailyView } from '@/shared/screens/PuzzleDailyView/PuzzleDailyView'
 import { PuzzleHistoryView } from '@/shared/screens/PuzzleHistoryView/PuzzleHistoryView'
-import { OPTIONS } from '@/games/sightlines/ui/SightlinesView/SightlinesView.constants'
+import {
+  MODES,
+  OPTIONS,
+} from '@/games/sightlines/ui/SightlinesView/SightlinesView.constants'
 import { PuzzleStatsView } from '@/shared/screens/PuzzleStatsView/PuzzleStatsView'
 
 const DEFINITION = gameDefinition(GAME_ROUTE.SIGHTLINES)
@@ -75,6 +78,7 @@ export function SightlinesView({ screen, id }: { screen: string; id: string }) {
       icon={<SightlinesIcon />}
       tagline="Blue dots count what they can see"
       options={OPTIONS}
+      modes={MODES}
       dailyGridClass="grid grid-cols-5 gap-2"
       usesBank={false}
       play={screen === SCREEN.PLAY ? id : undefined}

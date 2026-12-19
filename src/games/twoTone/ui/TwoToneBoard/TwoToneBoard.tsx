@@ -5,6 +5,10 @@ import {
   GRID_COLUMNS_CLASS,
   HEX_BOARD_CLASS,
   HEX_CELL_CLASS,
+  HEX_EDGE_CLASS,
+  HEX_FACE_CLASS,
+  HEX_FACE_COLOUR_CLASS,
+  HEX_LAYER_CLASS,
   HEX_ROW_CLASS,
   HEX_SHIFT_CLASS,
   HEX_TILE_CLASS,
@@ -58,17 +62,40 @@ export function TwoToneBoard({
         className={cn(
           hex ? HEX_TILE_CLASS : 'relative rounded-md border-b-4',
           'transition-colors',
-          TILE_CLASS[tile],
+          !hex && TILE_CLASS[tile],
           tile === TILE.EMPTY &&
             hintLine.has(cell) &&
             'border-b-tt-hint-line bg-tt-hint-line',
-          hinted
-            ? 'ring-3 ring-tt-hint-target'
-            : hintTwin.has(cell)
+          !hex &&
+            (hinted || hintTwin.has(cell)
               ? 'ring-3 ring-tt-hint-target'
-              : broken.has(cell) && 'ring-3 ring-tt-broken',
+              : broken.has(cell) && 'ring-3 ring-tt-broken'),
+          hex &&
+            (hinted || hintTwin.has(cell)
+              ? 'bg-tt-hint-target'
+              : broken.has(cell) && 'bg-tt-broken'),
         )}
       >
+        {hex && (
+          <>
+            <span
+              aria-hidden
+              className={cn(
+                HEX_LAYER_CLASS,
+                HEX_EDGE_CLASS[tile],
+                tile === TILE.EMPTY && hintLine.has(cell) && 'bg-tt-hint-line',
+              )}
+            />
+            <span
+              aria-hidden
+              className={cn(
+                HEX_FACE_CLASS,
+                HEX_FACE_COLOUR_CLASS[tile],
+                tile === TILE.EMPTY && hintLine.has(cell) && 'bg-tt-hint-line',
+              )}
+            />
+          </>
+        )}
         {given && showGivens && (
           <span className="absolute inset-0 m-auto size-1.5 rounded-full bg-white/60" />
         )}
@@ -84,7 +111,10 @@ export function TwoToneBoard({
           <div
             key={row}
             role="row"
-            className={cn(HEX_ROW_CLASS, row % 2 === 1 && HEX_SHIFT_CLASS)}
+            className={cn(
+              HEX_ROW_CLASS[size],
+              row % 2 === 1 && HEX_SHIFT_CLASS[size],
+            )}
           >
             {columns.map((col) => (
               <div key={col} className={HEX_CELL_CLASS}>
