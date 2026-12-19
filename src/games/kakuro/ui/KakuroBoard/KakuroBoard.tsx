@@ -1,3 +1,4 @@
+import { hexNoteSpots } from '@/shared/lib/hexNotes.functions'
 import { cn } from '@/shared/lib/utils.functions'
 import type { Puzzle } from '@/games/kakuro/engine/kakuro.types'
 import {
@@ -130,6 +131,23 @@ export function KakuroBoard({
       >
         {value !== 0 ? (
           value
+        ) : notes[cell] !== 0 && puzzle.hex ? (
+          <span
+            aria-hidden
+            className="absolute inset-0 text-[1.8cqw] leading-none text-kk-note"
+          >
+            {hexNoteSpots(9).map(({ digit, x, y }) =>
+              (notes[cell] & bit(digit)) !== 0 ? (
+                <span
+                  key={digit}
+                  style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2"
+                >
+                  {digit}
+                </span>
+              ) : null,
+            )}
+          </span>
         ) : notes[cell] !== 0 ? (
           <span className="grid size-full grid-cols-3 p-0.5 text-[1.8cqw] leading-none text-kk-note">
             {NOTE_POSITIONS.map((digit) => (
