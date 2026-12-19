@@ -2,20 +2,26 @@ import { createRandom, shuffled } from '@/shared/lib/random.functions'
 import type { Random } from '@/shared/lib/random.types'
 import {
   HEX_COLOURS,
-  HEX_COLUMNS,
+  HEX_DIMENSIONS,
   HEX_FILL_BUDGET,
-  HEX_ROWS,
   HEX_STEPS,
   RUN,
   TILE,
 } from '@/games/twoTone/engine/twoTone.constants'
 import type { Grid, Puzzle } from '@/games/twoTone/engine/twoTone.types'
 
-export function generateHexPuzzle(seed: bigint): Puzzle {
+export function generateHexPuzzle({
+  size,
+  seed,
+}: {
+  size: number
+  seed: bigint
+}): Puzzle {
   const random = createRandom(seed)
+  const { columns, rows } = HEX_DIMENSIONS[size]
   const empty: Grid = {
-    size: HEX_COLUMNS,
-    tiles: TILE.EMPTY.repeat(HEX_COLUMNS * HEX_ROWS),
+    size: columns,
+    tiles: TILE.EMPTY.repeat(columns * rows),
     hex: true,
   }
   const lines = hexLines(empty)

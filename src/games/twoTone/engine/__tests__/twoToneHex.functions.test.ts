@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  HEX_EASY_SIZE,
+  HEX_HARD_SIZE,
+  HEX_SIZE,
+} from '@/games/twoTone/engine/twoTone.constants'
+import {
   decodePuzzle,
   encodePuzzle,
 } from '@/games/twoTone/engine/twoToneGenerator.functions'
@@ -21,10 +26,19 @@ describe('hex two tone', () => {
   })
 
   it('makes a full board that breaks no rule', () => {
-    const puzzle = generateHexPuzzle(1n)
+    const puzzle = generateHexPuzzle({ size: HEX_SIZE, seed: 1n })
     expect(puzzle.solution.tiles).toHaveLength(84)
     expect(hexBroken(puzzle.solution).size).toBe(0)
     expect(puzzle.givens.tiles).toBe(HEX_FIXED)
     expect(decodePuzzle(encodePuzzle(puzzle))).toEqual(puzzle)
+  })
+
+  it.each([
+    [HEX_EASY_SIZE, 40],
+    [HEX_HARD_SIZE, 126],
+  ])('makes the size %i board with %i cells', (size, cells) => {
+    const puzzle = generateHexPuzzle({ size, seed: 1n })
+    expect(puzzle.solution.tiles).toHaveLength(cells)
+    expect(hexBroken(puzzle.solution).size).toBe(0)
   })
 })

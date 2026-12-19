@@ -140,7 +140,7 @@ export function PuzzleHomeView<T extends number | string>({
         />
       )}
       <MenuSection title="Today" aside={formatDayMonth(today)}>
-        <div className={dailyGridClass}>
+        <div className={mode?.dailyGridClass ?? dailyGridClass}>
           {values.map((value) => (
             <DailyTile
               key={value}

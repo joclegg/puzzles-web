@@ -3,7 +3,7 @@ import type { Random } from '@/shared/lib/random.types'
 import {
   COLOURS,
   HEX_SHAPE,
-  HEX_SIZE,
+  HEX_DIMENSIONS,
   RUN,
   TILE,
 } from '@/games/twoTone/engine/twoTone.constants'
@@ -43,8 +43,8 @@ export function generatePuzzle({
   seed: bigint
   legacy?: boolean
 }): Puzzle {
-  if (size === HEX_SIZE) {
-    return generateHexPuzzle(seed)
+  if (size in HEX_DIMENSIONS) {
+    return generateHexPuzzle({ size, seed })
   }
   const random = createRandom(seed)
   const solution = fill({ grid: emptyGrid(size), cell: 0, random, legacy })

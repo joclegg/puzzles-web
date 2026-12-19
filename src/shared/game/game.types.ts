@@ -22,6 +22,7 @@ export interface PuzzleMode<T extends number | string> {
   name: string
   values: readonly T[]
   label: (value: T) => string
+  dailyGridClass?: string
 }
 
 export interface PuzzleOptions<T extends number | string> {

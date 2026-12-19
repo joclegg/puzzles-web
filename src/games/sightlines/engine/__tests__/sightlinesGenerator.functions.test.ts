@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { epochDay } from '@/shared/lib/date.functions'
 import {
   DAILY_SEED_SPREAD,
-  SIZES,
+  HEX_SIZE,
+  SQUARE_SIZES,
 } from '@/games/sightlines/engine/sightlines.constants'
 import { generatePuzzle } from '@/games/sightlines/engine/sightlinesGenerator.functions'
 import { seenAll } from '@/games/sightlines/engine/sightlinesGrid.functions'
@@ -25,7 +26,7 @@ const EXPECTED: Record<number, string> = {
 }
 
 describe('generatePuzzle', { timeout: 10_000 }, () => {
-  it.each(SIZES)(
+  it.each([...SQUARE_SIZES, HEX_SIZE])(
     'makes a %i grid whose numbers are right and logic solves',
     (size) => {
       const puzzle = generatePuzzle({ size, seed: BigInt(size) })
@@ -40,11 +41,14 @@ describe('generatePuzzle', { timeout: 10_000 }, () => {
     },
   )
 
-  it.each(SIZES)('makes the fixed %i grid for its seed', (size) => {
-    expect(encodePuzzle(generatePuzzle({ size, seed: BigInt(size) }))).toBe(
-      EXPECTED[size],
-    )
-  })
+  it.each([...SQUARE_SIZES, HEX_SIZE])(
+    'makes the fixed %i grid for its seed',
+    (size) => {
+      expect(encodePuzzle(generatePuzzle({ size, seed: BigInt(size) }))).toBe(
+        EXPECTED[size],
+      )
+    },
+  )
 
   it.each([
     [4, '4;..X...X.44.24..X;BBRBBBRBBBRBBBRR'],

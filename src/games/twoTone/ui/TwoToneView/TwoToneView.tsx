@@ -17,7 +17,10 @@ import { TwoToneIcon } from '@/games/twoTone/ui/TwoToneIcon/TwoToneIcon'
 import { TwoToneSettingsView } from '@/games/twoTone/ui/TwoToneSettingsView/TwoToneSettingsView'
 import { PuzzleDailyView } from '@/shared/screens/PuzzleDailyView/PuzzleDailyView'
 import { PuzzleHistoryView } from '@/shared/screens/PuzzleHistoryView/PuzzleHistoryView'
-import { OPTIONS } from '@/games/twoTone/ui/TwoToneView/TwoToneView.constants'
+import {
+  MODES,
+  OPTIONS,
+} from '@/games/twoTone/ui/TwoToneView/TwoToneView.constants'
 import { PuzzleStatsView } from '@/shared/screens/PuzzleStatsView/PuzzleStatsView'
 
 const DEFINITION = gameDefinition(GAME_ROUTE.TWO_TONE)
@@ -75,6 +78,7 @@ export function TwoToneView({ screen, id }: { screen: string; id: string }) {
       icon={<TwoToneIcon />}
       tagline="Fill the grid red and blue, three simple rules"
       options={OPTIONS}
+      modes={MODES}
       dailyGridClass="grid grid-cols-5 gap-2"
       usesBank={false}
       play={screen === SCREEN.PLAY ? id : undefined}
