@@ -29,5 +29,6 @@ export const MODES: readonly PuzzleMode<number>[] = [
     values: HEX_SIZES,
     label: (value) => MODE_HEX_LABEL[value],
     dailyGridClass: 'grid grid-cols-3 gap-2',
+    title: 'Three Tone',
   },
 ]

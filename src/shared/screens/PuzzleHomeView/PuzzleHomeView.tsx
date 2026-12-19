@@ -116,7 +116,7 @@ export function PuzzleHomeView<T extends number | string>({
   return (
     <HomeScreen
       definition={definition}
-      title={title}
+      title={mode?.title ?? title}
       icon={icon}
       tagline={tagline}
       dailyResults={dailyPuzzleResults(games)}
