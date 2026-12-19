@@ -19,3 +19,11 @@ export const BOARD_PARAM = {
   DATE: 'd',
   PLAY: 'p',
 } as const
+export const HEX_PLAY_LABEL: Readonly<
+  Record<string, Readonly<Record<string, string>>>
+> = {
+  kakuro: { 5: 'Hex easy', 7: 'Hex medium', 9: 'Hex hard' },
+  mines: { hex: 'Hex medium', hexeasy: 'Hex easy', hexhard: 'Hex hard' },
+  sightlines: { 10: 'Hex medium', 11: 'Hex easy', 12: 'Hex hard' },
+  'two-tone': { 5: 'Hex easy', 7: 'Hex medium', 9: 'Hex hard' },
+}

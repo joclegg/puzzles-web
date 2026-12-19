@@ -166,8 +166,21 @@ describe('leaderboardTabs', () => {
 
 describe('playLabel', () => {
   it('reads a play as words', () => {
-    expect(playLabel('killer_expert')).toBe('Killer expert')
-    expect(playLabel('today')).toBe('Today')
+    expect(playLabel({ route: 'sudoku', play: 'killer_expert' })).toBe(
+      'Killer expert',
+    )
+    expect(playLabel({ route: 'chess', play: 'today' })).toBe('Today')
+  })
+
+  it('names the hex dailies Hex', () => {
+    expect(playLabel({ route: 'sudoku', play: 'killerHex_easy' })).toBe(
+      'Killer hex easy',
+    )
+    expect(playLabel({ route: 'two-tone', play: '9' })).toBe('Hex hard')
+    expect(playLabel({ route: 'sightlines', play: '11' })).toBe('Hex easy')
+    expect(playLabel({ route: 'kakuro', play: '7' })).toBe('Hex medium')
+    expect(playLabel({ route: 'mines', play: 'hexeasy' })).toBe('Hex easy')
+    expect(playLabel({ route: 'two-tone', play: '8' })).toBe('8')
   })
 })
 
