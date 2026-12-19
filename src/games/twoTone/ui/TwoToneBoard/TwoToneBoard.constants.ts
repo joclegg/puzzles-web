@@ -38,7 +38,27 @@ export const HEX_SHIFT_CLASS: Record<number, string> = {
   9: 'ml-[calc(100%/19)]',
 }
 
-export const HEX_CELL_CLASS = 'flex-1 px-[1%]'
+export const HEX_CELL_CLASS = 'flex-1'
 
-export const HEX_TILE_CLASS =
-  'relative aspect-[0.866] w-full border-b-0 [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]'
+const HEX_CLIP =
+  '[clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]'
+
+export const HEX_TILE_CLASS = `relative block aspect-[0.866] w-full ${HEX_CLIP}`
+
+export const HEX_LAYER_CLASS = `absolute inset-[7%] ${HEX_CLIP}`
+
+export const HEX_FACE_CLASS = `absolute inset-x-[7%] top-[7%] bottom-[12%] ${HEX_CLIP}`
+
+export const HEX_EDGE_CLASS: Record<Tile, string> = {
+  [TILE.RED]: 'bg-tt-red-edge',
+  [TILE.BLUE]: 'bg-tt-blue-edge',
+  [TILE.YELLOW]: 'bg-tt-yellow-edge',
+  [TILE.EMPTY]: 'bg-tt-empty',
+}
+
+export const HEX_FACE_COLOUR_CLASS: Record<Tile, string> = {
+  [TILE.RED]: 'bg-tt-red',
+  [TILE.BLUE]: 'bg-tt-blue',
+  [TILE.YELLOW]: 'bg-tt-yellow',
+  [TILE.EMPTY]: 'bg-tt-empty',
+}

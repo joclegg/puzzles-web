@@ -1,6 +1,7 @@
 import { cn } from '@/shared/lib/utils.functions'
 import {
   highlightOf,
+  isCageWrong,
   isGiven,
   isNumberHighlighted,
   isWrong,
@@ -95,6 +96,7 @@ export function SudokuHexBoard({
               value !== 0 ? String(value) : 'empty',
               given ? 'given' : null,
               wrong ? 'wrong' : null,
+              game.marked.has(cell) ? 'marked' : null,
               sumCage !== undefined
                 ? `cage ${puzzle.cages[sumCage].sum}`
                 : null,
@@ -112,19 +114,25 @@ export function SudokuHexBoard({
                 className={cn(
                   HEX_TILE_CLASS,
                   'bg-sd-background',
-                  given && greyGivenCells && 'font-semibold',
+                  given && greyGivenCells && 'bg-sd-given',
                   HIGHLIGHT_CLASS[highlight],
                   wrong && 'text-sd-wrong',
                   !given && boldPlacedDigits && 'font-bold',
                   isNumberHighlighted({ game, cell }) &&
                     !wrong &&
                     'text-sd-highlighted-note',
+                  game.marked.has(cell) &&
+                    'ring-2 ring-sd-trial-mark ring-inset',
                 )}
               >
                 {sumCage !== undefined && (
                   <span
                     aria-hidden
-                    className="absolute top-[24%] left-[24%] text-[2.2cqw] leading-none font-semibold text-sd-cage-sum"
+                    className={cn(
+                      'absolute top-[24%] left-[24%] text-[2.4cqw] leading-none font-semibold text-sd-cage-sum',
+                      isCageWrong({ game, cage: puzzle.cages[sumCage] }) &&
+                        'text-sd-wrong',
+                    )}
                   >
                     {puzzle.cages[sumCage].sum}
                   </span>
@@ -132,7 +140,7 @@ export function SudokuHexBoard({
                 {value !== 0 ? (
                   value
                 ) : game.notes[cell] !== 0 ? (
-                  <span className="grid size-full grid-cols-3 grid-rows-3 p-[18%] text-[2.2cqw] leading-none text-sd-note">
+                  <span className="grid size-full grid-cols-3 grid-rows-3 p-[18%] text-[2.6cqw] leading-none text-sd-note">
                     {digits.map((digit) => (
                       <span
                         key={digit}
