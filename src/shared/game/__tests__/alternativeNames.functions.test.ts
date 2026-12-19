@@ -12,22 +12,31 @@ describe('alternativeNames', () => {
     const names = alternativeNames(createRandom(42))
 
     expect(new Set(Object.values(names)).size).toBe(12)
-    expect([names['Two Tone'], names.Sightlines].sort()).toEqual([
-      'Blocks',
-      'Squares',
-    ])
-    expect([names.Sudoku, names.Kakuro].sort()).toEqual([
+    expect(
+      [names['Two Tone'], names.Sightlines].map(withoutHex).sort(),
+    ).toEqual(['Blocks', 'Squares'])
+    expect([names.Sudoku, names.Kakuro].map(withoutHex).sort()).toEqual([
       'Number Blocks',
       'Number Squares',
     ])
     expect(
       [names['Five Letters'], names['Word Wheel'], names.Crossword].sort(),
     ).toEqual(['Words 1', 'Words 2', 'Words 3'])
-    expect(['Oopsquares', 'Noopsquares']).toContain(names.Mines)
+    expect(['Oopsquares', 'Noopsquares']).toContain(withoutHex(names.Mines))
     expect(names.Chess).toBe('Horse Squares')
     expect(names['Code Breaker']).toBe('Colour Words')
     expect(names['Slide Out']).toBe('Rectangles')
     expect(names.Solitaire).toBe('Card Stacks')
+  })
+
+  it('can give the games with a hex mode a Hex name', () => {
+    const seen = new Set(
+      Array.from({ length: 40 }, (_, seed) =>
+        alternativeNames(createRandom(seed))['Two Tone'].startsWith('Hex '),
+      ),
+    )
+
+    expect(seen).toEqual(new Set([true, false]))
   })
 })
 
@@ -62,3 +71,7 @@ describe('oopsquaresText', () => {
     expect(oopsquaresText('Show the mines')).toBe('Show the oopsquares')
   })
 })
+
+function withoutHex(name: string) {
+  return name.replace(/^Hex /, '')
+}

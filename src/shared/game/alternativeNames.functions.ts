@@ -12,16 +12,18 @@ export function alternativeNames(random: Random): Record<string, string> {
     random,
   })
 
+  const mines = random.nextBoolean() ? 'Oopsquares' : 'Noopsquares'
+
   return {
     Chess: 'Horse Squares',
-    Mines: random.nextBoolean() ? 'Oopsquares' : 'Noopsquares',
+    Mines: withHex({ name: mines, random }),
     'Code Breaker': 'Colour Words',
     'Slide Out': 'Rectangles',
     Solitaire: 'Card Stacks',
-    'Two Tone': blocks,
-    Sightlines: squares,
-    Sudoku: numberBlocks,
-    Kakuro: numberSquares,
+    'Two Tone': withHex({ name: blocks, random }),
+    Sightlines: withHex({ name: squares, random }),
+    Sudoku: withHex({ name: numberBlocks, random }),
+    Kakuro: withHex({ name: numberSquares, random }),
     'Five Letters': first,
     'Word Wheel': second,
     Crossword: third,
@@ -76,4 +78,8 @@ export function oopsquaresText(text: string): string {
       ),
     text,
   )
+}
+
+function withHex({ name, random }: { name: string; random: Random }): string {
+  return random.nextBoolean() ? `Hex ${name}` : name
 }
