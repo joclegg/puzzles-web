@@ -178,7 +178,9 @@ export function FriendsView({
             </form>
             <section className="grid gap-2">
               <h2 className="font-semibold">Your friends</h2>
-              {friends.length === 0 ? (
+              {!loaded ? (
+                <p className="text-muted-foreground">Loading…</p>
+              ) : friends.length === 0 ? (
                 <p className="text-muted-foreground">
                   No friends yet. Share your invite link to add some.
                 </p>

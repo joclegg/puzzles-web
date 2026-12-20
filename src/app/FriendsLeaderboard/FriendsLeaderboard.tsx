@@ -44,11 +44,17 @@ export function FriendsLeaderboard({
     route,
     date,
   })
-  const tabs = board?.key === `${routeGame(route)}/${date}` ? board.tabs : null
+  const stale = board !== null && board.key !== `${routeGame(route)}/${date}`
+  const tabs = board?.tabs ?? null
   const tab = tabs?.find((each) => each.play === play) ?? tabs?.[0] ?? null
 
   return (
-    <section className="grid gap-3" aria-label="Leaderboard">
+    <section
+      className="grid gap-3 data-[stale=true]:opacity-60"
+      aria-label="Leaderboard"
+      aria-busy={stale || board === null}
+      data-stale={stale}
+    >
       <h2 className="font-semibold">Leaderboard</h2>
       <div className="flex flex-wrap gap-2" data-testid="leaderboard_games">
         {GAMES.map((game) => (
