@@ -231,9 +231,7 @@ export function CrosswordGameView({ id }: { id: string }) {
                 Tap a cell to pick it. Tap it again to switch direction.
               </p>
             ) : (
-              <p>
-                Tap a cell to pick it. Tap it again to switch direction.
-              </p>
+              <p>Tap a cell to pick it. Tap it again to switch direction.</p>
             )}
             <p>Type the answer with the keyboard.</p>
           </HowToPlay>
