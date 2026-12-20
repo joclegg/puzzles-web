@@ -32,6 +32,10 @@ export class CrosswordPage {
     await expect(this.board).toBeVisible()
   }
 
+  async chooseMode(name: 'Classic' | 'Hex') {
+    await this.page.getByRole('radio', { name, exact: true }).click()
+  }
+
   async showRules() {
     await this.page.getByRole('button', { name: 'Show the rules' }).click()
   }

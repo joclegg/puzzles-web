@@ -12,9 +12,7 @@ export const PLAY_ORDER: readonly string[] = [
   'fast',
   'beginner',
   'easy',
-  'small',
   'medium',
-  'large',
   'hard',
   'expert',
   'evil',
@@ -28,7 +26,7 @@ export const BOARD_PARAM = {
 export const HEX_PLAY_LABEL: Readonly<
   Record<string, Readonly<Record<string, string>>>
 > = {
-  crossword: { 4: 'Hex small', 5: 'Hex medium', 6: 'Hex large' },
+  crossword: { 4: 'Hex easy', 5: 'Hex medium', 6: 'Hex hard' },
   kakuro: { 5: 'Hex easy', 7: 'Hex medium', 9: 'Hex hard' },
   mines: { hex: 'Hex medium', hexeasy: 'Hex easy', hexhard: 'Hex hard' },
   sightlines: { 10: 'Hex medium', 11: 'Hex easy', 12: 'Hex hard' },
