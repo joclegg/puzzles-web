@@ -9,6 +9,7 @@ import { LAUNCHER_ROUTE } from '@/shared/lib/route.constants'
 import { hashParams, routeHash } from '@/shared/lib/route.functions'
 import {
   BOARD_PARAM,
+  HEX_GROUP_WORDS,
   HEX_PLAY_LABEL,
   PLAY_ORDER,
 } from '@/shared/sync/friends.constants'
@@ -85,10 +86,14 @@ export function leaderboardTabs({
     }))
     .sort(
       (a, b) =>
-        playGroup(a.play).localeCompare(playGroup(b.play), undefined, {
-          numeric: true,
-        }) ||
-        playRank(a.play) - playRank(b.play) ||
+        Number(isHexPlay({ route, play: a.play })) -
+          Number(isHexPlay({ route, play: b.play })) ||
+        playGroup({ route, play: a.play }).localeCompare(
+          playGroup({ route, play: b.play }),
+          undefined,
+          { numeric: true },
+        ) ||
+        playRank(a.label) - playRank(b.label) ||
         a.play.localeCompare(b.play, undefined, { numeric: true }),
     )
 }
@@ -147,14 +152,27 @@ export function resultRows({
     .filter((row) => !done.has(resultKey(row)))
 }
 
-function playGroup(play: string): string {
+function isHexPlay({ route, play }: { route: string; play: string }): boolean {
+  return (
+    HEX_PLAY_LABEL[route]?.[play] !== undefined ||
+    play.split('_').includes('hex')
+  )
+}
+
+function playGroup({ route, play }: { route: string; play: string }): string {
+  if (HEX_PLAY_LABEL[route]?.[play] !== undefined) {
+    return ''
+  }
   return play
     .split('_')
-    .filter((word) => !PLAY_ORDER.includes(word))
+    .filter(
+      (word) => !PLAY_ORDER.includes(word) && !HEX_GROUP_WORDS.includes(word),
+    )
     .join('_')
 }
 
-function playRank(play: string): number {
-  const index = PLAY_ORDER.findIndex((word) => play.split('_').includes(word))
+function playRank(label: string): number {
+  const words = label.toLowerCase().split(' ')
+  const index = PLAY_ORDER.findIndex((word) => words.includes(word))
   return index === -1 ? PLAY_ORDER.length : index
 }

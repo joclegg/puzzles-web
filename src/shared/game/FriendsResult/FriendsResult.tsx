@@ -8,6 +8,8 @@ import {
 } from '@/shared/game/challenge.functions'
 import type { Challenge, FinishedDaily } from '@/shared/game/challenge.types'
 import { boardLink } from '@/shared/sync/friends.functions'
+import { FRIEND_COUNT_KEY } from '@/shared/sync/friends.constants'
+import { hasStoredSession } from '@/shared/sync/client.functions'
 import { readStored } from '@/shared/storage/storage.functions'
 import { useFriendTimes } from '@/shared/sync/friends.hooks'
 
@@ -31,6 +33,10 @@ export function FriendsResult({ finished }: { finished: FinishedDaily }) {
   const times = friendTimes?.times ?? []
   const waiting = friendTimes?.waiting ?? []
   const hasFriends = times.length > 1 || waiting.length > 0
+  const expected =
+    friendTimes === null && hasStoredSession()
+      ? readStored<number>({ key: FRIEND_COUNT_KEY, fallback: 0 })
+      : 0
 
   return (
     <section aria-label="Friends" className="mt-4 px-5">
@@ -54,8 +60,27 @@ export function FriendsResult({ finished }: { finished: FinishedDaily }) {
           </strong>
         </p>
       )}
+      {expected > 0 && (
+        <div aria-hidden="true" data-testid="friends_loading">
+          <h3 className="mt-3 flex items-center gap-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <Users className="size-3.5" />
+            Friends
+          </h3>
+          <ol className="mt-2 grid gap-1">
+            {Array.from({ length: expected + 1 }, (_, row) => (
+              <li
+                key={row}
+                className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm"
+              >
+                <span className="h-5 flex-1 animate-pulse rounded bg-muted" />
+              </li>
+            ))}
+          </ol>
+          <span className="mt-1 block text-xs">&nbsp;</span>
+        </div>
+      )}
       {hasFriends && (
-        <>
+        <div className="animate-in fade-in">
           <h3 className="mt-3 flex items-center gap-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
             <Users className="size-3.5" />
             Friends
@@ -116,7 +141,7 @@ export function FriendsResult({ finished }: { finished: FinishedDaily }) {
           >
             See all ›
           </a>
-        </>
+        </div>
       )}
     </section>
   )

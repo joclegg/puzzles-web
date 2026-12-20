@@ -123,6 +123,62 @@ describe('leaderboardTabs', () => {
     ).toEqual(['6', '8', '10', '14'])
   })
 
+  it('puts sudoku classic, killer, hex then killer hex, each by difficulty', () => {
+    expect(
+      leaderboardTabs({
+        route: 'sudoku',
+        rows: [
+          'killer_hex_easy',
+          'hex_hard',
+          'killer_evil',
+          'classic_expert',
+          'hex_easy',
+          'killer_beginner',
+          'classic_fast',
+          'killer_hex_medium',
+          'classic_easy',
+        ].map((play) => ({
+          puzzleId: `daily_${play}:2026-12-12`,
+          time: time({ userId: 'me', ms: 1000 }),
+        })),
+      }).map((tab) => tab.play),
+    ).toEqual([
+      'classic_fast',
+      'classic_easy',
+      'classic_expert',
+      'killer_beginner',
+      'killer_evil',
+      'hex_easy',
+      'hex_hard',
+      'killer_hex_easy',
+      'killer_hex_medium',
+    ])
+  })
+
+  it('puts hex boards after square ones, each by difficulty', () => {
+    function plays({ route, list }: { route: string; list: string[] }) {
+      return leaderboardTabs({
+        route,
+        rows: list.map((play) => ({
+          puzzleId: `daily_2026-12-12_${play}`,
+          time: time({ userId: 'me', ms: 1000 }),
+        })),
+      }).map((tab) => tab.play)
+    }
+    expect(
+      plays({ route: 'two-tone', list: ['9', '6', '5', '10', '7', '4'] }),
+    ).toEqual(['4', '6', '10', '5', '7', '9'])
+    expect(
+      plays({ route: 'sightlines', list: ['12', '7', '10', '11', '5'] }),
+    ).toEqual(['5', '7', '11', '10', '12'])
+    expect(
+      plays({
+        route: 'mines',
+        list: ['hexhard', 'hard', 'hex', 'easy', 'hexeasy', 'medium'],
+      }),
+    ).toEqual(['easy', 'medium', 'hard', 'hexeasy', 'hex', 'hexhard'])
+  })
+
   it('groups a day by difficulty, in difficulty order, each ranked by time', () => {
     expect(
       leaderboardTabs({

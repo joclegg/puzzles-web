@@ -8,6 +8,7 @@ import {
 } from '@/shared/sync/client.functions'
 import {
   FRIEND_CODE_KEY,
+  FRIEND_COUNT_KEY,
   FRIENDS_CHANGED_EVENT,
   MY_CODE_KEY,
   FILLED_KEY,
@@ -83,6 +84,10 @@ export function useFriends({
             replaceStored({
               key: MY_CODE_KEY,
               value: found.profile?.friendCode ?? null,
+            })
+            replaceStored({
+              key: FRIEND_COUNT_KEY,
+              value: found.friends.length,
             })
             setProfile(found.profile)
             setFriends(found.friends)
@@ -190,6 +195,10 @@ export function useFriendTimes({
         ]),
       )
       if (!active) return
+      replaceStored({
+        key: FRIEND_COUNT_KEY,
+        value: (profiles ?? []).filter((row) => row.user_id !== me).length,
+      })
       const played = new Set(rows.map((row) => row.user_id as string))
       setResult({
         waiting: (profiles ?? [])

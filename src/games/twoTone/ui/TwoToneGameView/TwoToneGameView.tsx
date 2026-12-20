@@ -246,17 +246,38 @@ export function TwoToneGameView({ id }: { id: string }) {
               }
             >
               <p>
-                Fill every tile red or blue.{' '}
+                {game.grid.hex
+                  ? 'Fill every tile red, blue or yellow.'
+                  : 'Fill every tile red or blue.'}{' '}
                 {settings.inputMode === INPUT_MODE.PICK_COLOUR
                   ? 'Choose a colour under the board, then tap tiles to paint them.'
-                  : 'Tap a tile to cycle it: red, blue, empty.'}
+                  : game.grid.hex
+                    ? 'Tap a tile to cycle it: red, blue, yellow, empty.'
+                    : 'Tap a tile to cycle it: red, blue, empty.'}
               </p>
-              <p>
-                No three tiles of the same colour next to each other in a row or
-                column.
-              </p>
-              <p>Every row and column has as many red tiles as blue.</p>
-              <p>No two rows are the same, and no two columns are the same.</p>
+              {game.grid.hex ? (
+                <>
+                  <p>
+                    No three tiles of the same colour next to each other along a
+                    line, in any of the three directions.
+                  </p>
+                  <p>
+                    Every line shares its tiles as evenly as it can between the
+                    three colours.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p>
+                    No three tiles of the same colour next to each other in a
+                    row or column.
+                  </p>
+                  <p>Every row and column has as many red tiles as blue.</p>
+                  <p>
+                    No two rows are the same, and no two columns are the same.
+                  </p>
+                </>
+              )}
             </HowToPlay>
           )}
           <MoreMenu

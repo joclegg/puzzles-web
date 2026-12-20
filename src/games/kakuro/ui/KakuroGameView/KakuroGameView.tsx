@@ -236,10 +236,18 @@ export function KakuroGameView({ id }: { id: string }) {
           {settings.showTutorial && (
             <HowToPlay steps={digitFirst ? TUTORIAL_DIGIT_FIRST : TUTORIAL}>
               <p>Fill each white cell with a digit from 1 to 9.</p>
-              <p>
-                The number above a diagonal is the sum of the run to its right;
-                below it, the run beneath.
-              </p>
+              {current.puzzle.hex ? (
+                <p>
+                  Each number in a dark cell is the sum of the run that starts
+                  beside it: to the right, down to the right or down to the
+                  left.
+                </p>
+              ) : (
+                <p>
+                  The number above a diagonal is the sum of the run to its
+                  right; below it, the run beneath.
+                </p>
+              )}
               <p>A digit can't repeat within a run.</p>
             </HowToPlay>
           )}
