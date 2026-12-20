@@ -93,6 +93,19 @@ describe('typing', () => {
     expect(game.selected).toBe(2)
   })
 
+  it('moves to the next word after typing the last letter of a word with gaps', () => {
+    const start = {
+      ...tapCell({ game: newGame({ puzzle: SMALL }), cell: 2 }),
+      entries: [...'C...#....'],
+    }
+
+    const game = typeLetter({ game: start, letter: 'T' })
+
+    expect(currentWord(start).cells).toEqual([0, 1, 2])
+    expect(currentWord(game).cells).not.toEqual([0, 1, 2])
+    expect(game.selected).toBe(currentWord(game).cells[0])
+  })
+
   it('counts wrong letters only while mistakes are shown', () => {
     const shown = { ...newGame({ puzzle: SMALL }), showMistakes: true }
 

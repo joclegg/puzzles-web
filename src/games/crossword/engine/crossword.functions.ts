@@ -401,7 +401,8 @@ export function typeLetter({
     return { ...placed, selected: target }
   }
   const wordFull = word.cells.every((it) => placed.entries[it] !== EMPTY)
-  if (!wordFull) {
+  const atEnd = cell === word.cells[word.cells.length - 1]
+  if (!wordFull && !atEnd) {
     return { ...placed, selected: word.cells[word.cells.length - 1] }
   }
   if (isFull(placed)) {
