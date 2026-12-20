@@ -37,7 +37,7 @@ test('explains the rules', async ({ crosswordPage }) => {
   await crosswordPage.showRules()
 
   await expect(crosswordPage.dialog).toContainText(
-    'Tap it again to switch between across and down.',
+    'Tap it again to switch direction',
   )
 })
 

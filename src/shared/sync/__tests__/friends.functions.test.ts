@@ -236,6 +236,8 @@ describe('playLabel', () => {
     expect(playLabel({ route: 'sightlines', play: '11' })).toBe('Hex easy')
     expect(playLabel({ route: 'kakuro', play: '7' })).toBe('Hex medium')
     expect(playLabel({ route: 'mines', play: 'hexeasy' })).toBe('Hex easy')
+    expect(playLabel({ route: 'crossword', play: '4' })).toBe('Hex small')
+    expect(playLabel({ route: 'crossword', play: '15' })).toBe('15')
     expect(playLabel({ route: 'two-tone', play: '8' })).toBe('8')
   })
 })
@@ -253,5 +255,27 @@ describe('boardLink', () => {
       date: '2026-12-12',
       play: 'classic_easy',
     })
+  })
+})
+
+describe('leaderboardTabs for crosswords', () => {
+  it('given every crossword daily when the tabs are ordered then square sizes come first and hex runs small to large', () => {
+    const rows = [6, 5, 4, 15, 13, 11].map((size) => ({
+      puzzleId: `daily_2026-12-20_${size}`,
+      time: 60,
+    }))
+
+    const labels = leaderboardTabs({ route: 'crossword', rows } as never).map(
+      (tab) => tab.label,
+    )
+
+    expect(labels).toEqual([
+      '11',
+      '13',
+      '15',
+      'Hex small',
+      'Hex medium',
+      'Hex large',
+    ])
   })
 })

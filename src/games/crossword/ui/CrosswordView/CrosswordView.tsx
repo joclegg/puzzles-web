@@ -73,7 +73,7 @@ export function CrosswordView({ screen, id }: { screen: string; id: string }) {
       definition={DEFINITION}
       title={TITLE}
       icon={<CrosswordIcon />}
-      tagline="A British quick crossword, small to large"
+      tagline="A British quick crossword, square or hex, small to large"
       options={OPTIONS}
       dailyGridClass="grid grid-cols-3 gap-2"
       usesBank={true}

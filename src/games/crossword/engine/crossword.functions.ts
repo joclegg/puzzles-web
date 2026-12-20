@@ -1,6 +1,7 @@
 import {
   ARROW_MOVES,
   BLOCK,
+  DIRECTION,
   EMPTY,
   SENTINEL,
 } from '@/games/crossword/engine/crossword.constants'
@@ -8,6 +9,7 @@ import type {
   Change,
   CrosswordGame,
   CrosswordHint,
+  Direction,
   Puzzle,
   Word,
 } from '@/games/crossword/engine/crossword.types'
@@ -51,7 +53,7 @@ export function backspace(game: CrosswordGame): CrosswordGame {
       game: {
         ...game,
         selected: game.jumpedFrom.cell,
-        isAcross: game.jumpedFrom.isAcross,
+        direction: game.jumpedFrom.direction,
         jumpedFrom: null,
       },
       cell: game.jumpedFrom.cell,
@@ -72,7 +74,7 @@ export function backspace(game: CrosswordGame): CrosswordGame {
   const before = words[(words.indexOf(word) - 1 + words.length) % words.length]
   const last = before.cells[before.cells.length - 1]
   return setEntry({
-    game: { ...game, selected: last, isAcross: before.isAcross },
+    game: { ...game, selected: last, direction: before.direction },
     cell: last,
     letter: EMPTY,
   })
@@ -83,13 +85,9 @@ export function currentWord(game: CrosswordGame): Word {
     wordAt({
       puzzle: game.puzzle,
       cell: game.selected,
-      isAcross: game.isAcross,
+      direction: game.direction,
     }) ??
-    wordAt({
-      puzzle: game.puzzle,
-      cell: game.selected,
-      isAcross: !game.isAcross,
-    }) ??
+    game.puzzle.words.find((word) => word.cells.includes(game.selected)) ??
     game.puzzle.words[0]
   )
 }
@@ -167,28 +165,21 @@ export function moveArrow({
   step: number
 }): CrosswordGame {
   const { puzzle } = game
+  const direction = isAcross
+    ? DIRECTION.ACROSS
+    : puzzle.isHex && game.direction !== DIRECTION.ACROSS
+      ? game.direction
+      : DIRECTION.DOWN
   if (
-    isAcross !== game.isAcross &&
-    wordAt({ puzzle, cell: game.selected, isAcross }) !== undefined
+    direction !== game.direction &&
+    wordAt({ puzzle, cell: game.selected, direction }) !== undefined
   ) {
-    return { ...game, isAcross, jumpedFrom: null }
+    return { ...game, direction, jumpedFrom: null }
   }
-  const row = Math.floor(game.selected / puzzle.size)
-  const column = game.selected % puzzle.size
-  for (let distance = 1; distance < puzzle.size; distance += 1) {
-    const nextRow = isAcross ? row : row + step * distance
-    const nextColumn = isAcross ? column + step * distance : column
-    if (
-      nextRow < 0 ||
-      nextRow >= puzzle.size ||
-      nextColumn < 0 ||
-      nextColumn >= puzzle.size
-    ) {
-      return game
-    }
-    const cell = nextRow * puzzle.size + nextColumn
+  const line = step > 0 ? puzzle.next[direction] : puzzle.previous[direction]
+  for (let cell = line[game.selected]; cell !== -1; cell = line[cell]) {
     if (puzzle.isWhite[cell]) {
-      return select({ game, cell, isAcross: game.isAcross })
+      return select({ game, cell, direction: game.direction })
     }
   }
   return game
@@ -210,7 +201,7 @@ export function newGame({
     changes: [],
     undone: [],
     selected: first?.cells[0] ?? 0,
-    isAcross: first?.isAcross ?? true,
+    direction: first?.direction ?? DIRECTION.ACROSS,
     skipFilledCells,
     hints: 0,
     mistakes: 0,
@@ -246,7 +237,7 @@ export function placeHint({
   }
   return {
     ...setEntry({
-      game: select({ game, cell: hint.cell, isAcross: game.isAcross }),
+      game: select({ game, cell: hint.cell, direction: game.direction }),
       cell: hint.cell,
       letter: hint.letter,
     }),
@@ -265,7 +256,7 @@ export function pointHint({
     return game
   }
   return {
-    ...select({ game, cell: hint.cell, isAcross: game.isAcross }),
+    ...select({ game, cell: hint.cell, direction: game.direction }),
     hints: game.hints + 1,
   }
 }
@@ -314,7 +305,7 @@ export function redo(game: CrosswordGame): CrosswordGame {
         }),
       },
       cell: next.cell,
-      isAcross: game.isAcross,
+      direction: game.direction,
     }),
     changes: [...game.changes, next],
     undone: game.undone.slice(0, -1),
@@ -352,7 +343,12 @@ export function selectWord({
 }): CrosswordGame {
   const cell =
     word.cells.find((it) => game.entries[it] === EMPTY) ?? word.cells[0]
-  return { ...game, selected: cell, isAcross: word.isAcross, jumpedFrom: null }
+  return {
+    ...game,
+    selected: cell,
+    direction: word.direction,
+    jumpedFrom: null,
+  }
 }
 
 export function tapCell({
@@ -368,7 +364,7 @@ export function tapCell({
   if (cell === game.selected) {
     return toggleDirection(game)
   }
-  return select({ game, cell, isAcross: game.isAcross })
+  return select({ game, cell, direction: game.direction })
 }
 
 export function typeLetter({
@@ -390,7 +386,7 @@ export function typeLetter({
   const placed = setEntry({
     game: {
       ...game,
-      isAcross: word.isAcross,
+      direction: word.direction,
       jumpedFrom: null,
       mistakes: game.mistakes + (wrongLetter ? 1 : 0),
     },
@@ -422,7 +418,7 @@ export function typeLetter({
   }
   return {
     ...selectWord({ game: placed, word: next }),
-    jumpedFrom: { cell, isAcross: word.isAcross },
+    jumpedFrom: { cell, direction: word.direction },
   }
 }
 
@@ -442,7 +438,7 @@ export function undo(game: CrosswordGame): CrosswordGame {
         }),
       },
       cell: last.cell,
-      isAcross: game.isAcross,
+      direction: game.direction,
     }),
     changes: game.changes.slice(0, -1),
     undone: [...game.undone, last],
@@ -529,17 +525,18 @@ function revealCells({
 function select({
   game,
   cell,
-  isAcross,
+  direction,
 }: {
   game: CrosswordGame
   cell: number
-  isAcross: boolean
+  direction: Direction
 }): CrosswordGame {
-  const fits = wordAt({ puzzle: game.puzzle, cell, isAcross }) !== undefined
+  const fits = wordAt({ puzzle: game.puzzle, cell, direction }) !== undefined
+  const other = game.puzzle.words.find((word) => word.cells.includes(cell))
   return {
     ...game,
     selected: cell,
-    isAcross: fits ? isAcross : !isAcross,
+    direction: fits || other === undefined ? direction : other.direction,
     jumpedFrom: null,
   }
 }
@@ -565,26 +562,31 @@ function setEntry({
 }
 
 function toggleDirection(game: CrosswordGame): CrosswordGame {
-  const other = wordAt({
-    puzzle: game.puzzle,
-    cell: game.selected,
-    isAcross: !game.isAcross,
-  })
+  const { directions } = game.puzzle
+  const start = directions.indexOf(game.direction)
+  const other = Array.from(
+    { length: directions.length - 1 },
+    (_, offset) => directions[(start + 1 + offset) % directions.length],
+  ).find(
+    (direction) =>
+      wordAt({ puzzle: game.puzzle, cell: game.selected, direction }) !==
+      undefined,
+  )
   return other === undefined
     ? { ...game, jumpedFrom: null }
-    : { ...game, isAcross: !game.isAcross, jumpedFrom: null }
+    : { ...game, direction: other, jumpedFrom: null }
 }
 
 function wordAt({
   puzzle,
   cell,
-  isAcross,
+  direction,
 }: {
   puzzle: Puzzle
   cell: number
-  isAcross: boolean
+  direction: Direction
 }): Word | undefined {
   return puzzle.words.find(
-    (word) => word.isAcross === isAcross && word.cells.includes(cell),
+    (word) => word.direction === direction && word.cells.includes(cell),
   )
 }

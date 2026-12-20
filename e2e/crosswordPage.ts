@@ -101,6 +101,26 @@ export class CrosswordPage {
     }
   }
 
+  async solveHex({ radius, solution }: { radius: number; solution: string }) {
+    const cells: { row: number; column: number }[] = []
+    for (let r = -radius; r <= radius; r += 1) {
+      for (
+        let q = Math.max(-radius, -radius - r);
+        q <= Math.min(radius, radius - r);
+        q += 1
+      ) {
+        cells.push({ row: r + radius + 1, column: 2 * q + r + 2 * radius + 1 })
+      }
+    }
+    for (const [cell, letter] of [...solution].entries()) {
+      if (letter === '#') {
+        continue
+      }
+      await this.tapCell(cells[cell])
+      await this.typeLetters(letter)
+    }
+  }
+
   async undo() {
     await this.page
       .getByRole('button', { name: 'Undo the last letter' })

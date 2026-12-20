@@ -45,6 +45,7 @@ import { findHint } from '@/games/crossword/engine/crosswordHint.functions'
 import {
   clueLabel,
   decodePuzzle,
+  directionName,
   parseClues,
 } from '@/games/crossword/engine/crosswordPuzzle.functions'
 import {
@@ -59,6 +60,7 @@ import {
 import type { CrosswordSettings } from '@/games/crossword/engine/crosswordSaves.types'
 import { useSelectedCellInView } from '@/games/crossword/ui/CrosswordGameView/CrosswordGameView.hooks'
 import { CrosswordBoard } from '@/games/crossword/ui/CrosswordBoard/CrosswordBoard'
+import { CrosswordHexBoard } from '@/games/crossword/ui/CrosswordHexBoard/CrosswordHexBoard'
 import { CrosswordClueBar } from '@/games/crossword/ui/CrosswordClueBar/CrosswordClueBar'
 import { CrosswordClueList } from '@/games/crossword/ui/CrosswordClueList/CrosswordClueList'
 import { CrosswordInput } from '@/games/crossword/ui/CrosswordInput/CrosswordInput'
@@ -75,7 +77,7 @@ import { ScreenHeader } from '@/shared/ui/ScreenHeader/ScreenHeader'
 const TUTORIAL = [
   {
     target: '[aria-label="Board"]',
-    text: 'Tap a cell to pick it, then type the answer. Tap it again to switch between across and down.',
+    text: 'Tap a cell to pick it, then type the answer. Tap it again to switch direction.',
   },
   {
     target: '[data-testid="clue_bar"]',
@@ -222,10 +224,15 @@ export function CrosswordGameView({ id }: { id: string }) {
           )}
           <HowToPlay steps={TUTORIAL}>
             <p>Fill the grid with the answers to the clues.</p>
-            <p>
-              Tap a cell to pick it. Tap it again to switch between across and
-              down.
-            </p>
+            {current.puzzle.isHex ? (
+              <p>
+                Words run in three directions: across, down to the right and
+                down to the left. Only runs of three or more letters are words.
+                Tap a cell to pick it. Tap it again to switch direction.
+              </p>
+            ) : (
+              <p>Tap a cell to pick it. Tap it again to switch direction.</p>
+            )}
             <p>Type the answer with the keyboard.</p>
           </HowToPlay>
           <MoreMenu
@@ -280,20 +287,34 @@ export function CrosswordGameView({ id }: { id: string }) {
               }}
               onText={(value) => commit(applyInput({ game: current, value }))}
             />
-            <CrosswordBoard
-              puzzle={current.puzzle}
-              entries={current.entries}
-              selected={current.selected}
-              wordCells={new Set(word.cells)}
-              wrong={settings.showMistakes ? wrongCells(current) : new Set()}
-              onCell={(cell) => {
-                commit(tapCell({ game: current, cell }))
-                focusInput()
-              }}
-            />
+            {current.puzzle.isHex ? (
+              <CrosswordHexBoard
+                puzzle={current.puzzle}
+                entries={current.entries}
+                selected={current.selected}
+                wordCells={new Set(word.cells)}
+                wrong={settings.showMistakes ? wrongCells(current) : new Set()}
+                onCell={(cell) => {
+                  commit(tapCell({ game: current, cell }))
+                  focusInput()
+                }}
+              />
+            ) : (
+              <CrosswordBoard
+                puzzle={current.puzzle}
+                entries={current.entries}
+                selected={current.selected}
+                wordCells={new Set(word.cells)}
+                wrong={settings.showMistakes ? wrongCells(current) : new Set()}
+                onCell={(cell) => {
+                  commit(tapCell({ game: current, cell }))
+                  focusInput()
+                }}
+              />
+            )}
           </div>
           <CrosswordClueBar
-            label={`${word.number} ${word.isAcross ? 'Across' : 'Down'}`}
+            label={`${word.number} ${directionName({ puzzle: current.puzzle, direction: word.direction })}`}
             clue={clueOf(word)}
             onStep={(step) => {
               commit(nextClue({ game: current, step }))
@@ -305,12 +326,12 @@ export function CrosswordGameView({ id }: { id: string }) {
           </p>
         </div>
         <div className="flex w-full max-w-xl flex-col gap-4 sm:flex-row lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
-          {[true, false].map((isAcross) => (
+          {current.puzzle.directions.map((direction) => (
             <CrosswordClueList
-              key={String(isAcross)}
-              title={isAcross ? 'Across' : 'Down'}
+              key={direction}
+              title={directionName({ puzzle: current.puzzle, direction })}
               words={current.puzzle.words.filter(
-                (it) => it.isAcross === isAcross,
+                (it) => it.direction === direction,
               )}
               current={word}
               clueOf={clueOf}
