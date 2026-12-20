@@ -236,6 +236,8 @@ describe('playLabel', () => {
     expect(playLabel({ route: 'sightlines', play: '11' })).toBe('Hex easy')
     expect(playLabel({ route: 'kakuro', play: '7' })).toBe('Hex medium')
     expect(playLabel({ route: 'mines', play: 'hexeasy' })).toBe('Hex easy')
+    expect(playLabel({ route: 'crossword', play: '4' })).toBe('Hex small')
+    expect(playLabel({ route: 'crossword', play: '15' })).toBe('15')
     expect(playLabel({ route: 'two-tone', play: '8' })).toBe('8')
   })
 })

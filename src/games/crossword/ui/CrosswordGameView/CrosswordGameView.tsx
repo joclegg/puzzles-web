@@ -224,10 +224,17 @@ export function CrosswordGameView({ id }: { id: string }) {
           )}
           <HowToPlay steps={TUTORIAL}>
             <p>Fill the grid with the answers to the clues.</p>
-            <p>
-              Tap a cell to pick it. Tap it again to switch direction: across
-              and down, or on a hex grid across, down right and down left.
-            </p>
+            {current.puzzle.isHex ? (
+              <p>
+                Words run in three directions: across, down to the right and
+                down to the left. Only runs of three or more letters are words.
+                Tap a cell to pick it. Tap it again to switch direction.
+              </p>
+            ) : (
+              <p>
+                Tap a cell to pick it. Tap it again to switch direction.
+              </p>
+            )}
             <p>Type the answer with the keyboard.</p>
           </HowToPlay>
           <MoreMenu
