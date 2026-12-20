@@ -21,7 +21,7 @@ test('shows the clues of a hex grid in three directions', async ({
   await crosswordPage.useBank({ path: 'crossword/hex-small.txt', lines: [HEX] })
   await crosswordPage.useBank({ path: 'crossword/clues.txt', lines: CLUES })
   await crosswordPage.chooseMode('Hex')
-  await crosswordPage.openDaily('Easy')
+  await crosswordPage.openDaily('Hex easy')
 
   await expect(
     crosswordPage.page.getByRole('region', { name: 'Across' }),
@@ -40,7 +40,7 @@ test('switches through three directions on one hex', async ({
   await crosswordPage.useBank({ path: 'crossword/hex-small.txt', lines: [HEX] })
   await crosswordPage.useBank({ path: 'crossword/clues.txt', lines: CLUES })
   await crosswordPage.chooseMode('Hex')
-  await crosswordPage.openDaily('Easy')
+  await crosswordPage.openDaily('Hex easy')
   await crosswordPage.tapClue({ list: 'Across', clue: 'Was aware of' })
   await crosswordPage.tapCell({ row: 6, column: 10 })
   await crosswordPage.expectClue('Across')
@@ -55,7 +55,7 @@ test('solves the daily hex easy crossword', async ({ crosswordPage }) => {
   await crosswordPage.useBank({ path: 'crossword/hex-small.txt', lines: [HEX] })
   await crosswordPage.useBank({ path: 'crossword/clues.txt', lines: CLUES })
   await crosswordPage.chooseMode('Hex')
-  await crosswordPage.openDaily('Easy')
+  await crosswordPage.openDaily('Hex easy')
 
   await crosswordPage.solveHex({ radius: 4, solution: HEX.split(';')[1] })
 
