@@ -6,14 +6,18 @@ export const MIN_CODE_LENGTH = 4
 export const FILLED_KEY = 'friends.filled'
 export const UPLOADED_KEY = 'friends.uploaded'
 export const MY_CODE_KEY = 'friends.myCode'
+export const FRIEND_COUNT_KEY = 'friends.count'
 export const PLAY_ORDER: readonly string[] = [
   'today',
+  'fast',
   'beginner',
   'easy',
   'medium',
   'hard',
   'expert',
+  'evil',
 ]
+export const HEX_GROUP_WORDS: readonly string[] = ['classic', 'hex']
 export const BOARD_PARAM = {
   GAME: 'g',
   DATE: 'd',

@@ -1,3 +1,4 @@
+import { hexNoteSpots } from '@/shared/lib/hexNotes.functions'
 import { cn } from '@/shared/lib/utils.functions'
 import {
   highlightOf,
@@ -32,7 +33,6 @@ export function SudokuHexBoard({
   const grid = game.puzzle.grid
   const noteDigit = noteHighlightDigit(game)
   const clashes = game.rejected?.clashes ?? new Set<number>()
-  const digits = Array.from({ length: grid.size }, (_, i) => i + 1)
   const puzzle = game.puzzle
   const outline = hexOutline({ grid, cageIndexByCell: puzzle.cageIndexByCell })
   const sumCells = new Map(
@@ -140,21 +140,25 @@ export function SudokuHexBoard({
                 {value !== 0 ? (
                   value
                 ) : game.notes[cell] !== 0 ? (
-                  <span className="grid size-full grid-cols-3 grid-rows-3 p-[18%] text-[2.6cqw] leading-none text-sd-note">
-                    {digits.map((digit) => (
-                      <span
-                        key={digit}
-                        className={cn(
-                          'flex items-center justify-center',
-                          noteDigit === digit &&
-                            'font-bold text-sd-highlighted-note',
-                        )}
-                      >
-                        {(game.notes[cell] & digitBit(digit)) !== 0
-                          ? digit
-                          : ''}
-                      </span>
-                    ))}
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 text-[2.6cqw] leading-none text-sd-note"
+                  >
+                    {hexNoteSpots(grid.size).map(({ digit, x, y }) =>
+                      (game.notes[cell] & digitBit(digit)) !== 0 ? (
+                        <span
+                          key={digit}
+                          style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
+                          className={cn(
+                            'absolute -translate-x-1/2 -translate-y-1/2',
+                            noteDigit === digit &&
+                              'font-bold text-sd-highlighted-note',
+                          )}
+                        >
+                          {digit}
+                        </span>
+                      ) : null,
+                    )}
                   </span>
                 ) : null}
               </button>

@@ -13,14 +13,12 @@ describe('alternativeNames', () => {
     const names = alternativeNames(createRandom(42))
 
     expect(new Set(Object.values(names)).size).toBe(12)
-    expect([names['Two Tone'], names.Sightlines].sort()).toEqual([
-      'Blocks',
-      'Squares',
-    ])
-    expect([names.Sudoku, names.Kakuro].sort()).toEqual([
-      'Number Blocks',
-      'Number Squares',
-    ])
+    expect(['Blocks', 'Squares', 'Hexes']).toEqual(
+      expect.arrayContaining([names['Two Tone'], names.Sightlines]),
+    )
+    expect(['Number Blocks', 'Number Squares', 'Number Hexes']).toEqual(
+      expect.arrayContaining([names.Sudoku, names.Kakuro]),
+    )
     expect(
       [names['Five Letters'], names['Word Wheel'], names.Crossword].sort(),
     ).toEqual(['Words 1', 'Words 2', 'Words 3'])

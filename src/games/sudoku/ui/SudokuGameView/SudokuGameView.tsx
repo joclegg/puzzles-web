@@ -43,6 +43,7 @@ import {
   undo,
 } from '@/games/sudoku/engine/sudoku.functions'
 import { useSudokuGames } from '@/games/sudoku/engine/sudoku.hooks'
+import { HEX_MODES } from '@/games/sudoku/engine/sudoku.constants'
 import { parseDailyId } from '@/games/sudoku/engine/sudokuBank.functions'
 import type { SudokuGame, SudokuHint } from '@/games/sudoku/engine/sudoku.types'
 import { findHint } from '@/games/sudoku/engine/sudokuHint.functions'
@@ -338,9 +339,23 @@ export function SudokuGameView({ id }: { id: string }) {
           )}
           {modeSettings.showTutorial && (
             <HowToPlay steps={digitFirst ? TUTORIAL_DIGIT_FIRST : TUTORIAL}>
-              <p>
-                Fill the grid so every row, column and box has each number once.
-              </p>
+              {HEX_MODES.includes(saved.mode) ? (
+                <>
+                  <p>
+                    Fill the grid so every flower of seven cells has each number
+                    from 1 to 7 once.
+                  </p>
+                  <p>
+                    No number repeats along a straight line of cells, in any of
+                    the three directions.
+                  </p>
+                </>
+              ) : (
+                <p>
+                  Fill the grid so every row, column and box has each number
+                  once.
+                </p>
+              )}
               <p>
                 In killer sudoku the numbers in each dashed cage also add up to
                 its total, with no number repeated in a cage.

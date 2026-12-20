@@ -1,4 +1,4 @@
-import type { Reason, Tile } from '@/games/twoTone/engine/twoTone.types'
+import type { Reason, Tile, Why } from '@/games/twoTone/engine/twoTone.types'
 
 export const TILE = {
   EMPTY: '.',
@@ -86,6 +86,26 @@ export const REASON = {
   UNIQUE: 'unique',
   HEX: 'hex',
 } as const
+
+export const WHY = {
+  RUN: 'run',
+  MANY: 'many',
+  ROOM: 'room',
+} as const
+
+export const WHY_MESSAGE: Record<Why, (colour: string) => string> = {
+  [WHY.RUN]: (colour) => `${colour} would make three ${colour}s in a row`,
+  [WHY.MANY]: (colour) => `${colour} would give a line too many ${colour}s`,
+  [WHY.ROOM]: (colour) =>
+    `${colour} would leave a line no room for the other colours`,
+}
+
+export const COLOUR_NAME: Record<Tile, string> = {
+  [TILE.EMPTY]: 'empty',
+  [TILE.RED]: 'red',
+  [TILE.BLUE]: 'blue',
+  [TILE.YELLOW]: 'yellow',
+}
 
 export const REASON_MESSAGE: Record<Reason, (line: string) => string> = {
   [REASON.PAIR]: (line) =>
