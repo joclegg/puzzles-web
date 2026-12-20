@@ -17,7 +17,10 @@ import { CrosswordIcon } from '@/games/crossword/ui/CrosswordIcon/CrosswordIcon'
 import { CrosswordSettingsView } from '@/games/crossword/ui/CrosswordSettingsView/CrosswordSettingsView'
 import { PuzzleDailyView } from '@/shared/screens/PuzzleDailyView/PuzzleDailyView'
 import { PuzzleHistoryView } from '@/shared/screens/PuzzleHistoryView/PuzzleHistoryView'
-import { OPTIONS } from '@/games/crossword/ui/CrosswordView/CrosswordView.constants'
+import {
+  MODES,
+  OPTIONS,
+} from '@/games/crossword/ui/CrosswordView/CrosswordView.constants'
 import { PuzzleStatsView } from '@/shared/screens/PuzzleStatsView/PuzzleStatsView'
 
 const DEFINITION = gameDefinition(GAME_ROUTE.CROSSWORD)
@@ -75,6 +78,7 @@ export function CrosswordView({ screen, id }: { screen: string; id: string }) {
       icon={<CrosswordIcon />}
       tagline="A British quick crossword, square or hex, small to large"
       options={OPTIONS}
+      modes={MODES}
       dailyGridClass="grid grid-cols-3 gap-2"
       usesBank={true}
       play={screen === SCREEN.PLAY ? id : undefined}

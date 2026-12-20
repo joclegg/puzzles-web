@@ -22,9 +22,9 @@ export const SIZE_NAME: Record<number, string> = {
   11: 'Small',
   13: 'Medium',
   15: 'Large',
-  4: 'Hex small',
+  4: 'Hex easy',
   5: 'Hex medium',
-  6: 'Hex large',
+  6: 'Hex hard',
 }
 
 export const SIZE_PATH: Record<number, string> = {
@@ -67,3 +67,16 @@ export const ARROW_MOVES: Record<string, { isAcross: boolean; step: number }> =
     ArrowUp: { isAcross: false, step: -1 },
     ArrowDown: { isAcross: false, step: 1 },
   }
+
+export const SQUARE_SIZES = [11, 13, 15]
+
+export const HEX_SIZES = [4, 5, 6]
+
+export const MODE_LABEL: Record<number, string> = {
+  11: 'Small',
+  13: 'Medium',
+  15: 'Large',
+  4: 'Easy',
+  5: 'Medium',
+  6: 'Hard',
+}
