@@ -257,3 +257,25 @@ describe('boardLink', () => {
     })
   })
 })
+
+describe('leaderboardTabs for crosswords', () => {
+  it('given every crossword daily when the tabs are ordered then square sizes come first and hex runs small to large', () => {
+    const rows = [6, 5, 4, 15, 13, 11].map((size) => ({
+      puzzleId: `daily_2026-12-20_${size}`,
+      time: 60,
+    }))
+
+    const labels = leaderboardTabs({ route: 'crossword', rows } as never).map(
+      (tab) => tab.label,
+    )
+
+    expect(labels).toEqual([
+      '11',
+      '13',
+      '15',
+      'Hex small',
+      'Hex medium',
+      'Hex large',
+    ])
+  })
+})
