@@ -121,10 +121,24 @@ export function SudokuHexBoard({
                   isNumberHighlighted({ game, cell }) &&
                     !wrong &&
                     'text-sd-highlighted-note',
-                  game.marked.has(cell) &&
-                    'ring-2 ring-sd-trial-mark ring-inset',
                 )}
               >
+                {game.marked.has(cell) && (
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none absolute inset-0 size-full"
+                  >
+                    <polygon
+                      points="50,0 100,25 100,75 50,100 0,75 0,25"
+                      fill="none"
+                      strokeWidth={5}
+                      vectorEffect="non-scaling-stroke"
+                      className="stroke-sd-trial-mark"
+                    />
+                  </svg>
+                )}
                 {sumCage !== undefined && (
                   <span
                     aria-hidden
