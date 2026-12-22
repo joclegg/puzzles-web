@@ -51,7 +51,7 @@ export const HEX_SIZES = [HEX_EASY_SIZE, HEX_SIZE, HEX_HARD_SIZE]
 
 export const HEX_SHAPE = 'h'
 
-export const SIZES = [...SQUARE_SIZES, HEX_SIZE, HEX_EASY_SIZE, HEX_HARD_SIZE]
+export const SIZES = [...SQUARE_SIZES, ...HEX_SIZES]
 
 export const DIRECTIONS: readonly Direction[] = [
   { rowStep: -1, colStep: 0 },
