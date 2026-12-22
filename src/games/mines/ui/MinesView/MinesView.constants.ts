@@ -4,7 +4,7 @@ import {
   MODE_LEVEL_LABEL,
   HEX_LEVELS,
   LEVEL_LABEL,
-  LEVELS,
+  LEVELS_BY_DIFFICULTY,
   SQUARE_LEVELS,
 } from '@/games/mines/engine/mines.constants'
 import type { Level } from '@/games/mines/engine/mines.types'
@@ -12,7 +12,7 @@ import { minesTitle, levelOf } from '@/games/mines/engine/minesSaves.functions'
 
 export const OPTIONS: PuzzleOptions<Level> = {
   filterName: 'Level',
-  values: LEVELS,
+  values: LEVELS_BY_DIFFICULTY,
   label: (value) => LEVEL_LABEL[value],
   filterLabel: (value) => LEVEL_LABEL[value],
   of: levelOf,

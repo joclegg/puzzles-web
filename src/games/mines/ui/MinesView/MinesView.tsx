@@ -2,7 +2,11 @@ import { puzzleRecordsShare } from '@/shared/game/share.functions'
 import { todayIso } from '@/shared/lib/date.functions'
 import { gameDefinition } from '@/shared/game/game.functions'
 import { GAME_ROUTE, SCREEN } from '@/shared/lib/route.constants'
-import { LEVEL_LABEL, LEVELS } from '@/games/mines/engine/mines.constants'
+import {
+  LEVEL_LABEL,
+  LEVELS,
+  LEVELS_BY_DIFFICULTY,
+} from '@/games/mines/engine/mines.constants'
 import { useMinesGames } from '@/games/mines/engine/mines.hooks'
 import type { Level } from '@/games/mines/engine/mines.types'
 import { minesDailiesShare } from '@/games/mines/engine/minesSaves.functions'
@@ -42,7 +46,10 @@ export function MinesView({ screen, id }: { screen: string; id: string }) {
         })}
       >
         <SizeStatsTable
-          stats={sizeStats({ games, sizes: LEVELS.map((_, index) => index) })}
+          stats={sizeStats({
+            games,
+            sizes: LEVELS_BY_DIFFICULTY.map((level) => LEVELS.indexOf(level)),
+          })}
           label={(size) => LEVEL_LABEL[LEVELS[size]]}
           heading="Level"
         />

@@ -30,12 +30,13 @@ export function findHint(game: SudokuGame): SudokuHint | null {
     const digit = digitsOf(candidates[single])[0]
     return { cell: single, digit, message: `Only ${digit} fits here.` }
   }
+  const hex = grid.slots.length > 0
   for (const [name, houses] of [
-    ['row', grid.rows],
-    ['column', grid.cols],
-    ['box', grid.boxes],
+    [hex ? 'line' : 'row', grid.rows],
+    [hex ? 'line' : 'column', grid.cols],
+    [hex ? 'flower' : 'box', grid.boxes],
   ] as const) {
-    for (const house of houses) {
+    for (const house of houses.filter((each) => each.length === grid.size)) {
       for (let digit = 1; digit <= grid.size; digit++) {
         const places = house.filter(
           (cell) => (candidates[cell] & digitBit(digit)) !== 0,
@@ -77,7 +78,7 @@ export function findHint(game: SudokuGame): SudokuHint | null {
   return {
     cell,
     digit: solution[cell],
-    message: `This cell can only be ${listDigits(digitsOf(candidates[cell]))}: everything else is in its row, column or box.`,
+    message: `This cell can only be ${listDigits(digitsOf(candidates[cell]))}: everything else is in its ${hex ? 'lines or flower' : 'row, column or box'}.`,
   }
 }
 

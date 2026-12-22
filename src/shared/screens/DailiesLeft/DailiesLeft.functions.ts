@@ -1,5 +1,5 @@
 import { LEVELS as CODE_BREAKER_LEVELS } from '@/games/codeBreaker/engine/codeBreaker.constants'
-import { LEVELS as MINES_LEVELS } from '@/games/mines/engine/mines.constants'
+import { LEVELS_BY_DIFFICULTY as MINES_LEVELS } from '@/games/mines/engine/mines.constants'
 import { LEVELS as CHESS_LEVELS } from '@/games/chess/engine/chess.constants'
 import { GAME_STATUS } from '@/games/fiveLetters/engine/fiveLettersSaves.constants'
 import { dailyId } from '@/games/fiveLetters/engine/fiveLettersSaves.functions'

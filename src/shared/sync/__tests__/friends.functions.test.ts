@@ -179,6 +179,37 @@ describe('leaderboardTabs', () => {
     ).toEqual(['easy', 'medium', 'hard', 'hexeasy', 'hex', 'hexhard'])
   })
 
+  it.each([
+    { route: 'two-tone', plays: ['4', '6', '8', '10', '12', '5', '7', '9'] },
+    {
+      route: 'sightlines',
+      plays: ['4', '5', '6', '7', '8', '9', '11', '10', '12'],
+    },
+    { route: 'kakuro', plays: ['6', '8', '10', '12', '5', '7', '9'] },
+    { route: 'crossword', plays: ['11', '13', '15', '4', '5', '6'] },
+    {
+      route: 'mines',
+      plays: ['easy', 'medium', 'hard', 'hexeasy', 'hex', 'hexhard'],
+    },
+    { route: 'word-wheel', plays: ['five', 'six', 'seven'] },
+    {
+      route: 'slide-out',
+      plays: ['beginner', 'easy', 'medium', 'hard', 'expert'],
+    },
+    { route: 'chess', plays: ['beginner', 'easy', 'medium', 'hard', 'expert'] },
+    { route: 'code-breaker', plays: ['easy', 'medium', 'hard'] },
+  ])('orders every $route level by difficulty', ({ route, plays }) => {
+    expect(
+      leaderboardTabs({
+        route,
+        rows: plays.toSorted().map((play) => ({
+          puzzleId: `daily_2026-12-12_${play}`,
+          time: time({ userId: 'me', ms: 1000 }),
+        })),
+      }).map((tab) => tab.play),
+    ).toEqual(plays)
+  })
+
   it('groups a day by difficulty, in difficulty order, each ranked by time', () => {
     expect(
       leaderboardTabs({

@@ -14,7 +14,9 @@ export function InviteQrCode({ link }: { link: string }) {
     }
   }, [link])
 
-  return svg === null ? null : (
+  return svg === null ? (
+    <div className="mx-auto size-56" />
+  ) : (
     <img
       alt="Invite QR code"
       data-testid="friends_qr"

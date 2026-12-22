@@ -62,7 +62,7 @@ export const HEX_DIRECTIONS: readonly RunDirection[] = [
   RUN_DIRECTION.DOWN_LEFT,
 ]
 
-export const SIZES = [...SQUARE_SIZES, HEX_SIZE, HEX_EASY_SIZE, HEX_HARD_SIZE]
+export const SIZES = [...SQUARE_SIZES, ...HEX_SIZES]
 
 export const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 

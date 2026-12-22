@@ -23,6 +23,11 @@ export const HEX_LEVELS: readonly Level[] = [
   LEVEL.HEX_HARD,
 ]
 
+export const LEVELS_BY_DIFFICULTY: readonly Level[] = [
+  ...SQUARE_LEVELS,
+  ...HEX_LEVELS,
+]
+
 export const MODE_LEVEL_LABEL: Record<Level, string> = {
   [LEVEL.EASY]: 'Easy',
   [LEVEL.MEDIUM]: 'Medium',

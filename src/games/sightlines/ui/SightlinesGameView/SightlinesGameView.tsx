@@ -59,7 +59,7 @@ import { SightlinesColourPicker } from '@/games/sightlines/ui/SightlinesColourPi
 const TUTORIAL = [
   {
     target: '[aria-label="Board"]',
-    text: 'Tap a dot to cycle it: blue, red, empty. A number says how many blue dots it can see along its row and column; red dots block the view.',
+    text: 'Tap a dot to cycle it: blue, red, empty. A number says how many blue dots it can see; red dots block the view.',
   },
   {
     target: '[aria-label="Show a hint"]',
@@ -73,7 +73,7 @@ const TUTORIAL = [
 const TUTORIAL_PICK_COLOUR = [
   {
     ...TUTORIAL[0],
-    text: 'Choose a colour under the board, then tap dots to paint them. A number says how many blue dots it can see along its row and column; red dots block the view.',
+    text: 'Choose a colour under the board, then tap dots to paint them. A number says how many blue dots it can see; red dots block the view.',
   },
   ...TUTORIAL.slice(1),
 ]

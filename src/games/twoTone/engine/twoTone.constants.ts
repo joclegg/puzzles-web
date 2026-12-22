@@ -75,7 +75,7 @@ export const HEX_STEPS = [
 
 export const SQUARE_SIZES = [4, 6, 8, 10, 12]
 
-export const SIZES = [...SQUARE_SIZES, HEX_SIZE, HEX_EASY_SIZE, HEX_HARD_SIZE]
+export const SIZES = [...SQUARE_SIZES, ...HEX_SIZES]
 
 export const RUN = 3
 
