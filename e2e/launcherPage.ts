@@ -77,6 +77,24 @@ export class LauncherPage {
     return this.page.getByRole('img', { name })
   }
 
+  async pinAlternativeNames(seed: number) {
+    await this.page.addInitScript((value) => {
+      const original = crypto.getRandomValues.bind(crypto)
+      crypto.getRandomValues = (array) =>
+        array instanceof BigInt64Array
+          ? array.fill(BigInt(value))
+          : original(array)
+    }, seed)
+  }
+
+  hexIconIn(name: string) {
+    return this.gameLink(name).getByTestId(/^hex_icon_/)
+  }
+
+  get hexIcons() {
+    return this.page.getByTestId(/^hex_icon_/)
+  }
+
   gameLink(name: string) {
     return this.page.getByRole('link', { name: new RegExp(`^${name}`) })
   }

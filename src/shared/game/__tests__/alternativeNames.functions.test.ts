@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   alternativeNames,
+  hasHexName,
   hexGameName,
   oopsquaresText,
   renameGameText,
@@ -59,6 +60,18 @@ describe('oopsquaresText', () => {
     expect(oopsquaresText('Home')).toBe('Noop')
     expect(oopsquaresText('Flag mode')).toBe('Oopsquare mode')
     expect(oopsquaresText('Show the mines')).toBe('Show the oopsquares')
+  })
+})
+
+describe('hasHexName', () => {
+  it.each([
+    { given: 'Hexes', expected: true },
+    { given: 'Number Hexes', expected: true },
+    { given: 'Blocks', expected: false },
+    { given: 'Number Squares', expected: false },
+    { given: 'Oopsquares', expected: false },
+  ])('is $expected for a game named $given', ({ given, expected }) => {
+    expect(hasHexName({ name: 'Game', names: { Game: given } })).toBe(expected)
   })
 })
 

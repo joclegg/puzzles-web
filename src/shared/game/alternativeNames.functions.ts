@@ -1,6 +1,8 @@
 import { shuffled } from '@/shared/lib/random.functions'
 import type { Random } from '@/shared/lib/random.types'
 
+const HEX_NAMES = new Set(['Hexes', 'Number Hexes'])
+
 export function alternativeNames(random: Random): Record<string, string> {
   const [blocks, squares] = shuffled({
     items: ['Blocks', 'Squares', 'Hexes'],
@@ -29,6 +31,16 @@ export function alternativeNames(random: Random): Record<string, string> {
     'Word Wheel': second,
     Crossword: third,
   }
+}
+
+export function hasHexName({
+  name,
+  names,
+}: {
+  name: string
+  names: Record<string, string>
+}): boolean {
+  return HEX_NAMES.has(names[name])
 }
 
 export function hexGameName({
