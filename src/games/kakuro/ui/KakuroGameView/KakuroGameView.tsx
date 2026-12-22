@@ -92,6 +92,10 @@ const TUTORIAL_DIGIT_FIRST = [
   },
   ...TUTORIAL.slice(2),
 ]
+const HEX_BOARD_STEP = {
+  ...TUTORIAL[0],
+  text: 'Each white cell takes a digit from 1 to 9. A number in a dark cell is the sum of the run that starts beside it: to the right, down to the right or down to the left.',
+}
 
 export function KakuroGameView({ id }: { id: string }) {
   const saves = useKakuroGames()
@@ -234,7 +238,12 @@ export function KakuroGameView({ id }: { id: string }) {
             </Button>
           )}
           {settings.showTutorial && (
-            <HowToPlay steps={digitFirst ? TUTORIAL_DIGIT_FIRST : TUTORIAL}>
+            <HowToPlay
+              steps={(digitFirst ? TUTORIAL_DIGIT_FIRST : TUTORIAL).map(
+                (step, index) =>
+                  index === 0 && current.puzzle.hex ? HEX_BOARD_STEP : step,
+              )}
+            >
               <p>Fill each white cell with a digit from 1 to 9.</p>
               {current.puzzle.hex ? (
                 <p>

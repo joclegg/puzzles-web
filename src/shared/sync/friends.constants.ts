@@ -16,6 +16,9 @@ export const PLAY_ORDER: readonly string[] = [
   'hard',
   'expert',
   'evil',
+  'five',
+  'six',
+  'seven',
 ]
 export const HEX_GROUP_WORDS: readonly string[] = ['classic', 'hex']
 export const BOARD_PARAM = {

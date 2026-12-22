@@ -72,6 +72,20 @@ const TUTORIAL_PICK_COLOUR = [
   },
   ...TUTORIAL.slice(1),
 ]
+const TUTORIAL_HEX = [
+  {
+    ...TUTORIAL[0],
+    text: 'Tap a tile to cycle it: red, blue, yellow, empty. No three of a colour in a line, and every line shares its tiles as evenly as it can between the three colours.',
+  },
+  ...TUTORIAL.slice(1),
+]
+const TUTORIAL_HEX_PICK_COLOUR = [
+  {
+    ...TUTORIAL[0],
+    text: 'Choose a colour under the board, then tap tiles to paint them. No three of a colour in a line, and every line shares its tiles as evenly as it can between the three colours.',
+  },
+  ...TUTORIAL.slice(1),
+]
 
 export function TwoToneGameView({ id }: { id: string }) {
   const saves = useTwoToneGames()
@@ -241,8 +255,12 @@ export function TwoToneGameView({ id }: { id: string }) {
             <HowToPlay
               steps={
                 settings.inputMode === INPUT_MODE.PICK_COLOUR
-                  ? TUTORIAL_PICK_COLOUR
-                  : TUTORIAL
+                  ? game.grid.hex
+                    ? TUTORIAL_HEX_PICK_COLOUR
+                    : TUTORIAL_PICK_COLOUR
+                  : game.grid.hex
+                    ? TUTORIAL_HEX
+                    : TUTORIAL
               }
             >
               <p>

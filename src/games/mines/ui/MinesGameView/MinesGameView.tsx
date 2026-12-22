@@ -310,7 +310,13 @@ export function MinesGameView({ id }: { id: string }) {
                   step.target !== '[aria-label="Flag mode"]',
               ).map((step) => ({
                 ...step,
-                text: minesText(step.text),
+                text: minesText(
+                  game.board.hex
+                    ? step.text
+                        .replace('eight cells', 'six cells')
+                        .replace('a square next', 'a cell next')
+                    : step.text,
+                ),
               }))}
             >
               <p>{minesText('Open every cell that is not a mine.')}</p>

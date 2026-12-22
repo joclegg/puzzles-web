@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { newGame, placeHint } from '@/games/sudoku/engine/sudoku.functions'
 import { findHint } from '@/games/sudoku/engine/sudokuHint.functions'
-import { decodePuzzle } from '@/games/sudoku/engine/sudokuPuzzle.functions'
+import { generateHexPuzzle } from '@/games/sudoku/engine/sudokuHex.functions'
+import {
+  createPuzzle,
+  decodePuzzle,
+} from '@/games/sudoku/engine/sudokuPuzzle.functions'
 
 const SOLUTION =
   '534678912672195348198342567859761423426853791713924856961537284287419635345286179'
@@ -34,6 +38,21 @@ describe('findHint', () => {
         'This cell can only be 1, 2, 3, 4, 5, 6, 7, 8 or 9: everything else is in its row, column or box.',
     })
     expect(hint?.message).not.toContain('first empty')
+  })
+
+  it('gives the right digit on a hex board, whose short lines miss some digits', () => {
+    const { solution } = generateHexPuzzle({ seed: 1n, difficulty: 'hard' })
+    for (let step = 2; step < 9; step++) {
+      const givens = solution!.map((digit, cell) =>
+        cell % step === 0 ? digit : 0,
+      )
+      const hint = findHint(
+        newGame({ puzzle: createPuzzle({ givens, solution }) }),
+      )
+
+      expect(hint?.digit).toBe(solution![hint!.cell])
+      expect(hint?.message).not.toMatch(/row|column|box/)
+    }
   })
 
   it('points at a wrong digit first', () => {
