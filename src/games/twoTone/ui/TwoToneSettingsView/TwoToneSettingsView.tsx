@@ -5,12 +5,19 @@ import { useStoredState } from '@/shared/storage/storage.hooks'
 import {
   DEFAULT_SETTINGS,
   INPUT_MODE,
+  MISTAKE_CHECK,
+  MISTAKE_CHECK_SETTINGS,
   SETTINGS_KEY,
 } from '@/games/twoTone/engine/twoToneSaves.constants'
 import type { TwoToneSettings } from '@/games/twoTone/engine/twoToneSaves.types'
 import { SettingsScreen } from '@/shared/screens/SettingsScreen/SettingsScreen'
 import { SettingRow } from '@/shared/screens/SettingRow/SettingRow'
-import { INPUT_MODE_LABEL } from '@/games/twoTone/ui/TwoToneSettingsView/TwoToneSettingsView.constants'
+import { OptionGroup } from '@/shared/ui/OptionGroup/OptionGroup'
+import { mistakeCheckOf } from '@/games/twoTone/engine/twoTone.functions'
+import {
+  INPUT_MODE_LABEL,
+  MISTAKE_CHECK_LABEL,
+} from '@/games/twoTone/ui/TwoToneSettingsView/TwoToneSettingsView.constants'
 
 export function TwoToneSettingsView() {
   const [settings, setSettings] = useStoredState<TwoToneSettings>({
@@ -50,12 +57,19 @@ export function TwoToneSettingsView() {
         Tap to cycle steps a spot through the colours. Pick a colour shows
         colour buttons under the board: pick one, then tap spots to fill them.
       </p>
-      <SettingRow
-        label="Mark broken rules"
-        detail="Outline tiles that make three in a row, overfill a line or copy another line."
-        checked={settings.markBrokenRules}
-        onChange={(markBrokenRules) => set({ markBrokenRules })}
+      <h2 className="pt-2 font-semibold text-game">Mistakes</h2>
+      <OptionGroup
+        label="Mistakes"
+        options={Object.values(MISTAKE_CHECK)}
+        value={mistakeCheckOf(settings)}
+        labels={MISTAKE_CHECK_LABEL}
+        onChange={(mistakeCheck) => set(MISTAKE_CHECK_SETTINGS[mistakeCheck])}
       />
+      <p className="text-sm text-muted-foreground">
+        Broken rules outlines tiles that make three in a row, overfill a line or
+        copy another line. After next move outlines a wrong tile once you move
+        on to another one.
+      </p>
       <SettingRow
         label="Show the timer"
         checked={settings.showTimer}

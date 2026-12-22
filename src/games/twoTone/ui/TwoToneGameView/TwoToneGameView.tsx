@@ -22,10 +22,12 @@ import {
   hintTargets,
   hintTwin,
   isSolved,
+  mistakeCheckOf,
   newGame,
   paint,
   progressPercent,
   replay,
+  settledMistakes,
   tap,
   undo,
   withHint,
@@ -37,6 +39,7 @@ import { decodeChanges } from '@/games/twoTone/engine/twoTone.functions'
 import {
   DEFAULT_SETTINGS,
   INPUT_MODE,
+  MISTAKE_CHECK,
   SETTINGS_KEY,
   TITLE,
 } from '@/games/twoTone/engine/twoToneSaves.constants'
@@ -191,6 +194,12 @@ export function TwoToneGameView({ id }: { id: string }) {
   }
 
   const hint = game.hint
+  const mistakes = settings.checkLastMove ? settledMistakes(game) : []
+  const message =
+    hint ??
+    (mistakes.length > 0
+      ? { kind: HINT_KIND.MISTAKE, cells: mistakes, deduction: null }
+      : null)
   const hintLine =
     hint?.kind === HINT_KIND.NEXT ? new Set(hint.cells) : new Set<number>()
 
@@ -333,7 +342,12 @@ export function TwoToneGameView({ id }: { id: string }) {
         hex={game.grid.hex}
         givens={game.puzzle.givens.tiles}
         showGivens={showGivens}
-        broken={settings.markBrokenRules ? gameBrokenCells(game) : new Set()}
+        broken={
+          mistakeCheckOf(settings) === MISTAKE_CHECK.BROKEN_RULES
+            ? gameBrokenCells(game)
+            : new Set()
+        }
+        wrong={new Set(mistakes)}
         hintLine={hintLine}
         hintTargets={hintTargets(hint)}
         hintTwin={hintTwin({ game, hint })}
@@ -346,9 +360,9 @@ export function TwoToneGameView({ id }: { id: string }) {
           onColour={setColour}
         />
       )}
-      {hint && (
+      {message && (
         <p className="text-center" role="status">
-          {hintMessage(hint)}
+          {hintMessage(message)}
         </p>
       )}
       <RevealDialog

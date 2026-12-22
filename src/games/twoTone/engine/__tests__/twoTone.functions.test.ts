@@ -6,14 +6,20 @@ import {
   encodeChanges,
   hintTwin,
   isSolved,
+  mistakeCheckOf,
   newGame,
   paint,
   progressPercent,
   replay,
+  settledMistakes,
   tap,
   undo,
   withHint,
 } from '@/games/twoTone/engine/twoTone.functions'
+import {
+  MISTAKE_CHECK,
+  MISTAKE_CHECK_SETTINGS,
+} from '@/games/twoTone/engine/twoToneSaves.constants'
 import type { TwoToneGame } from '@/games/twoTone/engine/twoTone.types'
 import {
   parseGrid,
@@ -84,6 +90,40 @@ describe('replay', () => {
     })
 
     expect(replayed.grid).toEqual(played.grid)
+  })
+})
+
+describe('settledMistakes', () => {
+  it.each([
+    { name: 'the tile just placed', cells: [1], wrong: [] },
+    { name: 'a tile still being cycled', cells: [1, 1, 1, 1], wrong: [] },
+    { name: 'a wrong tile once another is placed', cells: [1, 3], wrong: [1] },
+    { name: 'a right tile', cells: [3, 4, 4, 1], wrong: [] },
+    { name: 'a tile emptied again', cells: [1, 1, 1, 3], wrong: [] },
+    { name: 'a wrong tile that was put right', cells: [1, 3, 1, 5], wrong: [] },
+  ])('judges $name', ({ cells, wrong }) => {
+    expect(settledMistakes(tapAll({ game: newGame(PUZZLE), cells }))).toEqual(
+      wrong,
+    )
+  })
+
+  it('takes back the warning when the next move is undone', () => {
+    const game = tapAll({ game: newGame(PUZZLE), cells: [1, 3] })
+
+    expect(settledMistakes(undo(game))).toEqual([])
+  })
+
+  it('judges the last tile once the board is full', () => {
+    const givens = withTile({ grid: SOLUTION, cell: 1, tile: TILE.EMPTY })
+    const game = newGame({ givens, solution: SOLUTION })
+
+    expect(settledMistakes(tap({ game, cell: 1 }))).toEqual([1])
+  })
+})
+
+describe('mistakeCheckOf', () => {
+  it.each(Object.values(MISTAKE_CHECK))('reads back %s', (check) => {
+    expect(mistakeCheckOf(MISTAKE_CHECK_SETTINGS[check])).toBe(check)
   })
 })
 

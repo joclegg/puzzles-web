@@ -23,6 +23,7 @@ export function TwoToneBoard({
   givens,
   showGivens,
   broken,
+  wrong,
   hintLine,
   hintTargets,
   hintTwin,
@@ -34,6 +35,7 @@ export function TwoToneBoard({
   givens: string
   showGivens: boolean
   broken: Set<number>
+  wrong: Set<number>
   hintLine: Set<number>
   hintTargets: Set<number>
   hintTwin: Set<number>
@@ -42,12 +44,14 @@ export function TwoToneBoard({
   function renderTile({ value, cell }: { value: string; cell: number }) {
     const tile = value as Tile
     const given = givens[cell] !== TILE.EMPTY
+    const marked = broken.has(cell) || wrong.has(cell)
     const hinted = hintTargets.has(cell)
     const label = [
       `Row ${Math.floor(cell / size) + 1} column ${(cell % size) + 1}`,
       TILE_NAME[tile],
       given ? 'given' : null,
       broken.has(cell) ? 'breaks a rule' : null,
+      wrong.has(cell) ? 'wrong colour' : null,
       hinted ? 'hint' : null,
     ]
       .filter(Boolean)
@@ -69,11 +73,11 @@ export function TwoToneBoard({
           !hex &&
             (hinted || hintTwin.has(cell)
               ? 'ring-3 ring-tt-hint-target'
-              : broken.has(cell) && 'ring-3 ring-tt-broken'),
+              : marked && 'ring-3 ring-tt-broken'),
           hex &&
             (hinted || hintTwin.has(cell)
               ? 'bg-tt-hint-target'
-              : broken.has(cell) && 'bg-tt-broken'),
+              : marked && 'bg-tt-broken'),
         )}
       >
         {hex && (
