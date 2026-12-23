@@ -1,7 +1,6 @@
 import { APP_PROMPT_KEY } from '@/shared/lib/appStore.constants'
 import { test as base } from '@playwright/test'
 
-import { LEGACY_SETTINGS } from '@/shared/storage/legacySettings.constants'
 import { AssistsPage } from '@e2e/assistsPage'
 import { ChessPage } from '@e2e/chessPage'
 import { refuseUndeclaredBanks } from '@e2e/banks'
@@ -41,12 +40,10 @@ export const test = base.extend<{
   chessPage: ChessPage
   solitairePage: SolitairePage
   sudokuPage: SudokuPage
-  helpers: boolean
   appPrompt: boolean
 }>({
-  helpers: [true, { option: true }],
   appPrompt: [false, { option: true }],
-  page: async ({ page, helpers, appPrompt }, use) => {
+  page: async ({ page, appPrompt }, use) => {
     await page.clock.setFixedTime(FIXED_NOW)
     if (!appPrompt) {
       await page.addInitScript((key) => {
@@ -54,15 +51,6 @@ export const test = base.extend<{
           localStorage.setItem(key, JSON.stringify('web'))
         }
       }, APP_PROMPT_KEY)
-    }
-    if (helpers) {
-      await page.addInitScript((settings) => {
-        for (const [key, value] of Object.entries(settings)) {
-          if (localStorage.getItem(key) === null) {
-            localStorage.setItem(key, JSON.stringify(value))
-          }
-        }
-      }, LEGACY_SETTINGS)
     }
     const refused = await refuseUndeclaredBanks(page)
     await use(page)

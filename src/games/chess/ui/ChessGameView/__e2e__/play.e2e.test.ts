@@ -79,12 +79,7 @@ test('keeps progress after a reload', async ({ chessPage }) => {
   await chessPage.expectStatus('Correct! Keep going.')
 })
 
-test('shows the piece to move, then where it goes', async ({
-  chessPage,
-  settingsPage,
-}) => {
-  await settingsPage.open('chess')
-  await settingsPage.toggle('Hints')
+test('shows the piece to move, then where it goes', async ({ chessPage }) => {
   await chessPage.useBank({ path: 'chess/beginner.txt', lines: [TACTIC] })
   await chessPage.open()
   await chessPage.openDaily('Beginner')

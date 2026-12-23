@@ -35,9 +35,6 @@ test('points at the next letter with a hint', async ({
 }) => {
   await crosswordPage.useBank({ path: 'crossword/small.txt', lines: [SMALL] })
   await crosswordPage.useBank({ path: 'crossword/clues.txt', lines: CLUES })
-  await crosswordPage.openSettings()
-  await crosswordPage.toggleSetting('Hints')
-  await crosswordPage.back()
   await crosswordPage.openDaily('Small')
 
   await assistsPage.hint()
@@ -52,7 +49,6 @@ test('fills the letter in with a hint', async ({
   await crosswordPage.useBank({ path: 'crossword/small.txt', lines: [SMALL] })
   await crosswordPage.useBank({ path: 'crossword/clues.txt', lines: CLUES })
   await crosswordPage.openSettings()
-  await crosswordPage.toggleSetting('Hints')
   await crosswordPage.toggleSetting('Hints fill the answer in')
   await crosswordPage.back()
   await crosswordPage.openDaily('Small')
@@ -68,6 +64,9 @@ test('hides the hint button when hints are off', async ({
 }) => {
   await crosswordPage.useBank({ path: 'crossword/small.txt', lines: [SMALL] })
   await crosswordPage.useBank({ path: 'crossword/clues.txt', lines: CLUES })
+  await crosswordPage.openSettings()
+  await crosswordPage.toggleSetting('Hints')
+  await crosswordPage.back()
   await crosswordPage.openDaily('Small')
 
   await expect(assistsPage.hintButton).toBeHidden()

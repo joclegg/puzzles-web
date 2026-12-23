@@ -57,5 +57,5 @@ test('types over filled cells with skipping off', async ({
 
   await crosswordPage.typeLetters('SX')
 
-  await crosswordPage.expectCell({ row: 1, column: 2, state: /, X$/ })
+  await crosswordPage.expectCell({ row: 1, column: 2, state: /, X(, |$)/ })
 })

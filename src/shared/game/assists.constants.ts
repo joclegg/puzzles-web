@@ -6,8 +6,8 @@ export const HINT_STYLE = {
 } as const
 
 export const DEFAULT_ASSISTS: Assists = {
-  showHints: false,
+  showHints: true,
   showTutorial: true,
-  allowReveal: false,
+  allowReveal: true,
   hintStyle: HINT_STYLE.POINT,
 }

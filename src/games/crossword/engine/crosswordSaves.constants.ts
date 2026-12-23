@@ -7,8 +7,8 @@ export const SETTINGS_KEY = 'crossword.settings'
 
 export const DEFAULT_SETTINGS: CrosswordSettings = {
   showTimer: true,
-  showMistakes: false,
-  allowReveal: false,
+  showMistakes: true,
+  allowReveal: DEFAULT_ASSISTS.allowReveal,
   skipFilledCells: true,
   showHints: DEFAULT_ASSISTS.showHints,
   hintStyle: DEFAULT_ASSISTS.hintStyle,
