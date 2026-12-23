@@ -54,6 +54,23 @@ test('marks three in a row as breaking a rule', async ({ twoTonePage }) => {
   await twoTonePage.expectScreenshot('broken-rule')
 })
 
+test('points out a wrong tile after the next move', async ({ twoTonePage }) => {
+  await twoTonePage.openFromHome('Settings')
+  await twoTonePage.chooseMistakeCheck('After next move')
+  await twoTonePage.back()
+  await twoTonePage.openDaily(4)
+  await twoTonePage.tapTile({ row: 1, column: 1 })
+  await twoTonePage.tapTile({ row: 1, column: 1 })
+  await twoTonePage.expectTile({ row: 1, column: 1, state: /, blue$/ })
+
+  await twoTonePage.tapTile({ row: 1, column: 2 })
+
+  await twoTonePage.expectTile({ row: 1, column: 1, state: /wrong colour/ })
+  await expect(twoTonePage.hintMessage).toHaveText(
+    'This tile is the wrong colour.',
+  )
+})
+
 test('points out a wrong tile as a hint', async ({ twoTonePage }) => {
   await twoTonePage.openDaily(4)
   await twoTonePage.tapTile({ row: 1, column: 1 })

@@ -139,6 +139,13 @@ export class TwoTonePage {
     await this.page.getByRole('radio', { name }).click()
   }
 
+  async chooseMistakeCheck(name: string) {
+    await this.page
+      .getByRole('radiogroup', { name: 'Mistakes' })
+      .getByRole('radio', { name })
+      .click()
+  }
+
   async pickColour(name: string) {
     await this.page.getByRole('radio', { name }).click()
   }

@@ -17,6 +17,11 @@ import type {
   Tile,
   TwoToneGame,
 } from '@/games/twoTone/engine/twoTone.types'
+import { MISTAKE_CHECK } from '@/games/twoTone/engine/twoToneSaves.constants'
+import type {
+  MistakeCheck,
+  TwoToneSettings,
+} from '@/games/twoTone/engine/twoToneSaves.types'
 import {
   brokenCells,
   cellsOf,
@@ -98,6 +103,16 @@ export function isSolved(game: TwoToneGame): boolean {
   return game.grid.tiles === game.puzzle.solution.tiles
 }
 
+export function mistakeCheckOf({
+  markBrokenRules,
+  checkLastMove,
+}: Pick<TwoToneSettings, 'markBrokenRules' | 'checkLastMove'>): MistakeCheck {
+  if (checkLastMove) {
+    return MISTAKE_CHECK.AFTER_NEXT_MOVE
+  }
+  return markBrokenRules ? MISTAKE_CHECK.BROKEN_RULES : MISTAKE_CHECK.OFF
+}
+
 export function newGame(puzzle: Puzzle): TwoToneGame {
   return { puzzle, grid: puzzle.givens, changes: [], hint: null }
 }
@@ -143,6 +158,13 @@ export function replay({
   return { puzzle, grid, changes, hint: null }
 }
 
+export function settledMistakes(game: TwoToneGame): number[] {
+  const current = game.grid.tiles.includes(TILE.EMPTY)
+    ? game.changes.at(-1)?.cell
+    : undefined
+  return wrongCells(game).filter((cell) => cell !== current)
+}
+
 export function tap({ game, cell }: { game: TwoToneGame; cell: number }) {
   return setTile({
     game,
@@ -172,11 +194,7 @@ export function withHint(game: TwoToneGame): TwoToneGame {
   if (isSolved(game)) {
     return game
   }
-  const mistakes = [...game.grid.tiles].flatMap((tile, cell) =>
-    tile !== TILE.EMPTY && tile !== game.puzzle.solution.tiles[cell]
-      ? [cell]
-      : [],
-  )
+  const mistakes = wrongCells(game)
   if (mistakes.length > 0) {
     return {
       ...game,
@@ -255,4 +273,12 @@ function setTile({
     changes: [...game.changes, { cell, from, to }],
     hint: null,
   }
+}
+
+function wrongCells(game: TwoToneGame): number[] {
+  return [...game.grid.tiles].flatMap((tile, cell) =>
+    tile !== TILE.EMPTY && tile !== game.puzzle.solution.tiles[cell]
+      ? [cell]
+      : [],
+  )
 }
