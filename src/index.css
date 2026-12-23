@@ -336,6 +336,9 @@
   --so-accent: #c27a2c;
   --ww-accent: #4f5bd5;
   --cw-accent: #2e7d9a;
+  --cw-icon-background: #ffffff;
+  --cw-icon-block: #1b232c;
+  --cw-icon-line: #8c96a3;
   --cb-accent: #b8467a;
   --mn-accent: #5b7083;
   --ch-accent: #4a7a52;
@@ -512,6 +515,9 @@
   --so-accent: #e3a85c;
   --ww-accent: #939bff;
   --cw-accent: #6fb8d2;
+  --cw-icon-background: #1c2026;
+  --cw-icon-block: #050608;
+  --cw-icon-line: #555e6c;
   --cb-accent: #ef8fbb;
   --mn-accent: #9fb4c8;
   --ch-accent: #8cc296;

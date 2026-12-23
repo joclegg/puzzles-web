@@ -1,5 +1,3 @@
-import { Bomb, Flag } from 'lucide-react'
-
 export function MinesIcon() {
   return (
     <span className="grid grid-cols-2 gap-1" aria-hidden>
@@ -7,14 +5,19 @@ export function MinesIcon() {
         1
       </span>
       <span className="flex size-5 items-center justify-center rounded-sm bg-mn-hidden">
-        <Flag className="size-3 fill-mn-flag text-mn-flag" />
+        <svg
+          viewBox="0 0 24 24"
+          className="size-[12.5px] fill-none stroke-mn-flag stroke-[1.8]"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+        </svg>
       </span>
       <span className="flex size-5 items-center justify-center rounded-sm bg-mn-open text-xs font-bold text-mn-n2">
         2
       </span>
-      <span className="flex size-5 items-center justify-center rounded-sm bg-mn-hidden">
-        <Bomb className="size-3 text-mn-mine" />
-      </span>
+      <span className="size-5 rounded-sm bg-mn-hidden" />
     </span>
   )
 }
