@@ -13,10 +13,10 @@ export const INPUT_MODE = {
 export const DEFAULT_SETTINGS: SightlinesSettings = {
   ...DEFAULT_ASSISTS,
   inputMode: INPUT_MODE.TAP_TO_CYCLE,
-  markBrokenRules: false,
+  markBrokenRules: true,
   showTimer: true,
-  showProgress: false,
-  showSeen: false,
+  showProgress: true,
+  showSeen: true,
 }
 
 export const TITLE = 'Sightlines'

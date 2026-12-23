@@ -34,10 +34,10 @@ export const MISTAKE_CHECK_SETTINGS: Record<
 export const DEFAULT_SETTINGS: TwoToneSettings = {
   ...DEFAULT_ASSISTS,
   inputMode: INPUT_MODE.TAP_TO_CYCLE,
-  markBrokenRules: false,
+  markBrokenRules: true,
   checkLastMove: false,
   showTimer: true,
-  showProgress: false,
+  showProgress: true,
 }
 
 export const TITLE = 'Two Tone'

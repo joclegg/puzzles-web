@@ -55,13 +55,7 @@ test('keeps progress after a reload', async ({ sightlinesPage }) => {
   await sightlinesPage.expectDot({ row: 1, column: 1, state: /, blue/ })
 })
 
-test('shows how many dots each number sees now', async ({
-  settingsPage,
-  sightlinesPage,
-}) => {
-  await settingsPage.open('sightlines')
-  await settingsPage.toggle('Show what numbers see now')
-  await settingsPage.back()
+test('shows how many dots each number sees now', async ({ sightlinesPage }) => {
   await sightlinesPage.openDaily(4)
   await expect(sightlinesPage.dot({ row: 3, column: 1 })).toHaveText('42')
 

@@ -54,8 +54,8 @@ export function SettingsScreen({
       </nav>
       {!general && (
         <p className="mt-2 text-sm text-muted-foreground">
-          Helpers such as hints, mistake checks and highlights start off for new
-          players. Turn on any you'd like below.
+          Helpers such as hints, mistake checks and highlights start on for new
+          players. Turn off any you don't want below.
         </p>
       )}
       <div className="mt-2 rounded-2xl bg-linear-to-b from-game/10 to-transparent px-4 pb-2 ring-1 ring-game/20">

@@ -68,12 +68,9 @@ test('keeps progress after a reload', async ({ crosswordPage }) => {
   await crosswordPage.expectCell({ row: 1, column: 2, state: /, I(, |$)/ })
 })
 
-test('shows wrong letters with mistakes on', async ({ crosswordPage }) => {
+test('shows wrong letters', async ({ crosswordPage }) => {
   await crosswordPage.useBank({ path: 'crossword/small.txt', lines: [SMALL] })
   await crosswordPage.useBank({ path: 'crossword/clues.txt', lines: CLUES })
-  await crosswordPage.openSettings()
-  await crosswordPage.toggleSetting('Show mistakes')
-  await crosswordPage.back()
   await crosswordPage.openDaily('Small')
   await crosswordPage.tapCell({ row: 1, column: 2 })
 
@@ -85,9 +82,6 @@ test('shows wrong letters with mistakes on', async ({ crosswordPage }) => {
 test('reveals a word', async ({ crosswordPage }) => {
   await crosswordPage.useBank({ path: 'crossword/small.txt', lines: [SMALL] })
   await crosswordPage.useBank({ path: 'crossword/clues.txt', lines: CLUES })
-  await crosswordPage.openSettings()
-  await crosswordPage.toggleSetting('Reveal')
-  await crosswordPage.back()
   await crosswordPage.openDaily('Small')
 
   await crosswordPage.menu('Reveal word')

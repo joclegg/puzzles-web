@@ -64,18 +64,16 @@ test('offers the hint fill switch only when hints are on', async ({
 })
 
 test.describe('a new player', () => {
-  test.use({ helpers: false })
-
-  test('starts with hints off and How to play on in both modes', async ({
+  test('starts with hints and How to play on in both modes', async ({
     settingsPage,
   }) => {
     await settingsPage.open('sudoku')
-    await settingsPage.expectSetting({ name: 'Hints', checked: false })
+    await settingsPage.expectSetting({ name: 'Hints', checked: true })
     await settingsPage.expectSetting({ name: 'How to play', checked: true })
 
     await settingsPage.choose('Killer')
 
-    await settingsPage.expectSetting({ name: 'Hints', checked: false })
+    await settingsPage.expectSetting({ name: 'Hints', checked: true })
     await settingsPage.expectSetting({ name: 'How to play', checked: true })
   })
 

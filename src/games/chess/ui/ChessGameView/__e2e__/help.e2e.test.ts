@@ -6,10 +6,7 @@ const TACTIC =
 test('shows the solution and ends the puzzle', async ({
   chessPage,
   assistsPage,
-  settingsPage,
 }) => {
-  await settingsPage.open('chess')
-  await settingsPage.toggle('Show solution')
   await chessPage.useBank({ path: 'chess/beginner.txt', lines: [TACTIC] })
   await chessPage.open()
   await chessPage.openDaily('Beginner')

@@ -13,14 +13,14 @@ export const SETTINGS_KEY = 'kakuro.settings'
 export const DEFAULT_SETTINGS: KakuroSettings = {
   ...DEFAULT_ASSISTS,
   inputMode: INPUT_MODE.CELL_FIRST,
-  mistakeCheck: MISTAKE_CHECK.OFF,
-  showMistakeCount: false,
-  autoRemoveNotes: false,
-  highlightRuns: false,
+  mistakeCheck: MISTAKE_CHECK.SHOW_WRONG,
+  showMistakeCount: true,
+  autoRemoveNotes: true,
+  highlightRuns: true,
   showTimer: true,
   showCombinations: false,
   combinationOrder: COMBINATION_ORDER.INCREASING,
-  greyUsedDigits: false,
+  greyUsedDigits: true,
 }
 
 export const TITLE = 'Kakuro'

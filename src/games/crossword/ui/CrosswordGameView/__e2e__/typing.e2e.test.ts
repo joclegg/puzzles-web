@@ -64,7 +64,7 @@ test(
     await crosswordPage.expectCell({ row: 3, column: 2, state: /empty/ })
     await crosswordPage.expectCell({ row: 3, column: 3, state: /empty/ })
     await crosswordPage.expectCell({ row: 3, column: 1, state: /selected/ })
-    await crosswordPage.expectCell({ row: 1, column: 3, state: /, E$/ })
+    await crosswordPage.expectCell({ row: 1, column: 3, state: /, E(, |$)/ })
   },
 )
 

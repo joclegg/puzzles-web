@@ -1,9 +1,7 @@
 import { expect, test } from '@e2e/playwrightExtensions'
 
-test.use({ helpers: false })
-
-test('starts a new player with the helpers off', async ({ twoTonePage }) => {
+test('starts a new player with the helpers on', async ({ twoTonePage }) => {
   await twoTonePage.openDaily(4)
 
-  await expect(twoTonePage.hintButton).toBeHidden()
+  await expect(twoTonePage.hintButton).toBeVisible()
 })

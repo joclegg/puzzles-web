@@ -214,8 +214,8 @@ describe('fromStoredSettings', () => {
       DEFAULT_SETTINGS.classic
     const stored = {
       ...DEFAULT_SETTINGS,
-      showHints: true,
-      allowReveal: true,
+      showHints: false,
+      allowReveal: false,
       showTutorial: false,
       hintStyle: 'fill',
       classic,
@@ -225,15 +225,15 @@ describe('fromStoredSettings', () => {
     const settings = fromStoredSettings(stored)
 
     expect([showHints, allowReveal, showTutorial, hintStyle]).toEqual([
-      false,
-      false,
+      true,
+      true,
       true,
       'point',
     ])
     for (const mode of [settings.classic, settings.killer]) {
       expect(mode).toMatchObject({
-        showHints: true,
-        allowReveal: true,
+        showHints: false,
+        allowReveal: false,
         showTutorial: false,
         hintStyle: 'fill',
       })
@@ -243,7 +243,7 @@ describe('fromStoredSettings', () => {
   it("prefers each mode's own helpers over the top level", () => {
     const stored: SudokuSettings = {
       ...DEFAULT_SETTINGS,
-      showHints: true,
+      showHints: false,
       classic: { ...DEFAULT_SETTINGS.classic, showHints: false },
       killer: { ...DEFAULT_SETTINGS.killer, hintStyle: 'fill' },
     }
@@ -254,7 +254,7 @@ describe('fromStoredSettings', () => {
       settings.classic.showHints,
       settings.killer.showHints,
       settings.killer.hintStyle,
-    ]).toEqual([false, false, 'fill'])
+    ]).toEqual([false, true, 'fill'])
   })
 })
 
@@ -264,21 +264,21 @@ describe('toStoredSettings', () => {
       ...DEFAULT_SETTINGS,
       classic: {
         ...DEFAULT_SETTINGS.classic,
-        showHints: true,
+        showHints: false,
         hintStyle: 'fill',
       },
-      killer: { ...DEFAULT_SETTINGS.killer, allowReveal: true },
+      killer: { ...DEFAULT_SETTINGS.killer, allowReveal: false },
     }
 
     const stored = toStoredSettings(settings)
 
     expect(stored).toMatchObject({
-      showHints: true,
-      allowReveal: false,
+      showHints: false,
+      allowReveal: true,
       showTutorial: true,
       hintStyle: 'fill',
-      classic: { showHints: true, hintStyle: 'fill' },
-      killer: { showHints: false, allowReveal: true },
+      classic: { showHints: false, hintStyle: 'fill' },
+      killer: { showHints: true, allowReveal: false },
     })
   })
 })
